@@ -155,7 +155,7 @@ Ordre conseillé pour se débloquer mutuellement au plus vite :
 |---|---|---|
 | 1 | I-01 | I-01 |
 | 2 | **I-02** (≈ 1 h) — commiter et pousser le squelette **en premier** : Tahina en a besoin | en attendant : brouillon du schéma SQL (tâche tampon) |
-| 3 | **I-10**, **I-07**, **I-09**, I-06 | **I-03** (long) — attendu par Ayman pour I-12 et A-01 |
+| 3 | **I-06**, **I-10**, **I-07**, **I-09** (I-06 d'abord : les autres utilisent `abort()`) | **I-03** (long) — attendu par Ayman pour I-12 et A-01 |
 | 4 | I-12 | I-05, I-08, I-04, I-11 |
 | 5 | A-01 → A-02 → A-03 → A-04 → A-05 → Z-01 | N-01 → L-01 → D-01 → L-02 |
 | 6 | E-01 → E-02 → E-03 → C-01 | F-01 → S-01 → S-02 → U-01 |

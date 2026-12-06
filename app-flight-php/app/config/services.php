@@ -61,10 +61,13 @@ use Tracy\Debugger;
  *
  * For more options, see https://tracy.nette.org/en/configuration
  **********************************************/
-Debugger::enable(); // Auto-detects environment
+//Debugger::enable(); // Auto-detects environment
+$app->set('config', $config);
+Debugger::enable($config['mode'] === 'dev' ? Debugger::Development : Debugger::Production);
 // Debugger::enable(Debugger::Development); // Explicitly set environment
 // Debugger::enable('23.75.345.200'); // Restrict debug bar to specific IPs
 Debugger::$logDirectory = __DIR__ . $ds . '..' . $ds . 'log'; // Log directory
+Debugger::$errorTemplate = __DIR__ . $ds . '..' . $ds . 'views' . $ds . 'erreurs' . $ds . '500.php';
 Debugger::$strictMode = true; // Show all errors (set to E_ALL & ~E_DEPRECATED for less noise)
 // Debugger::$maxLen = 1000; // Max length of dumped variables (default: 150)
 // Debugger::$maxDepth = 5; // Max depth of dumped structures (default: 3)
@@ -120,4 +123,8 @@ $app->map('json', function ($data, int $code = 200, bool $encode = true, ?string
 		->status($code)
 		->header('Content-Type', 'application/json; charset=' . $charset)
 		->write($json);
+});
+
+$app->map('notFound', function() {
+	abort(404);
 });
