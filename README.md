@@ -9,7 +9,7 @@ Le métier (ce README) ne change pas : seule l'implémentation change. Chaque ve
 
 | Version | Dossier | Stack | Docs |
 |---|---|---|---|
-| 1 | [app-flight-php/](app-flight-php/) | Flight PHP 3 · vues PHP · SQLite | [docs/app-flight-php/](docs/app-flight-php/) |
+| 1 | [app-flight-php/](app-flight-php/) | Flight PHP 3 (modèle v5-flight du cours) · vues PHP · Tracy · SQLite | [docs/app-flight-php/](docs/app-flight-php/) |
 | 2 | `app-…/` | à définir | `docs/app-…/` |
 
 ---
@@ -96,7 +96,7 @@ app-fondamental/
 ├── README.md                 ← ce fichier (le métier, commun à toutes les versions)
 ├── docs/
 │   ├── README.md             ← comment utiliser la todo et la vérification
-│   ├── git-workflow.md       ← branches main / dev / tâches, avec GitHub Desktop
+│   ├── git-workflow.md       ← commits sur dev, jalons vers main, avec GitHub Desktop
 │   ├── context/              ← méthode à donner à une IA pour refaire todo et contrats
 │   └── app-flight-php/
 │       ├── todo.md           ← tâches estimées, deux files indépendantes, statuts
@@ -111,6 +111,6 @@ Pour une nouvelle version : créer `app-<techno>/` et `docs/app-<techno>/`, copi
 
 ## 7. Façon de travailler à deux
 
-- Le détail est dans [docs/README.md](docs/README.md) (statuts, dépendances, revues) et [docs/git-workflow.md](docs/git-workflow.md) (branches `main` / `dev` / `<version>/<tâche>`).
+- Le détail est dans [docs/README.md](docs/README.md) (statuts, dépendances, revues) et [docs/git-workflow.md](docs/git-workflow.md) (commits sur `dev`, `main` aux jalons).
 - Le travail est réparti **en heures estimées** (≈ 70 h chacun) en deux files indépendantes : Ayman « Comptes & emprunts », Tahina « Catalogue & pilotage ».
 - Règle d'or : **celui qui n'a pas codé une partie la vérifie** dans `verification.md`.

@@ -1,7 +1,7 @@
 # Todo — Bibliothèque · Flight PHP
 
-> Stack : **PHP 8.2+**, **Flight 3** (`flightphp/core`, vues PHP natives), **SQLite** (PDO), Chart.js (CDN).
-> Métier : [README racine](../../README.md) · Contrats partagés : [contrats.md](contrats.md) · Contrôle final : [verification.md](verification.md) · Règles : [docs/README.md](../README.md)
+> Stack : **PHP 8.2+**, **Flight 3** sur le **modèle `v5-flight` du cours** (vues PHP, Tracy), **SQLite** (PDO), Chart.js (CDN).
+> Métier : [README racine](../../README.md) · Contrats et structure : [contrats.md](contrats.md) · Contrôle final : [verification.md](verification.md) · Règles : [docs/README.md](../README.md) · Git : [git-workflow.md](../git-workflow.md)
 
 ## 0. Comment ce plan est construit
 
@@ -11,11 +11,11 @@ O = tout se passe bien, M = le plus probable, P = galères (bugs, doc à relire,
 
 | | Socle | Fonctionnalités | Vérification & livraison | **Total** | Fourchette probable |
 |---|---|---|---|---|---|
-| **Ayman** | 15,8 h | 42,6 h | 11,0 h | **≈ 69 h** | 64 – 75 h |
-| **Tahina** | 14,0 h | 42,8 h | 13,7 h | **≈ 71 h** | 65 – 77 h |
+| **Ayman** | 14,2 h | 42,6 h | 11,0 h | **≈ 68 h** | 63 – 73 h |
+| **Tahina** | 13,4 h | 42,8 h | 13,7 h | **≈ 70 h** | 64 – 76 h |
 | *Claude (design)* | *UI-01* | | *UI-02* | *hors total* | |
 
-Hypothèse : heures de travail concentré, en connaissant PHP et SQL mais en découvrant Flight.
+Hypothèse : heures de travail concentré, en connaissant PHP, SQL et le modèle Flight du cours.
 **Étalonnage** : notez le temps réel dans la colonne « Réel ». Après 3 tâches chacun, calculez *réel ÷ estimé* et
 appliquez ce coefficient au reste. Si l'écart entre vous deux dépasse 8 h, on rééquilibre en déplaçant une tâche marquée ⇄.
 
@@ -27,13 +27,16 @@ Les seules dépendances entre vous deux sont dans le **socle** (phase 0). Tout c
 défini dans [contrats.md](contrats.md), et livré au besoin sous forme de **bouchon** (une version simplifiée qui respecte la signature).
 Après le socle, **aucune tâche de ta file ne dépend d'une tâche de la file de l'autre** : tu enchaînes.
 
-**3. Quand tu termines une tâche, prends dans cet ordre :**
-1. Une PR de l'autre attend ta relecture ? Relis-la (≤ 30 min). La relecture **ne bloque pas** l'autre (voir [docs/README.md](../README.md)).
+**3. On commite directement sur `dev`** (pas de Pull Requests) : *pull* avant de commencer, *push* avant de partir, et
+on ne touche qu'à **ses** fichiers ([contrats.md §3](contrats.md#3-qui-possède-quel-fichier)). Détails dans [git-workflow.md](../git-workflow.md).
+
+**4. Quand tu termines une tâche, prends dans cet ordre :**
+1. L'autre a poussé une tâche 🟦 ? Regarde ses commits dans *History* (≤ 30 min) et signale ce qui cloche.
 2. La tâche suivante de **ta** file dont les dépendances sont ✅.
 3. Sinon une vérification `V-Bx` disponible pour toi.
 4. Sinon une **tâche tampon** de ta file (§3).
 
-**Légende** : ⬜ À faire · 🟨 En cours · 🟦 En revue · ✅ Fait · ⛔ Bloqué · 🔑 débloque l'autre : à faire en priorité · ⇄ peut changer de file pour rééquilibrer
+**Légende** : ⬜ À faire · 🟨 En cours · 🟦 À vérifier (poussée, l'autre peut regarder) · ✅ Fait · ⛔ Bloqué · 🔑 débloque l'autre : à faire en priorité · ⇄ peut changer de file pour rééquilibrer
 
 ---
 
@@ -46,24 +49,24 @@ Après le socle, **aucune tâche de ta file ne dépend d'une tâche de la file d
 | ID | Tâche | Qui | Dépend de | Estim. (O–P) | Risque | Statut | Réel | Notes |
 |---|---|---|---|---|---|---|---|---|
 | I-01 | Conventions Git + validation de [contrats.md](contrats.md) | Les deux | — | 1,1 h (0,5–2) | faible | ✅ | | Ayman ✅|
-| I-02 🔑 | Squelette Flight | Ayman | I-01 | 2,7 h (1–5) | moyen | ⬜ | | |
+| I-02 🔑 | Squelette (modèle `v5-flight`) : relire, commiter, pousser | Ayman | I-01 | 1,1 h (0,5–2) | faible | 🟨 | | poussé (5c05f35) ; reste les compléments (helpers, sections de routes) |
 | I-10 🔑 | Contrats : Auth (bouchon), middlewares, Policy, Notifier (bouchon) | Ayman | I-02 | 2,1 h (1–3,5) | moyen | ⬜ | | |
 | I-07 🔑 | Session, Flash, CSRF, ancienne saisie | Ayman | I-02 | 3,3 h (2–6) | moyen | ⬜ | | |
 | I-09 🔑 | Validateur | Ayman | I-02 | 2,8 h (1,5–5) | moyen | ⬜ | | |
-| I-06 🔑 | Pages 403 / 404 / 500, `abort()`, logs | Ayman | I-02 | 1,7 h (1–3) | faible | ⬜ | | |
-| I-12 🔑 | Requêtes d'emprunts partagées (`EmpruntModel`) | Ayman | **I-04** | 2,1 h (1–3,5) | moyen | ⬜ | | |
-| I-03 | Schéma SQL + données de test | Tahina | I-01 | 5,3 h (3–9) | élevé | ⬜ | | |
-| I-04 🔑 | Connexion BDD + script d'installation | Tahina | **I-02**, I-03 | 1,7 h (1–3) | faible | ⬜ | | |
-| I-05 🔑 | Layout HTML, `e()`, `t()`, `render_page()` | Tahina | **I-02** | 2,2 h (1,5–4) | faible | ⬜ | | |
-| I-08 🔑 | Service Journal | Tahina | I-04 | 1,6 h (1–2,5) | faible | ⬜ | | |
-| I-11 🔑 | Pagination | Tahina | I-04, I-05 | 2,1 h (1–3,5) | moyen | ⬜ | | |
+| I-06 🔑 | Pages 403 / 404 / 500, `abort()` | Ayman | I-02 | 1,7 h (1–3) | faible | ⬜ | | |
+| I-12 🔑 | Requêtes d'emprunts partagées (`EmpruntModel`) | Ayman | **I-03** | 2,1 h (1–3,5) | moyen | ⬜ | | |
+| I-03 🔑 | Schéma (`init.sql`) + données de test (`seed.php`) | Tahina | **I-02** | 5,3 h (3–9) | élevé | ⬜ | | |
+| I-04 | Réinitialisation de la base (`reset.php`) | Tahina | I-03 | 1,1 h (0,5–2) | faible | ⬜ | | |
+| I-05 🔑 | Layout, `e()`, `t()`, `render_page()` | Tahina | **I-02** | 2,2 h (1,5–4) | faible | ⬜ | | |
+| I-08 🔑 | Service Journal | Tahina | I-03 | 1,6 h (1–2,5) | faible | ⬜ | | |
+| I-11 🔑 | Pagination | Tahina | I-05 | 2,1 h (1–3,5) | moyen | ⬜ | | |
 | UI-01 | Design : CSS de base + guide des classes | Claude | **I-05**, **I-07** | — | — | ⬜ | | |
 
 ### File Ayman — Comptes & emprunts
 
 | ID | Tâche | Dépend de | Estim. (O–P) | Risque | Besoins | Statut | Réel | Notes |
 |---|---|---|---|---|---|---|---|---|
-| A-01 | Inscription | **I-04**, I-07, I-09 | 2,6 h (1,5–4) | faible | 1 · 6 | ⬜ | | |
+| A-01 | Inscription | **I-03**, I-07, I-09 | 2,6 h (1,5–4) | faible | 1 · 6 | ⬜ | | |
 | A-02 | Connexion, déconnexion, session (vraie `Auth`) | A-01, I-10 | 3,3 h (2–6) | moyen | 1 | ⬜ | | |
 | A-03 | Limite de tentatives | A-02 | 1,7 h (1–3) | faible | 1 | ⬜ | | |
 | A-04 | Mailer (dev) + vérification de l'e-mail | A-01 | 4,2 h (2,5–7) | élevé | 1 | ⬜ | | |
@@ -84,7 +87,7 @@ Après le socle, **aucune tâche de ta file ne dépend d'une tâche de la file d
 | ID | Tâche | Dépend de | Estim. (O–P) | Risque | Besoins | Statut | Réel | Notes |
 |---|---|---|---|---|---|---|---|---|
 | N-01 | Accueil, menu selon le rôle, fil d'Ariane | I-05, **I-10** | 3,2 h (2–5) | moyen | 2 · 3 | ⬜ | | |
-| L-01 | Catalogue : pagination, tri, recherche, filtres | I-11, N-01 | 6,5 h (4–11) | élevé | 4 | ⬜ | | |
+| L-01 | Catalogue : pagination, tri, recherche, filtres | I-04, I-11, N-01 | 6,5 h (4–11) | élevé | 4 | ⬜ | | |
 | D-01 | Fiche livre | L-01, I-08, **I-06**, **I-10** | 3,2 h (2–5) | moyen | 5 | ⬜ | | |
 | L-02 | Recherche instantanée avec délai | L-01 | 3,8 h (2–7) | élevé | 4 · 10 | ⬜ | | |
 | F-01 | Formulaire livre (créer / modifier) | D-01, **I-07**, **I-09** | 5,3 h (3–9) | élevé | 6 | ⬜ | | |
@@ -136,11 +139,9 @@ Toute anomalie trouvée en vérification → une ligne ici. On l'estime aussi, e
 flowchart LR
   subgraph S[Phase 0 · Socle]
     direction LR
-    I01[I-01] --> I02[I-02 Ayman] --> I10[I-10] & I07[I-07] & I09[I-09] & I06[I-06]
-    I01 --> I03[I-03 Tahina] --> I04[I-04]
-    I02 --> I04 & I05[I-05]
-    I04 --> I08[I-08] & I11[I-11] & I12[I-12 Ayman]
-    I05 --> I11
+    I01[I-01] --> I02[I-02 Ayman · squelette] --> I10[I-10] & I07[I-07] & I09[I-09] & I06[I-06]
+    I02 --> I03[I-03 Tahina · schéma] --> I04[I-04] & I08[I-08] & I12[I-12 Ayman]
+    I02 --> I05[I-05] --> I11[I-11]
   end
   S --> FA[File Ayman<br/>A-01 → … → R-01]
   S --> FT[File Tahina<br/>N-01 → … → T-03]
@@ -152,10 +153,10 @@ Ordre conseillé pour se débloquer mutuellement au plus vite :
 
 | | Ayman | Tahina |
 |---|---|---|
-| 1 | I-01 (ensemble, asynchrone : chacun approuve la PR) | I-01 |
-| 2 | **I-02** — attendu par Tahina vers sa 6ᵉ heure | I-03 (long, n'attend personne) |
-| 3 | **I-10**, **I-07**, **I-09**, I-06 | **I-04** — attendu par Ayman pour I-12 et A-01 |
-| 4 | I-12 | I-05, I-08, I-11 |
+| 1 | I-01 | I-01 |
+| 2 | **I-02** (≈ 1 h) — commiter et pousser le squelette **en premier** : Tahina en a besoin | en attendant : brouillon du schéma SQL (tâche tampon) |
+| 3 | **I-10**, **I-07**, **I-09**, I-06 | **I-03** (long) — attendu par Ayman pour I-12 et A-01 |
+| 4 | I-12 | I-05, I-08, I-04, I-11 |
 | 5 | A-01 → A-02 → A-03 → A-04 → A-05 → Z-01 | N-01 → L-01 → D-01 → L-02 |
 | 6 | E-01 → E-02 → E-03 → C-01 | F-01 → S-01 → S-02 → U-01 |
 | 7 | P-01 → P-02 → P-03 → P-04 → R-01 | T-01 → T-02 → T-03 |
@@ -167,7 +168,7 @@ Ce sont des choses utiles qui ne dépendent de personne. Elles ne sont pas dans 
 
 | Ayman | Tahina |
 |---|---|
-| Écrire les clés `fr`/`en` de ses modules (`app/lang`) | Écrire et tester les requêtes SQL du catalogue et des stats directement dans `sqlite3` (avance L-01, T-01) |
+| Écrire les clés `fr`/`en` de ses modules (`app/lang`) | Écrire et tester le schéma et les requêtes du catalogue / des stats directement dans `sqlite3` (avance I-03, L-01, T-01) |
 | Préparer les commandes `curl` des tests de droits (avance V-01a) | Générer et chronométrer le seed de 100 000 livres (avance V-02) |
 | Rédiger le README d'installation au fur et à mesure (avance V-05) | Maquetter en HTML brut les vues catalogue/fiche avec les classes de `design.md` |
 | Relire une section de [verification.md](verification.md) et préparer les tests de ses besoins | Idem |
@@ -182,39 +183,38 @@ Format : **Fichiers** · **Lignes** à écrire (environ) · **Risque** (où ça 
 
 #### I-01 · Conventions Git + contrats — *Les deux* · 1,1 h
 Fichiers 0 · Lignes 0 · Risque faible
-- [ ] Lire le [README](../../README.md), ce fichier et [contrats.md](contrats.md) ; proposer les changements en commentaire de la PR
-- [ ] Mise en place Git selon [git-workflow.md §3](../git-workflow.md#3-mise-en-place-une-seule-fois-par-ayman-ou-tahina-dans-la-tâche-i-01) : branche `dev` par défaut, `main` et `dev` protégées, suppression auto des branches ; branches `flight/<id>-<slug>`, commits `[flight] ID: message`
-- [ ] (Optionnel) GitHub Project avec les mêmes statuts
+- [ ] Lire le [README](../../README.md), ce fichier, [contrats.md](contrats.md) et [git-workflow.md](../git-workflow.md) ; proposer les changements à l'autre par message
+- [ ] Mise en place Git : `dev` branche par défaut sur GitHub, on commite sur `dev`, commits `[flight] ID: message`
 
-**Fini quand** : les deux ont approuvé la PR qui contient `contrats.md` (pas besoin d'être connectés en même temps).
+**Fini quand** : les deux ont écrit `✔` dans la colonne Notes de I-01 (accord sur `contrats.md`), pas besoin d'être connectés en même temps.
 
-#### I-02 🔑 · Squelette Flight — *Ayman* · 2,7 h
-Fichiers ~9 · Lignes ~120 · Risque moyen : première fois avec Flight, Composer et l'autoload PSR-4
-- [ ] `composer require flightphp/core` (pas le skeleton officiel, qui impose Twig) ; autoload `"App\\": "app/"`
-- [ ] `public/index.php` (seul point d'entrée) → `app/bootstrap.php` qui charge config, services, puis `app/routes/*.php` (**un fichier de routes par module**, pour éviter les conflits)
-- [ ] `app/config/config_sample.php` versionné → `config.php` ignoré par Git (chemin BDD, `app_secret`, durées de session, `mode` dev/prod, `dev_user`)
-- [ ] Dossiers vides avec `.gitkeep` : `controllers/ middlewares/ models/ services/ policies/ helpers/ views/ lang/ cli/`, `storage/{logs,mails,cache}/`
-- [ ] `.gitignore` : `vendor/`, `app/config/config.php`, `storage/**` (sauf `.gitkeep`)
-- [ ] `php -S localhost:8000 -t public` affiche une page de test
+#### I-02 🔑 · Squelette (modèle `v5-flight`) — *Ayman* · 1,1 h
+Fichiers ~16 (déjà préparés) · Lignes 0 à écrire · Risque faible : oublier un fichier ou commiter `vendor/` / `config.php`
+Le squelette a été copié du modèle `v5-flight` et vidé de la partie « formations » (structure : [contrats.md §0](contrats.md#0-la-base--le-modèle-v5-flight)).
+- [ ] Relire chaque fichier (`bootstrap.php`, `config_sample.php`, `services.php`, `routes.php`, `composer.json`, `.gitignore`) et comprendre son rôle
+- [ ] `composer install` + `cp app/config/config_sample.php app/config/config.php` + `php -S localhost:8000 -t public` → la page « Bibliothèque » s'affiche avec la barre Tracy
+- [ ] Vérifier que GitHub Desktop ne propose **ni** `vendor/` **ni** `config.php` **ni** `database/data.sqlite`
+- [ ] Commit `[flight] I-02: squelette Flight (modèle v5-flight)` + push + message à Tahina avec les 3 commandes d'installation
 
-**Fini quand** : `clone` + `composer install` + copie de la config + `php -S` fonctionne sur la machine de Tahina.
-**Pièges** : secret écrit dans le code.
+**Fini quand** : Tahina lance l'appli sur sa machine avec ces 3 commandes.
+**Pièges** : secret écrit dans le code (la config locale reste hors de Git).
 
 #### I-10 🔑 · Contrats Auth / middlewares / Policy / Notifier — *Ayman* · 2,1 h
 Fichiers ~5 · Lignes ~150 · Risque moyen : API des middlewares de Flight
-- [ ] `Auth` **bouchon** : renvoie `config['dev_user']` (id, nom, rôle) ; toutes les méthodes de [contrats.md](contrats.md)
-- [ ] `ConnecteMiddleware` (sinon redirection `/connexion`) et `RoleMiddleware(array $roles)` (sinon 403), basés sur `Auth`
-- [ ] `Policy` **réelle** : admin = tout ; auteur = ses livres (`auteur_id`) ; brouillon visible seulement par son auteur et l'admin ; `peutEmprunter` renvoie la raison du refus (non vérifié, plus d'exemplaire, limite de 3)
-- [ ] `Notifier` **bouchon** : écrit dans `storage/logs/app.log`
+- [ ] `config_sample.php` : ajouter `'dev_user' => [...]` et `'session' => ['inactivite' => 1800, 'duree_max' => 28800]` dans le tableau renvoyé
+- [ ] `app/services/Auth.php` **bouchon** : renvoie `config['dev_user']` ; toutes les méthodes de [contrats.md](contrats.md)
+- [ ] `app/middlewares/ConnecteMiddleware.php` (sinon redirection `/connexion`) et `RoleMiddleware.php` (sinon 403), méthode `before()`, basés sur `Auth`
+- [ ] `app/services/Policy.php` **réelle** : admin = tout ; auteur = ses livres (`auteur_id`) ; brouillon visible seulement par son auteur et l'admin ; `peutEmprunter` renvoie la raison du refus
+- [ ] `app/services/Notifier.php` **bouchon** : écrit dans le log
 
-**Fini quand** : en changeant `dev_user.role` dans la config, `RoleMiddleware` laisse passer ou renvoie 403.
+**Fini quand** : en changeant `dev_user.role` dans `config.php`, une route de test protégée par `RoleMiddleware` laisse passer ou renvoie 403.
 
 #### I-07 🔑 · Session, Flash, CSRF, ancienne saisie — *Ayman* · 3,3 h
 Fichiers ~5 · Lignes ~170 · Risque moyen : ordre démarrage de session / filtres / redirections
-- [ ] Session : cookie `HttpOnly`, `SameSite=Lax`, `session.use_strict_mode=1`
-- [ ] `Flash` + `views/partials/flash.php` : une seule fois, **icône + texte**, `role="alert"`, bouton fermer
-- [ ] CSRF : jeton `random_bytes(32)` en session, `csrf_field()`, vérification `hash_equals` sur **tout** POST (`Flight::before('start', …)`) → 403 sinon
-- [ ] `old()`, `erreur()`, `avec_erreurs()` pour ré-afficher un formulaire avec la saisie et les erreurs
+- [ ] Dans `services.php` : session démarrée avec cookie `HttpOnly`, `SameSite=Lax`, `session.use_strict_mode=1`
+- [ ] `app/services/Flash.php` + `views/partials/flash.php` : une seule fois, **icône + texte**, `role="alert"`, bouton fermer
+- [ ] CSRF : jeton `random_bytes(32)` en session, `csrf_field()` (dans `helpers/formulaire.php`), vérification `hash_equals` sur **tout** POST (`$app->before('start', …)`) → 403 sinon
+- [ ] `old()`, `erreur()`, `avec_erreurs()` dans `helpers/formulaire.php`
 - [ ] Exemple PRG commenté (POST → redirection → GET) à copier pour toutes les actions
 
 **Fini quand** : un POST sans jeton est refusé ; un flash s'affiche après une redirection.
@@ -222,7 +222,7 @@ Fichiers ~5 · Lignes ~170 · Risque moyen : ordre démarrage de session / filtr
 
 #### I-09 🔑 · Validateur — *Ayman* · 2,8 h
 Fichiers 1–2 · Lignes ~180 · Risque moyen : beaucoup de règles et de cas limites (vide, espaces, types)
-- [ ] `Validator::valider($data, $regles)` avec les règles : `requis`, `email`, `min:n`, `max:n`, `entier`, `entre:a,b`, `in:a,b,c`, `confirme`, `isbn`, `unique:table,colonne[,idIgnore]`, `existe:table,colonne`
+- [ ] `app/services/Validator.php` : `valider($data, $regles)` avec `requis`, `email`, `min:n`, `max:n`, `entier`, `entre:a,b`, `in:a,b,c`, `confirme`, `isbn`, `unique:table,colonne[,idIgnore]`, `existe:table,colonne`
 - [ ] Messages d'erreur **précis** et traduits (`t('validation.min', ['champ' => …, 'n' => …])`)
 - [ ] `Validator::filtrer($data, $champsAutorises)` : liste blanche anti « mass assignment »
 - [ ] Petit script `php app/cli/test_validator.php` qui vérifie chaque règle (cas valide et invalide)
@@ -230,58 +230,60 @@ Fichiers 1–2 · Lignes ~180 · Risque moyen : beaucoup de règles et de cas li
 **Fini quand** : le script de test passe pour toutes les règles.
 **Pièges** : message d'erreur vague, validation côté client seulement.
 
-#### I-06 🔑 · Pages d'erreur + `abort()` + logs — *Ayman* · 1,7 h
+#### I-06 🔑 · Pages d'erreur + `abort()` — *Ayman* · 1,7 h
 Fichiers ~4 · Lignes ~80 · Risque faible
-- [ ] `Flight::map('notFound')` → vue 404 (liens accueil et catalogue) ; `Flight::map('error')` → vue 500 **générique**, exception complète dans `storage/logs/app.log`
-- [ ] `abort(403|404|500)` réutilisable ; `display_errors` désactivé si `mode = prod`
+- [ ] `$app->map('notFound', …)` → `views/erreurs/404.php` (liens accueil et catalogue), code 404
+- [ ] `abort(403|404)` dans `helpers/formulaire.php` ; vue 403 « Accès refusé »
+- [ ] Erreur 500 : en dev, Tracy montre le détail ; en prod, `Debugger::$errorTemplate` pointe vers `views/erreurs/500.php` (message générique), le détail part dans `app/log/`
+- [ ] Clé `'mode' => 'dev'|'prod'` dans `config_sample.php`, utilisée par `Debugger::enable(...)` dans `services.php` pour tester le mode prod en local
 
-**Fini quand** : `/nimporte-quoi` → 404 propre ; une exception volontaire → 500 propre + ligne de log.
+**Fini quand** : `/nimporte-quoi` → 404 propre ; une exception volontaire en mode prod → page 500 propre + détail dans `app/log/`.
 **Pièges** : erreur technique affichée telle quelle, visiteur perdu sur une adresse inexistante.
 
 #### I-12 🔑 · Requêtes d'emprunts partagées — *Ayman* · 2,1 h
 Fichiers 1 · Lignes ~120 · Risque moyen : dates en SQLite, combinaisons de filtres
-- [ ] `EmpruntModel::filtrer($filtres, $paginator)` et `compter($filtres)` avec les filtres de [contrats.md](contrats.md) ; **une seule fonction** construit le `WHERE`, utilisée par les deux
+- [ ] `app/models/EmpruntModel.php` : `filtrer($filtres, $paginator)` et `compter($filtres)` avec les filtres de [contrats.md](contrats.md) ; **une seule fonction** construit le `WHERE`, utilisée par les deux
 - [ ] `en_retard` = `rendu_le IS NULL AND retour_prevu_le < now`
 - [ ] Testées sur les données du seed (qui contient des retards)
 
 **Fini quand** : `compter(['statut' => 'en_retard'])` = le nombre de retards du seed.
 **Pièges** : totaux différents de ceux des listes (c'est **la** source unique).
 
-#### I-03 · Schéma SQL + données de test — *Tahina* · 5,3 h
+#### I-03 🔑 · Schéma + données de test — *Tahina* · 5,3 h
 Fichiers 2 · Lignes ~350 (SQL ~120, seed ~230) · Risque élevé : contraintes SQLite, clés étrangères, génération de volume
-- [ ] `database/schema.sql` : les 8 tables du [README §3](../../README.md#3-le-modèle-de-données), FK (`ON DELETE RESTRICT` sur `emprunt.livre_id`), `UNIQUE`, `CHECK` sur `role`/`statut`, `supprime_le`
+- [ ] `database/init.sql` : les 8 tables du [README §3](../../README.md#3-le-modèle-de-données), FK (`ON DELETE RESTRICT` sur `emprunt.livre_id`), `UNIQUE`, `CHECK` sur `role`/`statut`, `supprime_le`. Il est exécuté **automatiquement** par `services.php` quand `data.sqlite` n'existe pas
 - [ ] Index : `livre(titre)`, `livre(categorie_id)`, `livre(auteur_id)`, `emprunt(utilisateur_id)`, `emprunt(livre_id, rendu_le)`, `tentative_connexion(email, cree_le)`
-- [ ] `database/seed.php` : 1 admin, 2 auteurs, 3 lecteurs (mots de passe **hashés**), 8 catégories, ~50 livres (dont des brouillons), des emprunts dont 2 en retard
+- [ ] `database/seed.php` (lancé en ligne de commande) : 1 admin, 2 auteurs, 3 lecteurs (mots de passe **hashés**), 8 catégories, ~50 livres (dont des brouillons), des emprunts dont 2 en retard
 - [ ] Option `--livres=100000` (insertion dans une transaction, sinon c'est très lent)
 
-**Fini quand** : schéma + seed sans erreur ; `PRAGMA foreign_key_check` vide ; mots de passe en `$2y$…`.
+**Fini quand** : supprimer `data.sqlite`, recharger la page puis lancer le seed fonctionne sans erreur ; `PRAGMA foreign_key_check` vide ; mots de passe en `$2y$…`.
 **Pièges** : mot de passe en clair, données orphelines.
 
-#### I-04 🔑 · Connexion BDD + installation — *Tahina* · 1,7 h
-Fichiers 2 · Lignes ~80 · Risque faible
-- [ ] `Database` : PDO SQLite, `ERRMODE_EXCEPTION`, `FETCH_ASSOC`, `PRAGMA foreign_keys = ON` ; `Flight::register('db', …)`
-- [ ] `php database/install.php` : crée la base, applique `schema.sql` puis `migrations/*.sql`, lance le seed
+#### I-04 · Réinitialisation de la base — *Tahina* · 1,1 h
+Fichiers 1 · Lignes ~40 · Risque faible
+- [ ] `php database/reset.php` : supprime `data.sqlite`, la recrée depuis `init.sql` puis `migrations/*.sql`, lance le seed
 
-**Fini quand** : une installation neuve se fait en une commande sur la machine d'Ayman.
+**Fini quand** : une base propre se refait en une commande sur la machine d'Ayman.
 
 #### I-05 🔑 · Layout + helpers de vue — *Tahina* · 2,2 h
 Fichiers ~6 · Lignes ~150 · Risque faible
 - [ ] `views/layout.php` : HTML sémantique, `<meta viewport>`, lien `assets/css/app.css` (rempli par Claude), zones menu / fil d'Ariane / `partials/flash.php` / contenu / pied
-- [ ] `e()`, `t()` (fichiers `app/lang/{fr,en}/{module}.php`), `render_page()`
+- [ ] Dans `app/helpers/vue.php` : `e()`, `t()` (fichiers `app/lang/{fr,en}/{module}.php`), `render_page()` (`$app->render($vue, $data, 'contenu')` puis `$app->render('layout', …)`)
 - [ ] Partiels vides : `menu.php`, `fil_ariane.php`, `pagination.php`, `etat_vide.php` ; `app/config/menu.php` (entrées par rôle)
+- [ ] La page d'accueil provisoire passe par `render_page()`
 
-**Fini quand** : la page de test utilise le layout ; changer la langue dans la config change un texte.
+**Fini quand** : l'accueil utilise le layout ; changer la langue dans la config change un texte.
 **Pièges** : XSS par oubli d'échappement.
 
 #### I-08 🔑 · Journal — *Tahina* · 1,6 h
-Fichiers 2 · Lignes ~60 · Risque faible
-- [ ] `Journal::log()` (utilisateur via `Auth::id()`, date, détails en JSON) et `Journal::pour()`
+Fichiers 1 · Lignes ~60 · Risque faible
+- [ ] `app/services/Journal.php` : `log()` (utilisateur via `Auth::id()`, date, détails en JSON) et `pour()`
 
 **Fini quand** : un appel crée une ligne lisible dans `journal`.
 
 #### I-11 🔑 · Pagination — *Tahina* · 2,1 h
 Fichiers 2 · Lignes ~90 · Risque moyen : conserver tous les paramètres de l'URL, cas limites (page 0, page > max)
-- [ ] `Paginator::depuisRequete($total, $parPage)` : lit `?page=`, borne entre 1 et `pages`, calcule `offset`
+- [ ] `app/services/Paginator.php` : `depuisRequete($total, $parPage)` lit `?page=`, borne entre 1 et `pages`, calcule `offset`
 - [ ] `partials/pagination.php` : précédent / numéros / suivant, **garde `q`, filtres, tri** dans les liens, affiche « X résultats »
 
 **Fini quand** : `?page=9999` affiche la dernière page, `?page=-1` la première.
@@ -289,9 +291,12 @@ Fichiers 2 · Lignes ~90 · Risque moyen : conserver tous les paramètres de l'U
 
 ### File Ayman — Comptes & emprunts
 
+Routes de cette file : dans **les sections Ayman** de `app/config/routes.php`.
+
 #### A-01 · Inscription — 2,6 h
 Fichiers ~4 · Lignes ~150 · Risque faible
-- [ ] `GET/POST /inscription` : nom, prénom, e-mail, mot de passe, confirmation (rien de plus)
+- [ ] `GET/POST /inscription` → `AuthController` ; `UtilisateurModel` ; vue `auth/inscription.php`
+- [ ] Champs : nom, prénom, e-mail, mot de passe, confirmation (rien de plus)
 - [ ] `Validator` : requis, email, unique, `min:8`, confirme ; `Validator::filtrer` (aucun `role` lu)
 - [ ] `password_hash($mdp, PASSWORD_DEFAULT)` ; rôle forcé à `lecteur`
 - [ ] Succès → redirection + flash ; erreur → saisie conservée (sauf mots de passe)
@@ -319,7 +324,7 @@ Fichiers 2 · Lignes ~70 · Risque faible
 
 #### A-04 · Mailer (dev) + vérification de l'e-mail — 4,2 h
 Fichiers ~6 · Lignes ~220 · Risque élevé : jetons (génération, hash, expiration), premier service d'envoi
-- [ ] `Mailer::envoyer()` : écrit un `.html` dans `storage/mails/` en dev
+- [ ] `app/services/Mailer.php` : `envoyer()` écrit un `.html` dans `app/log/mails/` en dev ; clé `'url'` dans `config_sample.php` pour les liens
 - [ ] `JetonModel` réutilisable (A-05, P-03) : `bin2hex(random_bytes(32))` dans le lien, **seul le hash** `sha256` en base, `expire_le`, `utilise_le`
 - [ ] `GET /verifier-email/@token` (24 h, usage unique) ; lien expiré → message + « Renvoyer le lien » ; bandeau tant que non vérifié
 
@@ -335,8 +340,8 @@ Fichiers ~4 · Lignes ~160 · Risque moyen
 **Pièges** : erreur trop précise, jeton sans expiration.
 
 #### Z-01 · Middlewares finalisés + protection des routes — 2,2 h
-Fichiers ~5 + relecture de tous les `routes/*.php` · Lignes ~100 · Risque moyen : oublier une route
-- [ ] Tous les groupes de routes ont leurs middlewares ; une route publique porte le commentaire `// public`
+Fichiers ~3 + relecture de **tout** `routes.php` · Lignes ~100 · Risque moyen : oublier une route
+- [ ] Toutes les routes non publiques sont dans un `$router->group(...)` avec leurs middlewares ; une route publique porte le commentaire `// public`
 - [ ] Remplir la colonne « attendu » de l'[audit des routes](verification.md#audit-des-routes-tâche-v-01) pour **toutes** les routes existantes et prévues
 
 **Fini quand** : un lecteur sur `/admin/…` → 403 ; un visiteur → `/connexion`.
@@ -344,7 +349,7 @@ Fichiers ~5 + relecture de tous les `routes/*.php` · Lignes ~100 · Risque moye
 
 #### E-01 · Emprunter un livre — 3,3 h
 Fichiers ~3 · Lignes ~130 · Risque moyen : transaction, double clic, règles cumulées
-- [ ] `POST /livres/@id/emprunter` (le formulaire est déjà dans la fiche de Tahina, selon le contrat)
+- [ ] `POST /livres/@id/emprunter` → `EmpruntController` (le formulaire est déjà dans la fiche de Tahina, selon le contrat)
 - [ ] Dans **une transaction** : `Policy::peutEmprunter`, exemplaire disponible, < 3 en cours ; `retour_prevu_le = +14 j`
 - [ ] `Journal::log('emprunter')`, `Notifier::envoyer()` à l'auteur du livre, flash avec la date de retour
 
@@ -414,9 +419,11 @@ Fichiers ~6 · Lignes ~250 · Risque élevé : déclencheurs multiples, commande
 
 ### File Tahina — Catalogue & pilotage
 
+Routes de cette file : dans **les sections Tahina** de `app/config/routes.php`.
+
 #### N-01 · Accueil, menu, fil d'Ariane — 3,2 h
 Fichiers ~5 · Lignes ~160 · Risque moyen
-- [ ] Accueil : présentation, recherche rapide, derniers livres
+- [ ] `AccueilController` remplace la route provisoire `/` ; accueil : présentation, recherche rapide, derniers livres
 - [ ] Menu selon `Auth::role()` (tester avec `dev_user`) : visiteur / lecteur / auteur / admin, avec les URLs du contrat, élément actif `aria-current="page"`
 - [ ] Fil d'Ariane sur toutes les pages sauf l'accueil ; toute page à **3 clics max**
 
@@ -425,7 +432,7 @@ Fichiers ~5 · Lignes ~160 · Risque moyen
 
 #### L-01 · Catalogue — 6,5 h
 Fichiers ~4 · Lignes ~300 · Risque élevé : construction du SQL dynamique, combinaisons de filtres, cohérence `COUNT`/résultats
-- [ ] `GET /livres?q=&categorie=&dispo=&tri=&ordre=&page=` : **tout l'état dans l'URL**
+- [ ] `GET /livres?q=&categorie=&dispo=&tri=&ordre=&page=` → `LivreController` / `LivreModel` : **tout l'état dans l'URL**
 - [ ] **Une** fonction construit le `WHERE` (utilisée pour `COUNT(*)` **et** pour la page) ; `LIMIT/OFFSET` via `Paginator`
 - [ ] Tri côté serveur, colonnes en liste blanche, indicateur ▲▼
 - [ ] Recherche titre / auteur / ISBN (`LIKE` paramétré) ; filtres catégorie + disponible ; bouton Réinitialiser
@@ -437,7 +444,7 @@ Fichiers ~4 · Lignes ~300 · Risque élevé : construction du SQL dynamique, co
 
 #### D-01 · Fiche livre — 3,2 h
 Fichiers ~3 · Lignes ~160 · Risque moyen
-- [ ] `GET /livres/@id:[0-9]+` : infos, catégorie, auteur, disponibilité ; nombre de requêtes **fixe**
+- [ ] `GET /livres/@id:[0-9]+` : infos, catégorie, auteur, disponibilité ; nombre de requêtes **fixe** (visible dans l'onglet base de données de Tracy)
 - [ ] Historique (`Journal::pour`) pour l'admin et l'auteur du livre
 - [ ] Boutons selon `Policy` : formulaire `POST /livres/@id/emprunter`, Modifier, Supprimer
 - [ ] Inconnu / supprimé / brouillon d'un autre → `abort(404)` ; « Retour à la liste » avec les filtres d'origine
@@ -447,7 +454,7 @@ Fichiers ~3 · Lignes ~160 · Risque moyen
 
 #### L-02 · Recherche instantanée — 3,8 h
 Fichiers ~3 · Lignes ~130 · Risque élevé : JavaScript asynchrone (requêtes qui se croisent, annulation, délai max)
-- [ ] Debounce **300 ms**, 2 caractères minimum, `AbortController`, délai max **8 s** puis message d'erreur
+- [ ] `public/assets/js/recherche.js` : debounce **300 ms**, 2 caractères minimum, `AbortController`, délai max **8 s** puis message d'erreur
 - [ ] `GET /livres/recherche?q=` renvoie le fragment HTML de la liste ; `history.replaceState` met à jour l'URL
 - [ ] Sans JavaScript, L-01 fonctionne toujours
 
@@ -492,8 +499,8 @@ Fichiers ~5 · Lignes ~250 · Risque moyen
 
 #### T-01 · Statistiques + cache — 3,7 h
 Fichiers ~2 · Lignes ~170 · Risque moyen
-- [ ] Chiffres clés via `EmpruntModel::compter` et la fonction `WHERE` du catalogue (**aucune requête dupliquée**)
-- [ ] Agrégats (emprunts par mois, top catégories) en cache 10 min dans `storage/cache/` avec la **date de calcul** ; période `?du=&au=` (défaut 30 jours)
+- [ ] `app/services/Stats.php` : chiffres clés via `EmpruntModel::compter` et la fonction `WHERE` du catalogue (**aucune requête dupliquée**)
+- [ ] Agrégats (emprunts par mois, top catégories) en cache 10 min dans `app/log/cache/` avec la **date de calcul** ; période `?du=&au=` (défaut 30 jours)
 
 **Pièges** : calculs lourds à chaque ouverture, totaux différents de ceux des listes.
 
@@ -522,13 +529,13 @@ Fichiers 2 · Lignes ~120 · Risque faible
 - [ ] Tester chaque route de la file de l'autre avec visiteur, lecteur, auteur, admin (`curl` avec cookie ou navigateur)
 
 #### V-02 · 100 000 livres — *Tahina* · 2,4 h
-- [ ] Seed 100 000 ; catalogue, recherche, tri, fiche, tableau de bord < 1 s en local ; sinon index (`EXPLAIN QUERY PLAN`)
+- [ ] `php database/seed.php --livres=100000` ; catalogue, recherche, tri, fiche, tableau de bord < 1 s en local ; sinon index (`EXPLAIN QUERY PLAN`)
 
 #### V-03 · Accessibilité & responsive — *Tahina* · 2,0 h
 - [ ] Clavier, labels, contrastes, pas que la couleur ; 375 px. Problème de style → FIX pour Claude, de HTML → pour le propriétaire
 
 #### V-05 · README d'installation — *Ayman* · 1,1 h
-- [ ] `app-flight-php/README.md` : prérequis (PHP 8.2+, `pdo_sqlite`, Composer), installation, lancement, comptes de test, où lire les e-mails
+- [ ] `app-flight-php/README.md` : prérequis (PHP 8.2+, `pdo_sqlite`, Composer), installation, seed, lancement, comptes de test, où lire les e-mails (`app/log/mails/`)
 
 #### V-06 · Démo — *Les deux* · 2,0 h
 - [ ] Scénario : visiteur → inscription → vérification → emprunt → l'auteur publie → l'admin gère le retour, la corbeille, le tableau de bord

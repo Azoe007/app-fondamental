@@ -36,9 +36,13 @@ docs/app-<techno>/design.md       ← créé plus tard par l'IA en UI-01 (guide 
 Mettre aussi à jour : le tableau des versions dans `README.md` racine et l'index dans `docs/README.md`.
 
 **Git** (détail dans `docs/git-workflow.md`, à respecter dans la todo et à citer dans la tâche I-01) :
-`main` stable ← `dev` commune (branche par défaut) ← une branche par tâche `<version>/<id>-<slug>` (ex : `vue/a-01-inscription`) créée depuis `dev`, PR vers `dev`, supprimée après fusion.
+`main` stable ← `dev` commune (branche par défaut). **Pas de Pull Requests** (choix de l'équipe) : chacun commite directement sur `dev` (pull avant, push après), et la propriété des fichiers évite les conflits. La « relecture » = regarder les commits de l'autre (*History*), statut 🟦 « À vérifier ».
 Commits `[<version>] ID: message`. `dev` → `main` seulement aux jalons (socle fini, files finies, avant la démo) + tag `<version>-v1.0`.
-Une seule paire `main` / `dev` pour tout le dépôt : les versions sont séparées par dossier et par préfixe de branche. L'équipe utilise **GitHub Desktop** : expliquer les manipulations avec ses menus.
+Une seule paire `main` / `dev` pour tout le dépôt : les versions sont séparées par dossier et par préfixe de commit. L'équipe utilise **GitHub Desktop** : expliquer les manipulations avec ses menus.
+
+**Architecture** : toujours partir du **modèle que l'équipe utilise en cours** pour cette techno (le demander s'il est inconnu), le copier dans `app-<techno>/` en le vidant de son contenu métier, et ne le modifier que là où le travail à deux l'exige. Décrire la structure obtenue en tête de `contrats.md` (§0).
+Pour Flight : modèle `architecture-web/v5-flight` (squelette Flight : `public/index.php` → `app/config/bootstrap.php` → `services.php` (Tracy, `$app->db()`) → `routes.php` ; `$app = Flight::app()` ; contrôleurs `__construct(Engine $app)` ; base SQLite `database/data.sqlite` créée depuis `database/init.sql` ; logs `app/log/`). Ajouts pour le duo : `routes.php` découpé en **sections par propriétaire**, deux fichiers de helpers (un par personne) chargés par `composer.json` → `files`.
+
 Avant d'écrire : poser **au maximum 3 questions** si un choix change vraiment le plan (base de données, rendu serveur ou SPA, API). Sinon prendre la valeur par défaut raisonnable et la signaler.
 
 ## 4. Méthode de la todo
@@ -75,8 +79,8 @@ Repères de calibrage (version Flight PHP) :
 3. Tout ce qui est partagé passe par un **contrat** (§5), livré tôt, au besoin sous forme de **bouchon** : même signature, comportement simplifié (ex : `Auth` qui renvoie un utilisateur de test défini dans la config). Quand la vraie version arrive, le code de l'autre ne change pas.
 4. **Les URLs sont figées dès le départ** : on peut mettre un lien ou un formulaire vers une page de l'autre avant qu'elle existe.
 5. **Propriété des fichiers** : chaque fichier a un seul propriétaire. Un fichier de routes et un fichier de traductions **par module**. Après le socle, tout changement de schéma = **nouveau** fichier de migration numéroté.
-6. **Relecture non bloquante** : on enchaîne sur la tâche suivante depuis sa branche ; sans relecture au bout de 24 h, on peut fusionner soi-même si le « Fini quand » est vérifié. **Seule relecture bloquante** : une modification de `contrats.md`.
-7. **Ordre de choix en fin de tâche** : (1) relire une PR de l'autre (≤ 30 min) → (2) tâche suivante de sa file dont les dépendances sont ✅ → (3) une vérification `V-Bx` disponible → (4) une **tâche tampon** (travail utile, sans dépendance, qui avance du travail déjà compté : requêtes SQL brutes, clés de traduction, scripts de test, README).
+6. **Relecture non bloquante** : on pousse sur `dev` dès que le « Fini quand » est vérifié et que l'appli démarre ; l'autre regarde les commits quand il peut, les remarques deviennent des `FIX-xx`. **Seule validation bloquante** : une modification de `contrats.md` (accord par message avant de pousser).
+7. **Ordre de choix en fin de tâche** : (1) regarder les commits 🟦 de l'autre (≤ 30 min) → (2) tâche suivante de sa file dont les dépendances sont ✅ → (3) une vérification `V-Bx` disponible → (4) une **tâche tampon** (travail utile, sans dépendance, qui avance du travail déjà compté : requêtes SQL brutes, clés de traduction, scripts de test, README).
 8. **Vérification au fil de l'eau** : une tâche `V-Bx` par besoin, faite par **celui qui n'a pas codé** le besoin, disponible dès que ses tâches sont ✅. Audit des routes croisé (`V-01a` / `V-01t`). Seul vrai moment ensemble : la répétition de la démo.
 9. Vérifier qu'**aucun cycle** n'existe et que chaque dépendance pointe vers une tâche qui existe ; vérifier le timing du socle (la tâche 🔑 attendue par l'autre doit arriver avant qu'il en ait besoin).
 
@@ -95,7 +99,7 @@ Socle type (à adapter à la techno) : conventions Git + validation des contrats
 ## 5. Méthode des contrats (`contrats.md`)
 
 Contenu obligatoire :
-1. **Pourquoi** (2 lignes) + règle : contrats validés par les deux dans I-01 ; modification ensuite = relecture bloquante.
+1. **Pourquoi** (2 lignes) + règle : contrats validés par les deux dans I-01 ; modification ensuite = accord de l'autre avant de pousser.
 2. **Tableau des contrats** : `Contrat | Signature | Livré par | Tâche | Pendant le développement (réel / bouchon + comment le bouchon se comporte)`.
 3. **URLs figées** (renvoi vers l'audit des routes de `verification.md`) avec un exemple de lien croisé.
 4. **Propriété des fichiers** : colonnes Ayman | Tahina | Claude, plus la liste courte des fichiers partagés (menu, migrations).
@@ -113,7 +117,7 @@ Adaptation par techno : pour une SPA (Vue, React…) avec API, le contrat princi
 1. Heures, pas tâches : formule PERT + tableau Socle | Fonctionnalités | Vérification | Total | Fourchette (par personne, IA hors total) + hypothèse + étalonnage
 2. On ne s'attend pas : les deux files, socle seul lieu des dépendances croisées, contrats + bouchons
 3. Ordre de choix en fin de tâche
-Légende : ⬜ À faire · 🟨 En cours · 🟦 En revue · ✅ Fait · ⛔ Bloqué · 🔑 débloque l'autre · ⇄ déplaçable
+Légende : ⬜ À faire · 🟨 En cours · 🟦 À vérifier · ✅ Fait · ⛔ Bloqué · 🔑 débloque l'autre · ⇄ déplaçable
 
 ## 1. Tableau de suivi   ← SEUL endroit où l'on change Statut et Réel
 ### Phase 0 — Socle        | ID | Tâche | Qui | Dépend de | Estim. (O–P) | Risque | Statut | Réel | Notes |

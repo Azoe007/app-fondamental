@@ -41,7 +41,7 @@ L'application est **conforme** quand tout est ✅ ou ➖ justifié.
 |---|---|---|---|
 | Inscription | Créer un compte : redirection + message de succès ; le compte a le rôle `lecteur` | | |
 | Connexion et déconnexion | Se connecter, puis cliquer « Déconnexion » : retour à l'accueil, pages privées inaccessibles | | |
-| Mot de passe oublié | Demander un lien, l'ouvrir depuis `storage/mails/`, changer le mot de passe, se connecter avec le nouveau | | |
+| Mot de passe oublié | Demander un lien, l'ouvrir depuis `app/log/mails/`, changer le mot de passe, se connecter avec le nouveau | | |
 | Session | La session expire après 30 min d'inactivité (changer temporairement la durée pour tester) | | |
 | Vérification de l'e-mail | Le lien reçu valide le compte ; avant validation, l'emprunt est refusé | | |
 
@@ -49,7 +49,7 @@ L'application est **conforme** quand tout est ✅ ou ➖ justifié.
 
 | Piège | Test à faire | Résultat | Notes |
 |---|---|---|---|
-| Mot de passe en clair en base | `sqlite3 storage/bibliotheque.sqlite "SELECT mot_de_passe_hash FROM utilisateur"` : uniquement des hash `$2y$…` / `$argon2id$…` | | |
+| Mot de passe en clair en base | `sqlite3 database/data.sqlite "SELECT mot_de_passe_hash FROM utilisateur"` : uniquement des hash `$2y$…` / `$argon2id$…` | | |
 | Jeton sans date d'expiration | Session : idle 30 min / max 8 h. Jetons e-mail (24 h) et reset (1 h) : modifier `expire_le` dans le passé → lien refusé. Lien déjà utilisé → refusé | | |
 | Erreur trop précise | Mauvais e-mail **et** mauvais mot de passe → exactement le même message. « Mot de passe oublié » avec un e-mail inconnu → même message qu'un e-mail connu | | |
 | Aucune limite de tentatives | 6 mauvais mots de passe de suite → blocage avec message ; fonctionne aussi pour un e-mail qui n'existe pas | | |
@@ -243,7 +243,7 @@ L'application est **conforme** quand tout est ✅ ou ➖ justifié.
 | Changement de mot de passe | Fonctionne avec le bon ancien mot de passe | | |
 | Préférences | Éléments par page appliqué au catalogue | | |
 | Langue | Passer en `en` : menu, boutons et messages traduits | | |
-| Notifications | Désactiver les e-mails → plus de fichier dans `storage/mails/` pour les rappels, la notification in-app reste | | |
+| Notifications | Désactiver les e-mails → plus de fichier dans `app/log/mails/` pour les rappels, la notification in-app reste | | |
 
 ### Pièges
 
@@ -274,7 +274,7 @@ L'application est **conforme** quand tout est ✅ ou ➖ justifié.
 
 | Piège | Test à faire | Résultat | Notes |
 |---|---|---|---|
-| Erreur technique affichée telle quelle | Provoquer une erreur (BDD renommée) → page 500 générique ; détail seulement dans `storage/logs/app.log` | | |
+| Erreur technique affichée telle quelle | En `mode` prod, provoquer une erreur → page 500 générique ; détail seulement dans `app/log/` | | |
 | Chargement sans fin | Couper le serveur pendant une recherche instantanée → message d'erreur au bout de 8 s max | | |
 | Message qui disparaît trop vite | Les erreurs restent jusqu'à fermeture ; les succès ≥ 5 s | | |
 | Couleur seule pour signaler | Afficher en niveaux de gris : erreurs, succès, retards restent identifiables (icône + texte) | | |
@@ -292,7 +292,7 @@ L'application est **conforme** quand tout est ✅ ou ➖ justifié.
 | Session fixée | L'id de session (cookie) change après la connexion | | |
 | Cookie de session | `HttpOnly` et `SameSite=Lax` visibles dans les outils dev | | |
 | Mass assignment | Champs inconnus ajoutés à un formulaire → ignorés (livre, profil, inscription) | | |
-| Fichiers sensibles | `http://localhost:8000/../app/config/config.php`, `/storage/…`, `/database/…` → inaccessibles (seul `public/` est servi) | | |
+| Fichiers sensibles | `/app/config/config.php`, `/app/log/…`, `/database/data.sqlite` → inaccessibles (seul `public/` est servi) | | |
 | Mode debug | `display_errors` désactivé dans la config de démo | | |
 
 ## Audit des routes (tâche V-01)

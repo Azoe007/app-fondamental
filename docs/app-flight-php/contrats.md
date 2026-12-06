@@ -5,31 +5,63 @@ Tout ce qui est utilisé par les deux files de travail est défini ici **avant**
 retour. Celui qui en est responsable le livre pendant le socle (phase 0), parfois sous forme de **bouchon**
 (une version simplifiée qui respecte la signature). Quand la vraie version arrive, le code de l'autre ne change pas.
 
-> Ce fichier est validé par les deux dans **I-01**. Toute modification d'un contrat après le socle = PR relue par l'autre
-> **avant** merge (c'est la seule relecture bloquante du projet).
+> Ce fichier est validé par les deux dans **I-01**. Toute modification d'un contrat après le socle = accord de l'autre
+> (par message) **avant** de pousser : c'est la seule validation bloquante du projet.
 
 ---
+
+## 0. La base : le modèle `v5-flight`
+
+Le projet part du squelette utilisé en cours (`architecture-web/v5-flight`), vidé de la partie « formations » :
+
+```
+app-flight-php/
+├── composer.json             autoload "classmap" + "files" (les deux fichiers de helpers)
+├── public/index.php          seul point d'entrée → app/config/bootstrap.php
+├── public/.htaccess          réécriture Apache vers index.php
+├── app/config/
+│   ├── bootstrap.php         autoload, config, $app = Flight::app(), services.php, routes.php, $app->start()
+│   ├── config_sample.php     modèle versionné → config.php (copie locale, ignorée par Git)
+│   ├── services.php          Tracy + base SQLite ($app->db()) + JSON UTF-8
+│   └── routes.php            toutes les routes, une section par module
+├── app/controllers/          contrôleurs : constructeur (Engine $app)
+├── app/models/               modèles : constructeur ($db)
+├── app/views/                vues PHP (layout + pages)
+├── app/helpers/              vue.php (Tahina), formulaire.php (Ayman) : fonctions globales
+├── app/services/             classes transverses : Auth, Flash, Validator, Journal, Paginator…
+├── app/middlewares/          ConnecteMiddleware, RoleMiddleware
+├── app/log/                  logs Tracy (+ mails/ et cache/ générés) — contenu ignoré
+└── database/
+    ├── init.sql              schéma : exécuté automatiquement à la création de data.sqlite
+    ├── seed.php              données de test
+    └── data.sqlite           la base (ignorée par Git)
+```
+
+Installation sur une machine : `composer install` → `cp app/config/config_sample.php app/config/config.php` → `php -S localhost:8000 -t public`.
+La base est créée au premier accès à `$app->db()` à partir de `init.sql` ; `php database/seed.php` la remplit.
 
 ## 1. Services et helpers
 
 | Contrat | Signature | Livré par | Tâche | Pendant le développement |
 |---|---|---|---|---|
-| Base de données | `Flight::db(): PDO` | Tahina | I-04 | réel |
+| Base de données | `$app->db()` : `PdoQueryCapture` en dev (requêtes visibles dans Tracy), `PdoWrapper` en prod — tous deux des PDO | modèle | — | **déjà en place** dans `services.php` |
 | Échappement | `e(?string $texte): string` | Tahina | I-05 | réel |
 | Traduction | `t(string $cle, array $params = []): string` — clés `module.cle`, fichiers `app/lang/{fr,en}/{module}.php` | Tahina | I-05 | réel ; chacun écrit **fr et en** pour ses propres clés |
-| Rendu de page | `render_page(string $vue, array $data, string $titre, array $filAriane = [])` | Tahina | I-05 | réel |
+| Rendu de page | `render_page(string $vue, array $data, string $titre, array $filAriane = [])` : rend la vue dans `layout.php` | Tahina | I-05 | réel |
 | Messages flash | `Flash::succes(string)`, `Flash::erreur(string)`, `Flash::info(string)` ; partiel `views/partials/flash.php` | Ayman | I-07 | réel |
 | CSRF | `csrf_field(): string` dans chaque `<form method="post">` ; vérification automatique de tout POST | Ayman | I-07 | réel |
 | Ancienne saisie | `old(string $champ, $defaut = '')`, `erreur(string $champ): ?string`, `avec_erreurs(array $erreurs, array $saisie)` | Ayman | I-07 | réel |
-| Validation | `Validator::valider(array $data, array $regles): array` (tableau d'erreurs par champ) ; `Validator::filtrer(array $data, array $champsAutorises): array` | Ayman | I-09 | réel |
-| Erreurs HTTP | `abort(int $code)` → page 403 / 404 / 500 | Ayman | I-06 | réel |
-| Utilisateur connecté | `Auth::user(): ?array`, `Auth::id(): ?int`, `Auth::role(): ?string`, `Auth::check(): bool`, `Auth::est(string ...$roles): bool` | Ayman | I-10 → A-02 | **bouchon** : renvoie `config['dev_user']` (changer le rôle dans `config.php` pour tester) ; réel en A-02 |
-| Middlewares | `new ConnecteMiddleware()`, `new RoleMiddleware(['admin'])` | Ayman | I-10 → Z-01 | logique réelle basée sur `Auth` (marche avec le bouchon) ; finalisés en Z-01 |
+| Validation | `Validator::valider(array $data, array $regles): array` (erreurs par champ) ; `Validator::filtrer(array $data, array $champsAutorises): array` | Ayman | I-09 | réel |
+| Erreurs HTTP | `abort(int $code)` → page 403 / 404 ; erreur 500 → page générique en prod | Ayman | I-06 | réel |
+| Utilisateur connecté | `Auth::user(): ?array`, `Auth::id(): ?int`, `Auth::role(): ?string`, `Auth::check(): bool`, `Auth::est(string ...$roles): bool` | Ayman | I-10 → A-02 | **bouchon** : renvoie `config['dev_user']` (changer le rôle dans **son** `config.php` pour tester) ; réel en A-02 |
+| Middlewares | `new ConnecteMiddleware($app)`, `new RoleMiddleware($app, ['admin'])`, posés sur un `$router->group(...)` | Ayman | I-10 → Z-01 | logique réelle basée sur `Auth` (marche avec le bouchon) ; finalisés en Z-01 |
 | Droits | `Policy::peutVoirLivre(array $livre)`, `peutModifierLivre`, `peutSupprimerLivre`, `peutEmprunter(array $livre): true\|string` (raison du refus), `peutVoirEmprunt(array $emprunt)` | Ayman | I-10 | réel dès le socle |
 | Journal | `Journal::log(string $action, string $entite, int $id, array $details = [])`, `Journal::pour(string $entite, int $id, int $limite = 20): array` | Tahina | I-08 | réel |
 | Pagination | `Paginator::depuisRequete(int $total, int $parPage): Paginator` (`page`, `parPage`, `offset`, `total`, `pages`) ; partiel `views/partials/pagination.php` qui **conserve les paramètres de l'URL** | Tahina | I-11 | réel |
 | Emprunts (lecture) | `EmpruntModel::filtrer(array $filtres, Paginator $p): array`, `EmpruntModel::compter(array $filtres): int` — filtres : `utilisateur_id`, `livre_id`, `auteur_id`, `statut` (`en_cours`/`en_retard`/`rendu`), `du`, `au` | Ayman | I-12 | réel ; **seule** source des chiffres d'emprunts (listes **et** tableau de bord) |
 | Notifications | `Notifier::envoyer(int $userId, string $message, ?string $lien = null): void` | Ayman | I-10 → R-01 | **bouchon** : écrit dans le log ; réel en R-01 |
+
+Les classes de `app/services/` sont dans le namespace `app\services` (ex : `use app\services\Flash;`). Celles qui ont besoin de la base reçoivent `$app` ou `$app->db()`.
 
 ## 2. URLs
 
@@ -39,27 +71,33 @@ Exemple : le bouton « Emprunter » de la fiche (Tahina, D-01) poste vers `POST 
 
 ## 3. Qui possède quel fichier
 
-Une personne = ses fichiers. On évite ainsi presque tous les conflits Git.
-Pour toucher un fichier de l'autre : petite PR séparée + message à l'autre.
+Une personne = ses fichiers : c'est ce qui évite les conflits, puisqu'on commite tous les deux sur `dev`.
+Pour toucher un fichier de l'autre : lui demander d'abord, puis faire un commit séparé.
 
 | Ayman | Tahina | Claude |
 |---|---|---|
-| `public/index.php`, `app/bootstrap.php`, `app/config/*` | `database/*` (schéma, seed, install) | `public/assets/css/*` |
-| `services/` : Auth, Flash, Csrf, Validator, Mailer, Notifier | `services/` : Database, Journal, Paginator, Stats | `docs/app-flight-php/design.md` |
-| `middlewares/*`, `policies/Policy.php` | `helpers/vue.php` (e, t, render_page) | |
-| `models/` : Utilisateur, Jeton, Emprunt, Categorie, Notification, TentativeConnexion | `models/` : Livre, UtilisateurAdmin | |
-| `controllers/` : Auth, Profil, Parametres, Emprunt, Categorie, Notification | `controllers/` : Accueil, Livre, Corbeille, UtilisateurAdmin, Dashboard | |
-| `routes/` : auth, profil, emprunts, categories, notifications | `routes/` : accueil, livres, admin, dashboard | |
-| `views/` : auth, profil, parametres, emprunts, categories, notifications, erreurs, `partials/flash.php` | `views/` : `layout.php`, accueil, livres, admin, dashboard, `partials/{menu,fil_ariane,pagination,etat_vide}.php` | |
-| `app/cli/rappels.php` | `public/assets/js/*` | |
-| `app/lang/*/{auth,profil,emprunts,categories,notifications}.php` | `app/lang/*/{commun,livres,admin,dashboard}.php` | |
+| `composer.json`, `public/index.php`, `public/.htaccess` | `database/*` (init.sql, seed.php, reset.php, migrations/) | `public/assets/css/*` |
+| `app/config/{bootstrap,config_sample,services}.php` | `app/helpers/vue.php` | `docs/app-flight-php/design.md` |
+| `app/helpers/formulaire.php` | `app/services/` : Journal, Paginator, Stats | |
+| `app/services/` : Auth, Flash, Csrf, Validator, Policy, Mailer, Notifier | `app/models/` : LivreModel, UtilisateurAdminModel | |
+| `app/middlewares/*` | `app/controllers/` : Accueil, Livre, Corbeille, UtilisateurAdmin, Dashboard | |
+| `app/models/` : Utilisateur, Jeton, Emprunt, Categorie, Notification, TentativeConnexion (+ `Model`) | `app/views/` : `layout.php`, `index.php`, accueil, livres, admin, dashboard, `partials/{menu,fil_ariane,pagination,etat_vide}.php` | |
+| `app/controllers/` : Auth, Profil, Parametres, Emprunt, Categorie, Notification (+ `Controller`) | `app/config/menu.php`, `public/assets/js/*` | |
+| `app/views/` : auth, profil, parametres, emprunts, categories, notifications, erreurs, `partials/flash.php` | `app/lang/*/{commun,livres,admin,dashboard}.php` | |
+| `app/cli/rappels.php`, `app/lang/*/{auth,profil,emprunts,categories,notifications}.php` | | |
 
-**Fichiers partagés** (petites modifications, prévenir l'autre) : `app/config/menu.php` (Tahina le crée, chacun ajoute ses entrées),
-`database/migrations/` (après le socle, toute modification du schéma = **nouveau** fichier `NNN_description.sql`, jamais une édition de `schema.sql`).
+**Fichiers partagés** (prévenir l'autre) :
+- `app/config/routes.php` : **chacun écrit seulement dans sa section** (les sections sont déjà en place, avec le nom du propriétaire).
+- `docs/app-flight-php/todo.md` : chacun ne modifie que **ses** lignes du tableau.
+- Après le socle, toute modification du schéma = **nouveau** fichier `database/migrations/NNN_description.sql`, jamais une édition de `init.sql`.
 
 ## 4. Règles de code communes
 
+- **Style du cours** : routes `$router->get/post(...)` vers `[Controleur::class, 'methode']` ; contrôleurs avec `__construct(Engine $app)` et `$this->app->db()`, `$this->app->render()`, `$this->app->request()` ; modèles avec `__construct($db)`.
+- **Namespaces = dossiers, en minuscules** (`namespace app\controllers;`), nom de classe = nom de fichier en PascalCase (`LivreController.php`). Grâce à `$app->path()` (dans `config.php`), une nouvelle classe est trouvée sans relancer `composer dump-autoload`.
+- `declare(strict_types=1);` en haut des nouveaux fichiers PHP ; pas de `?>` final dans les fichiers 100 % PHP.
 - Toute donnée affichée passe par `e()`, tout texte affiché par `t()`.
 - Aucune variable concaténée dans du SQL : requêtes préparées uniquement.
 - Toute action d'écriture : POST + `csrf_field()` + contrôle `Policy`/middleware + `Journal::log` + `Flash` + redirection (PRG).
 - Aucun CSS dans les vues : uniquement les classes de `design.md`.
+- Ne jamais pousser du code qui ne démarre pas : `dev` doit toujours se lancer.
