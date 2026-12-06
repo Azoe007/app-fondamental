@@ -5,6 +5,7 @@ use flight\database\PdoWrapper;
 use flight\debug\database\PdoQueryCapture;
 use flight\debug\tracy\TracyExtensionLoader;
 use Tracy\Debugger;
+use app\services\Csrf;
 
 /*********************************************
  *         FlightPHP Service Setup           *
@@ -127,4 +128,22 @@ $app->map('json', function ($data, int $code = 200, bool $encode = true, ?string
 
 $app->map('notFound', function() {
 	abort(404);
+});
+
+/**********************************************
+ *        Session et protection CSRF (I-07)   *
+ **********************************************/
+if (session_status() === PHP_SESSION_NONE && PHP_SAPI !== 'cli') {
+	session_start([
+		'cookie_httponly' => true,
+		'cookie_samesite' => 'Lax',
+		'use_strict_mode' => true,
+	]);
+}
+
+// Tout formulaire POST doit renvoyer le jeton CSRF de la session, sinon 403
+$app->before('start', function () use ($app) {
+	if ($app->request()->method === 'POST' && !Csrf::verifier($app->request()->data->_csrf)) {
+		abort(403);
+	}
 });
