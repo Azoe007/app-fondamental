@@ -55,11 +55,11 @@ on ne touche qu'à **ses** fichiers ([contrats.md §3](contrats.md#3-qui-possèd
 | I-09 🔑 | Validateur | Ayman | I-02 | 2,8 h (1,5–5) | moyen | 🟦 | | poussé (46ec1c0) ; tests : `php app/cli/test_validator.php` |
 | I-06 🔑 | Pages 403 / 404 / 500, `abort()` | Ayman | I-02 | 1,7 h (1–3) | faible | 🟦 | | poussé (a9aaa37) ; vues dans `app/views/erreur/` |
 | I-12 🔑 | Requêtes d'emprunts partagées (`EmpruntModel`) | Ayman | **I-03** | 2,1 h (1–3,5) | moyen | ⬜ | | |
-| I-03 🔑 | Schéma (`init.sql`) + données de test (`seed.php`) | Tahina | **I-02** | 5,3 h (3–9) | élevé | 🟨 | | fait en local, à pousser ; `php database/reset.php` (comptes : mot de passe `Biblio123!`) |
-| I-04 | Réinitialisation de la base (`reset.php`) | Tahina | I-03 | 1,1 h (0,5–2) | faible | 🟨 | | fait en local, à pousser ; `--livres=N` et `--vide` acceptés |
-| I-05 🔑 | Layout, `e()`, `t()`, `render_page()` | Tahina | **I-02** | 2,2 h (1,5–4) | faible | 🟨 | | fait en local, à pousser ; Ayman : ajouter `'langue' => 'fr'` dans `config_sample.php` |
-| I-08 🔑 | Service Journal | Tahina | I-03 | 1,6 h (1–2,5) | faible | 🟨 | | fait en local, à pousser |
-| I-11 🔑 | Pagination | Tahina | I-05 | 2,1 h (1–3,5) | moyen | 🟨 | | fait en local, à pousser ; `url_avec()` dans `helpers/vue.php` pour garder les paramètres |
+| I-03 🔑 | Schéma (`init.sql`) + données de test (`seed.php`) | Tahina | **I-02** | 5,3 h (3–9) | élevé | 🟦 | | poussé (62f139f) ; `php database/reset.php` (comptes : mot de passe `Biblio123!`) |
+| I-04 | Réinitialisation de la base (`reset.php`) | Tahina | I-03 | 1,1 h (0,5–2) | faible | 🟦 | | poussé (cf52b2b) ; `--livres=N` et `--vide` acceptés |
+| I-05 🔑 | Layout, `e()`, `t()`, `render_page()` | Tahina | **I-02** | 2,2 h (1,5–4) | faible | 🟦 | | poussé (04b4d73) ; Ayman : ajouter `'langue' => 'fr'` dans `config_sample.php` |
+| I-08 🔑 | Service Journal | Tahina | I-03 | 1,6 h (1–2,5) | faible | 🟦 | | poussé (272a3c6) |
+| I-11 🔑 | Pagination | Tahina | I-05 | 2,1 h (1–3,5) | moyen | 🟦 | | poussé (6fe02e9) ; `url_avec()` dans `helpers/vue.php` pour garder les paramètres |
 | UI-01 | Design : CSS de base + guide des classes | Claude | **I-05**, **I-07** | — | — | ⬜ | | |
 
 ### File Ayman — Comptes & emprunts
