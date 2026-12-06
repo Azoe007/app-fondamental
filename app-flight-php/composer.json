@@ -1,0 +1,13 @@
+{
+  "require": {
+    "php": ">=8.2",
+    "flightphp/core": "^3.19",
+    "tracy/tracy": "^2.12",
+    "flightphp/tracy-extensions": "^0.3.0"
+  },
+  "autoload": {
+    "classmap": [
+      "app/"
+    ]
+  }
+}
