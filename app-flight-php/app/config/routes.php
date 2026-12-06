@@ -24,8 +24,8 @@ use app\services\Policy;
 
 /* ===== Accueil & navigation — Tahina ===== */
 // page d'accueil (provisoire, remplacée en N-01)
-$router->get('/', function () use ($app) {
-    $app->render('index');
+$router->get('/', function () {
+    render_page('index', [], t('commun.accueil.titre'));
 });
 
 /* ===== Authentification — Ayman ===== */

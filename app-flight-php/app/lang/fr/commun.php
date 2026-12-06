@@ -1,0 +1,49 @@
+<?php
+
+// Textes communs (layout, menu, fil d'Ariane, pagination, états vides) — Tahina
+return [
+    'app_nom' => 'Bibliothèque',
+    'aller_contenu' => 'Aller au contenu',
+
+    'menu_principal' => 'Menu principal',
+    'menu_admin' => 'Administration',
+    'menu_compte' => 'Mon compte',
+    'menu.accueil' => 'Accueil',
+    'menu.catalogue' => 'Catalogue',
+    'menu.tableau_de_bord' => 'Tableau de bord',
+    'menu.mes_emprunts' => 'Mes emprunts',
+    'menu.nouveau_livre' => 'Ajouter un livre',
+    'menu.categories' => 'Catégories',
+    'menu.emprunts' => 'Emprunts',
+    'menu.utilisateurs' => 'Utilisateurs',
+    'menu.corbeille' => 'Corbeille',
+    'menu.journal' => 'Journal',
+    'menu.notifications' => 'Notifications',
+    'menu.profil' => 'Profil',
+    'menu.parametres' => 'Paramètres',
+    'menu.connexion' => 'Connexion',
+    'menu.inscription' => 'Inscription',
+    'menu.deconnexion' => 'Déconnexion',
+    'connecte_en_tant_que' => 'Connecté : :nom (:role)',
+
+    'role.lecteur' => 'lecteur',
+    'role.auteur' => 'auteur',
+    'role.admin' => 'administrateur',
+
+    'fil_ariane' => 'Fil d\'Ariane',
+
+    'pagination' => 'Pagination',
+    'pagination.precedente' => 'Précédente',
+    'pagination.suivante' => 'Suivante',
+    'pagination.page' => 'Page :n',
+    'pagination.resultats' => ':n résultat(s)',
+    'pagination.resume' => ':debut à :fin sur :total résultat(s)',
+
+    'etat_vide.titre' => 'Rien à afficher',
+    'etat_vide.texte' => 'Aucun élément ne correspond pour le moment.',
+
+    'accueil.titre' => 'Accueil',
+    'accueil.intro' => 'Cherchez un livre, empruntez-le et suivez vos emprunts.',
+
+    'pied' => 'Bibliothèque — projet ITUniversity',
+];

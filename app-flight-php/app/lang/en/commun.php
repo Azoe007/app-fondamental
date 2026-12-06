@@ -1,0 +1,49 @@
+<?php
+
+// Common texts (layout, menu, breadcrumb, pagination, empty states) — Tahina
+return [
+    'app_nom' => 'Library',
+    'aller_contenu' => 'Skip to content',
+
+    'menu_principal' => 'Main menu',
+    'menu_admin' => 'Administration',
+    'menu_compte' => 'My account',
+    'menu.accueil' => 'Home',
+    'menu.catalogue' => 'Catalogue',
+    'menu.tableau_de_bord' => 'Dashboard',
+    'menu.mes_emprunts' => 'My loans',
+    'menu.nouveau_livre' => 'Add a book',
+    'menu.categories' => 'Categories',
+    'menu.emprunts' => 'Loans',
+    'menu.utilisateurs' => 'Users',
+    'menu.corbeille' => 'Trash',
+    'menu.journal' => 'Activity log',
+    'menu.notifications' => 'Notifications',
+    'menu.profil' => 'Profile',
+    'menu.parametres' => 'Settings',
+    'menu.connexion' => 'Log in',
+    'menu.inscription' => 'Sign up',
+    'menu.deconnexion' => 'Log out',
+    'connecte_en_tant_que' => 'Logged in: :nom (:role)',
+
+    'role.lecteur' => 'reader',
+    'role.auteur' => 'author',
+    'role.admin' => 'administrator',
+
+    'fil_ariane' => 'Breadcrumb',
+
+    'pagination' => 'Pagination',
+    'pagination.precedente' => 'Previous',
+    'pagination.suivante' => 'Next',
+    'pagination.page' => 'Page :n',
+    'pagination.resultats' => ':n result(s)',
+    'pagination.resume' => ':debut to :fin of :total result(s)',
+
+    'etat_vide.titre' => 'Nothing to show',
+    'etat_vide.texte' => 'Nothing matches for now.',
+
+    'accueil.titre' => 'Home',
+    'accueil.intro' => 'Find a book, borrow it and keep track of your loans.',
+
+    'pied' => 'Library — ITUniversity project',
+];
