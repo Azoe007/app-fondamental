@@ -3,6 +3,17 @@
 use flight\Engine;
 use flight\net\Router;
 
+
+/* use — Ayman */
+use app\middlewares\ConnecteMiddleware;
+use app\middlewares\RoleMiddleware;
+use app\services\Auth;
+use app\services\Notifier;
+use app\services\Policy;
+
+/* use — Tahina */
+
+
 /**
  * @var Router $router
  * @var Engine $app

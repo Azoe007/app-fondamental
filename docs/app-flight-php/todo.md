@@ -232,9 +232,9 @@ Fichiers 1–2 · Lignes ~180 · Risque moyen : beaucoup de règles et de cas li
 
 #### I-06 🔑 · Pages d'erreur + `abort()` — *Ayman* · 1,7 h
 Fichiers ~4 · Lignes ~80 · Risque faible
-- [ ] `$app->map('notFound', …)` → `views/erreurs/404.php` (liens accueil et catalogue), code 404
+- [ ] `$app->map('notFound', …)` → `views/erreur/404.php` (liens accueil et catalogue), code 404
 - [ ] `abort(403|404)` dans `helpers/formulaire.php` ; vue 403 « Accès refusé »
-- [ ] Erreur 500 : en dev, Tracy montre le détail ; en prod, `Debugger::$errorTemplate` pointe vers `views/erreurs/500.php` (message générique), le détail part dans `app/log/`
+- [ ] Erreur 500 : en dev, Tracy montre le détail ; en prod, `Debugger::$errorTemplate` pointe vers `views/erreur/500.php` (message générique), le détail part dans `app/log/`
 - [ ] Clé `'mode' => 'dev'|'prod'` dans `config_sample.php`, utilisée par `Debugger::enable(...)` dans `services.php` pour tester le mode prod en local
 
 **Fini quand** : `/nimporte-quoi` → 404 propre ; une exception volontaire en mode prod → page 500 propre + détail dans `app/log/`.
