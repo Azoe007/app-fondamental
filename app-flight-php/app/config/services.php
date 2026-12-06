@@ -6,6 +6,7 @@ use flight\debug\database\PdoQueryCapture;
 use flight\debug\tracy\TracyExtensionLoader;
 use Tracy\Debugger;
 use app\services\Csrf;
+use flight\Session;
 
 /*********************************************
  *         FlightPHP Service Setup           *
@@ -133,12 +134,15 @@ $app->map('notFound', function() {
 /**********************************************
  *        Session et protection CSRF (I-07)   *
  **********************************************/
-if (session_status() === PHP_SESSION_NONE && PHP_SAPI !== 'cli') {
-	session_start([
-		'cookie_httponly' => true,
-		'cookie_samesite' => 'Lax',
-		'use_strict_mode' => true,
-	]);
+// Session gérée par le plugin flightphp/session : $app->session()->get() / set() / delete()
+// (cookie HttpOnly et mode strict activés par le plugin ; SameSite ajouté ici)
+if (PHP_SAPI !== 'cli') {
+	ini_set('session.cookie_samesite', 'Lax');
+	$app->register('session', Session::class, [[
+		'save_path' => __DIR__ . $ds . '..' . $ds . 'log' . $ds . 'sessions',
+		'prefix' => 'biblio_',
+	]]);
+	$app->session(); // démarre la session tout de suite, avant tout affichage
 }
 
 // Tout formulaire POST doit renvoyer le jeton CSRF de la session, sinon 403

@@ -30,8 +30,7 @@ function csrf_field(): string
 function avec_erreurs(array $erreurs, array $saisie): void
 {
     unset($saisie['_csrf'], $saisie['mot_de_passe'], $saisie['mot_de_passe_confirmation'], $saisie['mot_de_passe_actuel']);
-    $_SESSION['_erreurs'] = $erreurs;
-    $_SESSION['_saisie'] = $saisie;
+    Flight::session()->set('_erreurs', $erreurs)->set('_saisie', $saisie);
 }
 
 /**
@@ -57,11 +56,12 @@ function formulaire_precedent(): array
 {
     static $donnees = null;
     if ($donnees === null) {
+        $session = Flight::session();
         $donnees = [
-            'erreurs' => $_SESSION['_erreurs'] ?? [],
-            'saisie' => $_SESSION['_saisie'] ?? [],
+            'erreurs' => $session->get('_erreurs', []),
+            'saisie' => $session->get('_saisie', []),
         ];
-        unset($_SESSION['_erreurs'], $_SESSION['_saisie']);
+        $session->delete('_erreurs')->delete('_saisie');
     }
 
     return $donnees;

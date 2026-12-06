@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace app\services;
 
+use Flight;
+
 /**
  * Messages affichés une seule fois, après une redirection (succès, erreur, info).
  */
@@ -30,14 +32,18 @@ class Flash
      */
     public static function recuperer(): array
     {
-        $messages = $_SESSION['_flash'] ?? [];
-        unset($_SESSION['_flash']);
+        $session = Flight::session();
+        $messages = $session->get('_flash', []);
+        $session->delete('_flash');
 
         return $messages;
     }
 
     private static function ajouter(string $type, string $message): void
     {
-        $_SESSION['_flash'][] = ['type' => $type, 'message' => $message];
+        $session = Flight::session();
+        $messages = $session->get('_flash', []);
+        $messages[] = ['type' => $type, 'message' => $message];
+        $session->set('_flash', $messages);
     }
 }
