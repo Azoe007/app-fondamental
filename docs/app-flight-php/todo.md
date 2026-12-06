@@ -45,7 +45,7 @@ Après le socle, **aucune tâche de ta file ne dépend d'une tâche de la file d
 
 | ID | Tâche | Qui | Dépend de | Estim. (O–P) | Risque | Statut | Réel | Notes |
 |---|---|---|---|---|---|---|---|---|
-| I-01 | Conventions Git + validation de [contrats.md](contrats.md) | Les deux | — | 1,1 h (0,5–2) | faible | ⬜ | | |
+| I-01 | Conventions Git + validation de [contrats.md](contrats.md) | Les deux | — | 1,1 h (0,5–2) | faible | ✅ | | Ayman ✅|
 | I-02 🔑 | Squelette Flight | Ayman | I-01 | 2,7 h (1–5) | moyen | ⬜ | | |
 | I-10 🔑 | Contrats : Auth (bouchon), middlewares, Policy, Notifier (bouchon) | Ayman | I-02 | 2,1 h (1–3,5) | moyen | ⬜ | | |
 | I-07 🔑 | Session, Flash, CSRF, ancienne saisie | Ayman | I-02 | 3,3 h (2–6) | moyen | ⬜ | | |
