@@ -8,6 +8,10 @@
   "autoload": {
     "classmap": [
       "app/"
+    ],
+    "files": [
+      "app/helpers/vue.php",
+      "app/helpers/formulaire.php"
     ]
   }
 }

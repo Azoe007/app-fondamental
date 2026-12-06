@@ -8,7 +8,27 @@ use flight\net\Router;
  * @var Engine $app
  */
 
-// page d'accueil (provisoire)
+// Chacun ajoute ses routes UNIQUEMENT dans sa section (évite les conflits Git).
+// Les routes fixes (/livres/nouveau) avant les routes à paramètre (/livres/@id:[0-9]+).
+
+/* ===== Accueil & navigation — Tahina ===== */
+// page d'accueil (provisoire, remplacée en N-01)
 $router->get('/', function () use ($app) {
     $app->render('index');
 });
+
+/* ===== Authentification — Ayman ===== */
+
+/* ===== Profil & paramètres — Ayman ===== */
+
+/* ===== Livres (catalogue, fiche, formulaire, suppression) — Tahina ===== */
+
+/* ===== Emprunts — Ayman ===== */
+
+/* ===== Notifications — Ayman ===== */
+
+/* ===== Tableau de bord — Tahina ===== */
+
+/* ===== Administration : catégories, emprunts — Ayman ===== */
+
+/* ===== Administration : utilisateurs, corbeille, journal — Tahina ===== */
