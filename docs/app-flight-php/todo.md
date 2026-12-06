@@ -211,7 +211,7 @@ Fichiers ~5 · Lignes ~150 · Risque moyen : API des middlewares de Flight
 
 #### I-07 🔑 · Session, Flash, CSRF, ancienne saisie — *Ayman* · 3,3 h
 Fichiers ~5 · Lignes ~170 · Risque moyen : ordre démarrage de session / filtres / redirections
-- [ ] Dans `services.php` : session démarrée avec cookie `HttpOnly`, `SameSite=Lax`, `session.use_strict_mode=1`
+- [ ] Dans `services.php` : session via le plugin `flightphp/session` (`$app->session()`, fichiers dans `app/log/sessions/`), cookie `HttpOnly` + mode strict (plugin) + `SameSite=Lax`
 - [ ] `app/services/Flash.php` + `views/partials/flash.php` : une seule fois, **icône + texte**, `role="alert"`, bouton fermer
 - [ ] CSRF : jeton `random_bytes(32)` en session, `csrf_field()` (dans `helpers/formulaire.php`), vérification `hash_equals` sur **tout** POST (`$app->before('start', …)`) → 403 sinon
 - [ ] `old()`, `erreur()`, `avec_erreurs()` dans `helpers/formulaire.php`
@@ -307,7 +307,7 @@ Fichiers ~4 · Lignes ~150 · Risque faible
 #### A-02 · Connexion, déconnexion, session — 3,3 h
 Fichiers ~4 · Lignes ~170 · Risque moyen : régénération de session, redirection vers la page demandée
 - [ ] Vraie `Auth` : remplace le bouchon **sans changer les signatures** ; recharge l'utilisateur en base à chaque requête
-- [ ] `password_verify()` ; `session_regenerate_id(true)` ; message unique « E-mail ou mot de passe incorrect » (aussi pour un compte désactivé)
+- [ ] `password_verify()` ; `$app->session()->regenerate(true)` ; message unique « E-mail ou mot de passe incorrect » (aussi pour un compte désactivé)
 - [ ] Expiration : 30 min d'inactivité **et** 8 h max ; colonne `session_version` pour pouvoir invalider toutes les sessions d'un compte
 - [ ] `POST /deconnexion` avec CSRF ; retour sur la page demandée (si URL interne)
 

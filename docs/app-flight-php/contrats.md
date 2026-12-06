@@ -22,7 +22,7 @@ app-flight-php/
 ├── app/config/
 │   ├── bootstrap.php         autoload, config, $app = Flight::app(), services.php, routes.php, $app->start()
 │   ├── config_sample.php     modèle versionné → config.php (copie locale, ignorée par Git)
-│   ├── services.php          Tracy + base SQLite ($app->db()) + JSON UTF-8
+│   ├── services.php          Tracy + base SQLite ($app->db()) + JSON UTF-8 + session (plugin) + CSRF
 │   └── routes.php            toutes les routes, une section par module
 ├── app/controllers/          contrôleurs : constructeur (Engine $app)
 ├── app/models/               modèles : constructeur ($db)
@@ -48,6 +48,7 @@ La base est créée au premier accès à `$app->db()` à partir de `init.sql` ; 
 | Échappement | `e(?string $texte): string` | Tahina | I-05 | réel |
 | Traduction | `t(string $cle, array $params = []): string` — clés `module.cle`, fichiers `app/lang/{fr,en}/{module}.php` | Tahina | I-05 | réel ; chacun écrit **fr et en** pour ses propres clés |
 | Rendu de page | `render_page(string $vue, array $data, string $titre, array $filAriane = [])` : rend la vue dans `layout.php` | Tahina | I-05 | réel |
+| Session | `$app->session()` (ou `Flight::session()`) : `get($cle, $defaut)`, `set($cle, $valeur)`, `delete($cle)`, `regenerate(true)` — plugin **`flightphp/session`**, fichiers dans `app/log/sessions/`. Ne jamais utiliser `$_SESSION` directement | Ayman | I-07 | réel |
 | Messages flash | `Flash::succes(string)`, `Flash::erreur(string)`, `Flash::info(string)`, `Flash::recuperer(): array` ; partiel `views/partials/flash.php` à inclure dans le layout : `<?php Flight::render('partials/flash'); ?>` | Ayman | I-07 | réel |
 | CSRF | `csrf_field(): string` dans chaque `<form method="post">` ; vérification automatique de tout POST | Ayman | I-07 | réel |
 | Ancienne saisie | `old(string $champ, $defaut = '')`, `erreur(string $champ): ?string`, `avec_erreurs(array $erreurs, array $saisie)` | Ayman | I-07 | réel |
