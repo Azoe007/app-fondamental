@@ -55,11 +55,11 @@ on ne touche qu'à **ses** fichiers ([contrats.md §3](contrats.md#3-qui-possèd
 | I-09 🔑 | Validateur | Ayman | I-02 | 2,8 h (1,5–5) | moyen | 🟦 | | poussé (46ec1c0) ; tests : `php app/cli/test_validator.php` |
 | I-06 🔑 | Pages 403 / 404 / 500, `abort()` | Ayman | I-02 | 1,7 h (1–3) | faible | 🟦 | | poussé (a9aaa37) ; vues dans `app/views/erreur/` |
 | I-12 🔑 | Requêtes d'emprunts partagées (`EmpruntModel`) | Ayman | **I-03** | 2,1 h (1–3,5) | moyen | ⬜ | | |
-| I-03 🔑 | Schéma (`init.sql`) + données de test (`seed.php`) | Tahina | **I-02** | 5,3 h (3–9) | élevé | ⬜ | | |
-| I-04 | Réinitialisation de la base (`reset.php`) | Tahina | I-03 | 1,1 h (0,5–2) | faible | ⬜ | | |
-| I-05 🔑 | Layout, `e()`, `t()`, `render_page()` | Tahina | **I-02** | 2,2 h (1,5–4) | faible | ⬜ | | |
-| I-08 🔑 | Service Journal | Tahina | I-03 | 1,6 h (1–2,5) | faible | ⬜ | | |
-| I-11 🔑 | Pagination | Tahina | I-05 | 2,1 h (1–3,5) | moyen | ⬜ | | |
+| I-03 🔑 | Schéma (`init.sql`) + données de test (`seed.php`) | Tahina | **I-02** | 5,3 h (3–9) | élevé | 🟨 | | fait en local, à pousser ; `php database/reset.php` (comptes : mot de passe `Biblio123!`) |
+| I-04 | Réinitialisation de la base (`reset.php`) | Tahina | I-03 | 1,1 h (0,5–2) | faible | 🟨 | | fait en local, à pousser ; `--livres=N` et `--vide` acceptés |
+| I-05 🔑 | Layout, `e()`, `t()`, `render_page()` | Tahina | **I-02** | 2,2 h (1,5–4) | faible | 🟨 | | fait en local, à pousser ; Ayman : ajouter `'langue' => 'fr'` dans `config_sample.php` |
+| I-08 🔑 | Service Journal | Tahina | I-03 | 1,6 h (1–2,5) | faible | 🟨 | | fait en local, à pousser |
+| I-11 🔑 | Pagination | Tahina | I-05 | 2,1 h (1–3,5) | moyen | 🟨 | | fait en local, à pousser ; `url_avec()` dans `helpers/vue.php` pour garder les paramètres |
 | UI-01 | Design : CSS de base + guide des classes | Claude | **I-05**, **I-07** | — | — | ⬜ | | |
 
 ### File Ayman — Comptes & emprunts
@@ -251,40 +251,40 @@ Fichiers 1 · Lignes ~120 · Risque moyen : dates en SQLite, combinaisons de fil
 
 #### I-03 🔑 · Schéma + données de test — *Tahina* · 5,3 h
 Fichiers 2 · Lignes ~350 (SQL ~120, seed ~230) · Risque élevé : contraintes SQLite, clés étrangères, génération de volume
-- [ ] `database/init.sql` : les 8 tables du [README §3](../../README.md#3-le-modèle-de-données), FK (`ON DELETE RESTRICT` sur `emprunt.livre_id`), `UNIQUE`, `CHECK` sur `role`/`statut`, `supprime_le`. Il est exécuté **automatiquement** par `services.php` quand `data.sqlite` n'existe pas
-- [ ] Index : `livre(titre)`, `livre(categorie_id)`, `livre(auteur_id)`, `emprunt(utilisateur_id)`, `emprunt(livre_id, rendu_le)`, `tentative_connexion(email, cree_le)`
-- [ ] `database/seed.php` (lancé en ligne de commande) : 1 admin, 2 auteurs, 3 lecteurs (mots de passe **hashés**), 8 catégories, ~50 livres (dont des brouillons), des emprunts dont 2 en retard
-- [ ] Option `--livres=100000` (insertion dans une transaction, sinon c'est très lent)
+- [x] `database/init.sql` : les 8 tables du [README §3](../../README.md#3-le-modèle-de-données), FK (`ON DELETE RESTRICT` sur `emprunt.livre_id`), `UNIQUE`, `CHECK` sur `role`/`statut`, `supprime_le`. Il est exécuté **automatiquement** par `services.php` quand `data.sqlite` n'existe pas
+- [x] Index : `livre(titre)`, `livre(categorie_id)`, `livre(auteur_id)`, `emprunt(utilisateur_id)`, `emprunt(livre_id, rendu_le)`, `tentative_connexion(email, cree_le)`
+- [x] `database/seed.php` (lancé en ligne de commande) : 1 admin, 2 auteurs, 3 lecteurs (mots de passe **hashés**), 8 catégories, ~50 livres (dont des brouillons), des emprunts dont 2 en retard
+- [x] Option `--livres=100000` (insertion dans une transaction, sinon c'est très lent)
 
 **Fini quand** : supprimer `data.sqlite`, recharger la page puis lancer le seed fonctionne sans erreur ; `PRAGMA foreign_key_check` vide ; mots de passe en `$2y$…`.
 **Pièges** : mot de passe en clair, données orphelines.
 
 #### I-04 · Réinitialisation de la base — *Tahina* · 1,1 h
 Fichiers 1 · Lignes ~40 · Risque faible
-- [ ] `php database/reset.php` : supprime `data.sqlite`, la recrée depuis `init.sql` puis `migrations/*.sql`, lance le seed
+- [x] `php database/reset.php` : supprime `data.sqlite`, la recrée depuis `init.sql` puis `migrations/*.sql`, lance le seed
 
 **Fini quand** : une base propre se refait en une commande sur la machine d'Ayman.
 
 #### I-05 🔑 · Layout + helpers de vue — *Tahina* · 2,2 h
 Fichiers ~6 · Lignes ~150 · Risque faible
-- [ ] `views/layout.php` : HTML sémantique, `<meta viewport>`, lien `assets/css/app.css` (rempli par Claude), zones menu / fil d'Ariane / `partials/flash.php` / contenu / pied
-- [ ] Dans `app/helpers/vue.php` : `e()`, `t()` (fichiers `app/lang/{fr,en}/{module}.php`), `render_page()` (`$app->render($vue, $data, 'contenu')` puis `$app->render('layout', …)`)
-- [ ] Partiels vides : `menu.php`, `fil_ariane.php`, `pagination.php`, `etat_vide.php` ; `app/config/menu.php` (entrées par rôle)
-- [ ] La page d'accueil provisoire passe par `render_page()`
+- [x] `views/layout.php` : HTML sémantique, `<meta viewport>`, lien `assets/css/app.css` (rempli par Claude), zones menu / fil d'Ariane / `partials/flash.php` / contenu / pied
+- [x] Dans `app/helpers/vue.php` : `e()`, `t()` (fichiers `app/lang/{fr,en}/{module}.php`), `render_page()` (`$app->render($vue, $data, 'contenu')` puis `$app->render('layout', …)`)
+- [x] Partiels vides : `menu.php`, `fil_ariane.php`, `pagination.php`, `etat_vide.php` ; `app/config/menu.php` (entrées par rôle)
+- [x] La page d'accueil provisoire passe par `render_page()`
 
 **Fini quand** : l'accueil utilise le layout ; changer la langue dans la config change un texte.
 **Pièges** : XSS par oubli d'échappement.
 
 #### I-08 🔑 · Journal — *Tahina* · 1,6 h
 Fichiers 1 · Lignes ~60 · Risque faible
-- [ ] `app/services/Journal.php` : `log()` (utilisateur via `Auth::id()`, date, détails en JSON) et `pour()`
+- [x] `app/services/Journal.php` : `log()` (utilisateur via `Auth::id()`, date, détails en JSON) et `pour()`
 
 **Fini quand** : un appel crée une ligne lisible dans `journal`.
 
 #### I-11 🔑 · Pagination — *Tahina* · 2,1 h
 Fichiers 2 · Lignes ~90 · Risque moyen : conserver tous les paramètres de l'URL, cas limites (page 0, page > max)
-- [ ] `app/services/Paginator.php` : `depuisRequete($total, $parPage)` lit `?page=`, borne entre 1 et `pages`, calcule `offset`
-- [ ] `partials/pagination.php` : précédent / numéros / suivant, **garde `q`, filtres, tri** dans les liens, affiche « X résultats »
+- [x] `app/services/Paginator.php` : `depuisRequete($total, $parPage)` lit `?page=`, borne entre 1 et `pages`, calcule `offset`
+- [x] `partials/pagination.php` : précédent / numéros / suivant, **garde `q`, filtres, tri** dans les liens, affiche « X résultats »
 
 **Fini quand** : `?page=9999` affiche la dernière page, `?page=-1` la première.
 **Pièges** : filtres perdus, tout charger d'un coup.
