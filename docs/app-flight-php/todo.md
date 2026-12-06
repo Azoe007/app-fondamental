@@ -49,11 +49,11 @@ on ne touche qu'à **ses** fichiers ([contrats.md §3](contrats.md#3-qui-possèd
 | ID | Tâche | Qui | Dépend de | Estim. (O–P) | Risque | Statut | Réel | Notes |
 |---|---|---|---|---|---|---|---|---|
 | I-01 | Conventions Git + validation de [contrats.md](contrats.md) | Les deux | — | 1,1 h (0,5–2) | faible | ✅ | | Ayman ✅|
-| I-02 🔑 | Squelette (modèle `v5-flight`) : relire, commiter, pousser | Ayman | I-01 | 1,1 h (0,5–2) | faible | 🟨 | | poussé (5c05f35) ; reste les compléments (helpers, sections de routes) |
-| I-10 🔑 | Contrats : Auth (bouchon), middlewares, Policy, Notifier (bouchon) | Ayman | I-02 | 2,1 h (1–3,5) | moyen | ⬜ | | |
-| I-07 🔑 | Session, Flash, CSRF, ancienne saisie | Ayman | I-02 | 3,3 h (2–6) | moyen | ⬜ | | |
-| I-09 🔑 | Validateur | Ayman | I-02 | 2,8 h (1,5–5) | moyen | ⬜ | | |
-| I-06 🔑 | Pages 403 / 404 / 500, `abort()` | Ayman | I-02 | 1,7 h (1–3) | faible | ⬜ | | |
+| I-02 🔑 | Squelette (modèle `v5-flight`) : relire, commiter, pousser | Ayman | I-01 | 1,1 h (0,5–2) | faible | 🟦 | | poussé (5c05f35, 0c87af8) ; ✅ quand Tahina a lancé l'appli |
+| I-10 🔑 | Contrats : Auth (bouchon), middlewares, Policy, Notifier (bouchon) | Ayman | I-02 | 2,1 h (1–3,5) | moyen | 🟦 | | poussé (5ffb5c9) |
+| I-07 🔑 | Session, Flash, CSRF, ancienne saisie | Ayman | I-02 | 3,3 h (2–6) | moyen | 🟦 | | poussé (289024e) ; session via le plugin `flightphp/session` (44323fc) |
+| I-09 🔑 | Validateur | Ayman | I-02 | 2,8 h (1,5–5) | moyen | 🟦 | | poussé (46ec1c0) ; tests : `php app/cli/test_validator.php` |
+| I-06 🔑 | Pages 403 / 404 / 500, `abort()` | Ayman | I-02 | 1,7 h (1–3) | faible | 🟦 | | poussé (a9aaa37) ; vues dans `app/views/erreur/` |
 | I-12 🔑 | Requêtes d'emprunts partagées (`EmpruntModel`) | Ayman | **I-03** | 2,1 h (1–3,5) | moyen | ⬜ | | |
 | I-03 🔑 | Schéma (`init.sql`) + données de test (`seed.php`) | Tahina | **I-02** | 5,3 h (3–9) | élevé | ⬜ | | |
 | I-04 | Réinitialisation de la base (`reset.php`) | Tahina | I-03 | 1,1 h (0,5–2) | faible | ⬜ | | |
@@ -191,9 +191,9 @@ Fichiers 0 · Lignes 0 · Risque faible
 #### I-02 🔑 · Squelette (modèle `v5-flight`) — *Ayman* · 1,1 h
 Fichiers ~16 (déjà préparés) · Lignes 0 à écrire · Risque faible : oublier un fichier ou commiter `vendor/` / `config.php`
 Le squelette a été copié du modèle `v5-flight` et vidé de la partie « formations » (structure : [contrats.md §0](contrats.md#0-la-base--le-modèle-v5-flight)).
-- [ ] Relire chaque fichier (`bootstrap.php`, `config_sample.php`, `services.php`, `routes.php`, `composer.json`, `.gitignore`) et comprendre son rôle
-- [ ] `composer install` + `cp app/config/config_sample.php app/config/config.php` + `php -S localhost:8000 -t public` → la page « Bibliothèque » s'affiche avec la barre Tracy
-- [ ] Vérifier que GitHub Desktop ne propose **ni** `vendor/` **ni** `config.php` **ni** `database/data.sqlite`
+- [x] Relire chaque fichier (`bootstrap.php`, `config_sample.php`, `services.php`, `routes.php`, `composer.json`, `.gitignore`) et comprendre son rôle
+- [x] `composer install` + `cp app/config/config_sample.php app/config/config.php` + `php -S localhost:8000 -t public` → la page « Bibliothèque » s'affiche avec la barre Tracy
+- [x] Vérifier que GitHub Desktop ne propose **ni** `vendor/` **ni** `config.php` **ni** `database/data.sqlite`
 - [ ] Commit `[flight] I-02: squelette Flight (modèle v5-flight)` + push + message à Tahina avec les 3 commandes d'installation
 
 **Fini quand** : Tahina lance l'appli sur sa machine avec ces 3 commandes.
@@ -201,41 +201,41 @@ Le squelette a été copié du modèle `v5-flight` et vidé de la partie « form
 
 #### I-10 🔑 · Contrats Auth / middlewares / Policy / Notifier — *Ayman* · 2,1 h
 Fichiers ~5 · Lignes ~150 · Risque moyen : API des middlewares de Flight
-- [ ] `config_sample.php` : ajouter `'dev_user' => [...]` et `'session' => ['inactivite' => 1800, 'duree_max' => 28800]` dans le tableau renvoyé
-- [ ] `app/services/Auth.php` **bouchon** : renvoie `config['dev_user']` ; toutes les méthodes de [contrats.md](contrats.md)
-- [ ] `app/middlewares/ConnecteMiddleware.php` (sinon redirection `/connexion`) et `RoleMiddleware.php` (sinon 403), méthode `before()`, basés sur `Auth`
-- [ ] `app/services/Policy.php` **réelle** : admin = tout ; auteur = ses livres (`auteur_id`) ; brouillon visible seulement par son auteur et l'admin ; `peutEmprunter` renvoie la raison du refus
-- [ ] `app/services/Notifier.php` **bouchon** : écrit dans le log
+- [x] `config_sample.php` : ajouter `'dev_user' => [...]` et `'session' => ['inactivite' => 1800, 'duree_max' => 28800]` dans le tableau renvoyé
+- [x] `app/services/Auth.php` **bouchon** : renvoie `config['dev_user']` ; toutes les méthodes de [contrats.md](contrats.md)
+- [x] `app/middlewares/ConnecteMiddleware.php` (sinon redirection `/connexion`) et `RoleMiddleware.php` (sinon 403), méthode `before()`, basés sur `Auth`
+- [x] `app/services/Policy.php` **réelle** : admin = tout ; auteur = ses livres (`auteur_id`) ; brouillon visible seulement par son auteur et l'admin ; `peutEmprunter` renvoie la raison du refus
+- [x] `app/services/Notifier.php` **bouchon** : écrit dans le log
 
 **Fini quand** : en changeant `dev_user.role` dans `config.php`, une route de test protégée par `RoleMiddleware` laisse passer ou renvoie 403.
 
 #### I-07 🔑 · Session, Flash, CSRF, ancienne saisie — *Ayman* · 3,3 h
 Fichiers ~5 · Lignes ~170 · Risque moyen : ordre démarrage de session / filtres / redirections
-- [ ] Dans `services.php` : session via le plugin `flightphp/session` (`$app->session()`, fichiers dans `app/log/sessions/`), cookie `HttpOnly` + mode strict (plugin) + `SameSite=Lax`
-- [ ] `app/services/Flash.php` + `views/partials/flash.php` : une seule fois, **icône + texte**, `role="alert"`, bouton fermer
-- [ ] CSRF : jeton `random_bytes(32)` en session, `csrf_field()` (dans `helpers/formulaire.php`), vérification `hash_equals` sur **tout** POST (`$app->before('start', …)`) → 403 sinon
-- [ ] `old()`, `erreur()`, `avec_erreurs()` dans `helpers/formulaire.php`
-- [ ] Exemple PRG commenté (POST → redirection → GET) à copier pour toutes les actions
+- [x] Dans `services.php` : session via le plugin `flightphp/session` (`$app->session()`, fichiers dans `app/log/sessions/`), cookie `HttpOnly` + mode strict (plugin) + `SameSite=Lax`
+- [x] `app/services/Flash.php` + `views/partials/flash.php` : une seule fois, **icône + texte**, `role="alert"`, bouton fermer
+- [x] CSRF : jeton `random_bytes(32)` en session, `csrf_field()` (dans `helpers/formulaire.php`), vérification `hash_equals` sur **tout** POST (`$app->before('start', …)`) → 403 sinon
+- [x] `old()`, `erreur()`, `avec_erreurs()` dans `helpers/formulaire.php`
+- [x] Exemple PRG commenté (POST → redirection → GET) à copier pour toutes les actions
 
 **Fini quand** : un POST sans jeton est refusé ; un flash s'affiche après une redirection.
 **Pièges** : aucun retour après une action, couleur seule, message qui disparaît trop vite, saisie perdue, double envoi.
 
 #### I-09 🔑 · Validateur — *Ayman* · 2,8 h
 Fichiers 1–2 · Lignes ~180 · Risque moyen : beaucoup de règles et de cas limites (vide, espaces, types)
-- [ ] `app/services/Validator.php` : `valider($data, $regles)` avec `requis`, `email`, `min:n`, `max:n`, `entier`, `entre:a,b`, `in:a,b,c`, `confirme`, `isbn`, `unique:table,colonne[,idIgnore]`, `existe:table,colonne`
-- [ ] Messages d'erreur **précis** et traduits (`t('validation.min', ['champ' => …, 'n' => …])`)
-- [ ] `Validator::filtrer($data, $champsAutorises)` : liste blanche anti « mass assignment »
-- [ ] Petit script `php app/cli/test_validator.php` qui vérifie chaque règle (cas valide et invalide)
+- [x] `app/services/Validator.php` : `valider($data, $regles)` avec `requis`, `email`, `min:n`, `max:n`, `entier`, `entre:a,b`, `in:a,b,c`, `confirme`, `isbn`, `unique:table,colonne[,idIgnore]`, `existe:table,colonne`
+- [x] Messages d'erreur **précis** et traduits (`t('validation.min', ['champ' => …, 'n' => …])`)
+- [x] `Validator::filtrer($data, $champsAutorises)` : liste blanche anti « mass assignment »
+- [x] Petit script `php app/cli/test_validator.php` qui vérifie chaque règle (cas valide et invalide)
 
 **Fini quand** : le script de test passe pour toutes les règles.
 **Pièges** : message d'erreur vague, validation côté client seulement.
 
 #### I-06 🔑 · Pages d'erreur + `abort()` — *Ayman* · 1,7 h
 Fichiers ~4 · Lignes ~80 · Risque faible
-- [ ] `$app->map('notFound', …)` → `views/erreur/404.php` (liens accueil et catalogue), code 404
-- [ ] `abort(403|404)` dans `helpers/formulaire.php` ; vue 403 « Accès refusé »
-- [ ] Erreur 500 : en dev, Tracy montre le détail ; en prod, `Debugger::$errorTemplate` pointe vers `views/erreur/500.php` (message générique), le détail part dans `app/log/`
-- [ ] Clé `'mode' => 'dev'|'prod'` dans `config_sample.php`, utilisée par `Debugger::enable(...)` dans `services.php` pour tester le mode prod en local
+- [x] `$app->map('notFound', …)` → `views/erreur/404.php` (liens accueil et catalogue), code 404
+- [x] `abort(403|404)` dans `helpers/formulaire.php` ; vue 403 « Accès refusé »
+- [x] Erreur 500 : en dev, Tracy montre le détail ; en prod, `Debugger::$errorTemplate` pointe vers `views/erreur/500.php` (message générique), le détail part dans `app/log/`
+- [x] Clé `'mode' => 'dev'|'prod'` dans `config_sample.php`, utilisée par `Debugger::enable(...)` dans `services.php` pour tester le mode prod en local
 
 **Fini quand** : `/nimporte-quoi` → 404 propre ; une exception volontaire en mode prod → page 500 propre + détail dans `app/log/`.
 **Pièges** : erreur technique affichée telle quelle, visiteur perdu sur une adresse inexistante.
