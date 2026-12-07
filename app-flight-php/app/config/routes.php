@@ -67,6 +67,7 @@ $router->get('/livres/@id:[0-9]+', [LivreController::class, 'fiche']);
 
 /* ===== Emprunts — Ayman ===== */
 $router->post('/livres/@id:[0-9]+/emprunter', [EmpruntController::class, 'emprunter'])->addMiddleware(new ConnecteMiddleware($app));
+$router->get('/mes-emprunts', [EmpruntController::class, 'mesEmprunts'])->addMiddleware(new ConnecteMiddleware($app));
 
 /* ===== Notifications — Ayman ===== */
 
@@ -74,6 +75,10 @@ $router->post('/livres/@id:[0-9]+/emprunter', [EmpruntController::class, 'emprun
 $router->get('/tableau-de-bord', [DashboardController::class, 'index'])->addMiddleware(new ConnecteMiddleware($app));
 
 /* ===== Administration : catégories, emprunts — Ayman ===== */
+$router->group('/admin', function (Router $router) {
+    $router->get('/emprunts', [EmpruntController::class, 'listeAdmin']);
+    $router->post('/emprunts/@id:[0-9]+/retour', [EmpruntController::class, 'rendre']);
+}, [new ConnecteMiddleware($app), new RoleMiddleware($app, ['admin'])]);
 
 /* ===== Administration : utilisateurs, corbeille, journal — Tahina ===== */
 $router->group('/admin', function (Router $router) {

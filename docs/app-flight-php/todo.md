@@ -73,8 +73,8 @@ on ne touche qu'à **ses** fichiers ([contrats.md §3](contrats.md#3-qui-possèd
 | A-05 | Mot de passe oublié | A-03, A-04 | 3,2 h (2–5) | moyen | 1 | 🟦 | | testé avec le vrai Gmail ; `estValide` / `consommer`, `session_version + 1` (déconnexion partout) |
 | Z-01 | Middlewares finalisés + protection de toutes les routes | A-02 | 2,2 h (1–4) | moyen | 2 | 🟦 | | audit automatique `php app/cli/audit_routes.php` : 27 routes × 4 profils conformes |
 | E-01 | Emprunter un livre | I-10, I-12, **I-08** | 3,3 h (2–6) | moyen | 2 · 6 | 🟦 | | transaction, limite de 3, double clic bloqué côté serveur, 404 ; notification à l'auteur |
-| E-02 | Mes emprunts | E-01, **I-11** | 2,2 h (1,5–3,5) | faible | 2 · 4 | ⬜ | | ⇄ |
-| E-03 | Emprunts (admin) : liste, retours, retards | I-12, **I-11**, **I-08** | 3,8 h (2,5–6) | moyen | 4 · 8 | ⬜ | | |
+| E-02 | Mes emprunts | E-01, **I-11** | 2,2 h (1,5–3,5) | faible | 2 · 4 | 🟦 | | en cours + historique paginé, uniquement les siens |
+| E-03 | Emprunts (admin) : liste, retours, retards | I-12, **I-11**, **I-08** | 3,8 h (2,5–6) | moyen | 4 · 8 | 🟦 | | même total que le tableau de bord (2 retards) ; `?statut=`, `?q=` des liens de Tahina |
 | C-01 | Catégories (admin) | I-09, **I-08** | 2,6 h (1,5–4) | faible | 6 · 7 | ⬜ | | ⇄ |
 | P-01 | Informations personnelles | A-02, I-09 | 1,6 h (1–2,5) | faible | 9 | ⬜ | | |
 | P-02 | Changement de mot de passe | P-01 | 1,7 h (1–3) | faible | 9 | ⬜ | | |
@@ -358,16 +358,16 @@ Fichiers ~3 · Lignes ~130 · Risque moyen : transaction, double clic, règles c
 
 #### E-02 · Mes emprunts — 2,2 h
 Fichiers 2 · Lignes ~90 · Risque faible
-- [ ] `/mes-emprunts` via `EmpruntModel::filtrer(['utilisateur_id' => Auth::id()])` : en cours (badge « En retard » en **texte**), historique paginé
-- [ ] État vide + lien vers le catalogue
+- [x] `/mes-emprunts` via `EmpruntModel::filtrer(['utilisateur_id' => Auth::id()])` : en cours (badge « En retard » en **texte**), historique paginé
+- [x] État vide + lien vers le catalogue
 
 **Fini quand** : un lecteur ne voit jamais les emprunts d'un autre.
 **Pièges** : accès aux données d'autrui, liste vide sans message.
 
 #### E-03 · Emprunts (admin) — 3,8 h
 Fichiers ~3 · Lignes ~180 · Risque moyen
-- [ ] `/admin/emprunts` : filtres en cours / en retard / rendus, recherche lecteur ou livre, pagination, état dans l'URL
-- [ ] `POST /admin/emprunts/@id/retour` : `rendu_le`, journal, flash
+- [x] `/admin/emprunts` : filtres en cours / en retard / rendus, recherche lecteur ou livre, pagination, état dans l'URL
+- [x] `POST /admin/emprunts/@id/retour` : `rendu_le`, journal, flash
 
 **Fini quand** : le nombre « en retard » de cette liste = celui du tableau de bord (même fonction I-12).
 **Pièges** : totaux différents de ceux des listes.

@@ -10,6 +10,7 @@ use app\services\Auth;
 use app\services\Flash;
 use app\services\Journal;
 use app\services\Notifier;
+use app\services\Paginator;
 use app\services\Policy;
 use flight\Engine;
 use Throwable;
@@ -21,6 +22,10 @@ class EmpruntController
 {
     /** Durée d'un emprunt (règle métier 3). */
     public const DUREE_JOURS = 14;
+    /** Emprunts par page dans la liste admin. */
+    private const PAR_PAGE_ADMIN = 20;
+    /** Statuts acceptés dans l'URL de la liste admin. */
+    private const STATUTS = ['en_cours', 'en_retard', 'rendu'];
 
     private EmpruntModel $emprunts;
     private LivreModel $livres;
@@ -86,5 +91,75 @@ class EmpruntController
 
         Flash::succes(t('emprunts.succes', ['titre' => $livre['titre'], 'date' => date_courte($retourPrevu)]));
         $this->app->redirect($url);
+    }
+
+    // GET /mes-emprunts (E-02) : les emprunts de l'utilisateur connecté, et seulement les siens
+    public function mesEmprunts(): void
+    {
+        $moi = ['utilisateur_id' => (int) Auth::id()];
+
+        // En cours : au plus 3 (règle métier 2), on les affiche tous
+        $nbEnCours = $this->emprunts->compter($moi + ['statut' => 'en_cours']);
+        $enCours = $this->emprunts->filtrer($moi + ['statut' => 'en_cours'], new Paginator($nbEnCours, max(1, $nbEnCours), 1));
+
+        // Historique : paginé
+        $parPage = max(5, min(100, (int) (Auth::user()['par_page'] ?? 20)));
+        $paginator = Paginator::depuisRequete($this->emprunts->compter($moi + ['statut' => 'rendu']), $parPage);
+        $historique = $this->emprunts->filtrer($moi + ['statut' => 'rendu'], $paginator);
+
+        $titre = t('emprunts.mes.titre');
+        render_page('emprunts/mes_emprunts', [
+            'enCours' => $enCours,
+            'historique' => $historique,
+            'paginator' => $paginator,
+        ], $titre, [$titre => null]);
+    }
+
+    // GET /admin/emprunts?statut=&q=&page= (E-03) : tous les emprunts, pour le bibliothécaire
+    public function listeAdmin(): void
+    {
+        $query = $this->app->request()->query;
+        $filtres = [
+            'statut' => in_array($query->statut, self::STATUTS, true) ? $query->statut : null,
+            'q' => mb_substr(trim((string) $query->q), 0, 100),
+        ];
+        $filtresModele = array_filter($filtres, fn ($v) => $v !== null && $v !== '');
+
+        $paginator = Paginator::depuisRequete($this->emprunts->compter($filtresModele), self::PAR_PAGE_ADMIN);
+        $titre = t('emprunts.admin.titre');
+        render_page('emprunts/admin_liste', [
+            'emprunts' => $this->emprunts->filtrer($filtresModele, $paginator),
+            'paginator' => $paginator,
+            'filtres' => $filtres,
+            'urlCourante' => url_avec([]),
+        ], $titre, [$titre => null]);
+    }
+
+    // POST /admin/emprunts/@id/retour (E-03) : le livre est revenu à la bibliothèque
+    public function rendre(string $id): void
+    {
+        $emprunt = $this->emprunts->trouver((int) $id);
+        if ($emprunt === null) {
+            abort(404);
+        }
+
+        if ($this->emprunts->marquerRendu((int) $emprunt['id'])) {
+            Journal::log('rendre', 'livre', (int) $emprunt['livre_id'], ['emprunt_id' => (int) $emprunt['id']]);
+            Flash::succes(t('emprunts.admin.rendu', ['titre' => $emprunt['livre_titre'], 'nom' => $emprunt['emprunteur']]));
+        } else {
+            Flash::info(t('emprunts.admin.deja_rendu'));
+        }
+
+        $this->app->redirect($this->retourListe());
+    }
+
+    /**
+     * Retour à la liste admin avec les mêmes filtres (champ caché « retour »), seulement vers /admin/emprunts.
+     */
+    private function retourListe(): string
+    {
+        $retour = (string) ($this->app->request()->data->retour ?? '');
+
+        return str_starts_with($retour, '/admin/emprunts') ? $retour : '/admin/emprunts';
     }
 }

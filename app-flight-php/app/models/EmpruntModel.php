@@ -130,6 +130,35 @@ class EmpruntModel {
     }
 
     /**
+     * Un emprunt avec le titre du livre et le nom de l'emprunteur, ou null.
+     */
+    public function trouver(int $id): ?array
+    {
+        $requete = $this->db->prepare(
+            "SELECT e.*, l.titre AS livre_titre, u.prenom || ' ' || u.nom AS emprunteur
+             FROM emprunt e
+             JOIN livre l ON l.id = e.livre_id
+             JOIN utilisateur u ON u.id = e.utilisateur_id
+             WHERE e.id = :id"
+        );
+        $requete->execute(['id' => $id]);
+        $ligne = $requete->fetch();
+
+        return $ligne === false ? null : $ligne;
+    }
+
+    /**
+     * Enregistre le retour (E-03). false si l'emprunt était déjà rendu (double clic, deux onglets).
+     */
+    public function marquerRendu(int $id): bool
+    {
+        $requete = $this->db->prepare('UPDATE emprunt SET rendu_le = :maintenant WHERE id = :id AND rendu_le IS NULL');
+        $requete->execute(['maintenant' => self::maintenant(), 'id' => $id]);
+
+        return $requete->rowCount() === 1;
+    }
+
+    /**
      * Date et heure actuelles au format de la base (UTC).
      */
     private static function maintenant(): string

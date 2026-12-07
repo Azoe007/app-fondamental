@@ -330,7 +330,9 @@ Les POST visent l'id 999999 : 404 signifie « autorisé par les middlewares, pui
 | POST | `/admin/utilisateurs/@id/role`, `/actif`, `/admin/corbeille/@id/restaurer`, `/supprimer` | 🔒 | ⛔ | ⛔ | 404 | ✔ script |
 | POST | `/verifier-email/renvoyer`, `/deconnexion` | 🔒 | ↪ | ↪ | ↪ | ✔ script |
 | POST | n'importe quelle route, **sans jeton CSRF** | ⛔ | ⛔ | ⛔ | ⛔ | ✔ script |
-| GET | `/mes-emprunts` (E-02) | 🔒 | ✅ | ✅ | ✅ | à venir |
+| GET | `/mes-emprunts` (E-02) | 🔒 | ✅ | ✅ | ✅ | ✔ script |
 | GET/POST | `/profil`, `/parametres` (P-01…P-04) | 🔒 | ✅ | ✅ | ✅ | à venir |
 | GET | `/notifications` (R-01) | 🔒 | ✅ | ✅ | ✅ | à venir |
-| GET/POST | `/admin/emprunts`, `/admin/categories`, `/admin/journal` | 🔒 | ⛔ | ⛔ | ✅ | à venir |
+| GET | `/admin/emprunts` (+ `?statut=`, `?q=`) | 🔒 | ⛔ | ⛔ | ✅ | ✔ script |
+| POST | `/admin/emprunts/@id/retour` | 🔒 | ⛔ | ⛔ | 404 | ✔ script |
+| GET/POST | `/admin/categories`, `/admin/journal` | 🔒 | ⛔ | ⛔ | ✅ | à venir |
