@@ -16,6 +16,7 @@ use app\controllers\AuthController;
 use app\controllers\AccueilController;
 use app\controllers\CorbeilleController;
 use app\controllers\LivreController;
+use app\controllers\UtilisateurAdminController;
 
 
 /**
@@ -64,6 +65,11 @@ $router->get('/livres/@id:[0-9]+', [LivreController::class, 'fiche']);
 
 /* ===== Administration : utilisateurs, corbeille, journal — Tahina ===== */
 $router->group('/admin', function (Router $router) {
+    $router->get('/utilisateurs', [UtilisateurAdminController::class, 'liste']);
+    $router->get('/utilisateurs/@id:[0-9]+', [UtilisateurAdminController::class, 'fiche']);
+    $router->post('/utilisateurs/@id:[0-9]+/role', [UtilisateurAdminController::class, 'changerRole']);
+    $router->post('/utilisateurs/@id:[0-9]+/actif', [UtilisateurAdminController::class, 'changerActif']);
+
     $router->get('/corbeille', [CorbeilleController::class, 'liste']);
     $router->post('/corbeille/@id:[0-9]+/restaurer', [CorbeilleController::class, 'restaurer']);
     $router->get('/corbeille/@id:[0-9]+/supprimer', [CorbeilleController::class, 'confirmer']);
