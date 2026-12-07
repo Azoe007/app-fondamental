@@ -15,6 +15,7 @@ use app\controllers\AuthController;
 /* use — Tahina */
 use app\controllers\AccueilController;
 use app\controllers\CorbeilleController;
+use app\controllers\DashboardController;
 use app\controllers\LivreController;
 use app\controllers\UtilisateurAdminController;
 
@@ -62,6 +63,7 @@ $router->get('/livres/@id:[0-9]+', [LivreController::class, 'fiche']);
 /* ===== Notifications — Ayman ===== */
 
 /* ===== Tableau de bord — Tahina ===== */
+$router->get('/tableau-de-bord', [DashboardController::class, 'index'])->addMiddleware(new ConnecteMiddleware($app));
 
 /* ===== Administration : catégories, emprunts — Ayman ===== */
 
