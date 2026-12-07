@@ -37,6 +37,20 @@ return [
     'utilisateurs.flash_reactive' => 'Le compte de :nom a été réactivé.',
     'utilisateurs.notif_role' => 'Votre rôle est maintenant : :role.',
 
+    'utilisateurs.emprunts' => 'Emprunts (:n)',
+    'utilisateurs.emprunts_legende' => 'Derniers emprunts de cet utilisateur',
+    'utilisateurs.emprunts_en_cours' => 'En cours en ce moment : :n',
+    'utilisateurs.aucun_emprunt' => 'Aucun emprunt.',
+    'utilisateurs.tous_ses_emprunts' => 'Voir tous ses emprunts',
+
+    'emprunt.emprunte_le' => 'Emprunté le',
+    'emprunt.retour_prevu_le' => 'Retour prévu le',
+    'emprunt.rendu_le' => 'Rendu le',
+    'emprunt.statut' => 'État',
+    'emprunt.statut_en_cours' => 'En cours',
+    'emprunt.statut_en_retard' => 'En retard',
+    'emprunt.statut_rendu' => 'Rendu',
+
     'action.changer_role' => 'Rôle changé de :avant à :apres',
     'action.desactiver' => 'Compte désactivé',
     'action.reactiver' => 'Compte réactivé',

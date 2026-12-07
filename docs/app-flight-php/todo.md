@@ -88,15 +88,15 @@ on ne touche qu'à **ses** fichiers ([contrats.md §3](contrats.md#3-qui-possèd
 |---|---|---|---|---|---|---|---|---|
 | N-01 | Accueil, menu selon le rôle, fil d'Ariane | I-05, **I-10** | 3,2 h (2–5) | moyen | 2 · 3 | 🟦 | | commité (1b25181) |
 | L-01 | Catalogue : pagination, tri, recherche, filtres | I-04, I-11, N-01 | 6,5 h (4–11) | élevé | 4 | 🟦 | | commité (d79ec90) ; une seule fonction `LivreModel::conditions()` pour le COUNT et la liste |
-| D-01 | Fiche livre | L-01, I-08, **I-06**, **I-10** | 3,2 h (2–5) | moyen | 5 | 🟦 | | commité (d79ec90) ; emprunts en cours du lecteur : 0 pour l'instant, à brancher sur `EmpruntModel::compter` (I-12 commitée) ; E-01 revérifie la limite |
+| D-01 | Fiche livre | L-01, I-08, **I-06**, **I-10** | 3,2 h (2–5) | moyen | 5 | 🟦 | | commité (d79ec90, 04f3a87) ; emprunts en cours du lecteur via `EmpruntModel::compter` (limite de 3) |
 | L-02 | Recherche instantanée avec délai | L-01 | 3,8 h (2–7) | élevé | 4 · 10 | 🟦 | | commité (d79ec90) ; `public/assets/js/recherche.js` |
 | F-01 | Formulaire livre (créer / modifier) | D-01, **I-07**, **I-09** | 5,3 h (3–9) | élevé | 6 | 🟦 | | commité (d79ec90) |
 | S-01 | Suppression d'un livre | D-01, **I-07** | 2,2 h (1,5–4) | faible | 7 | 🟦 | | commité (d79ec90) ; « Annuler » proposé une fois sur le catalogue après la suppression |
 | S-02 | Corbeille : restaurer, supprimer définitivement | S-01 | 3,2 h (2–5) | moyen | 7 | 🟦 | | commité (72a6a01) |
-| U-01 | Utilisateurs (admin) : liste, fiche, rôle, désactivation | I-11, **I-09**, **I-10** | 4,8 h (3–8) | moyen | 2 · 4 | 🟦 | | ⇄ ; commité (82d4bce) ; emprunts sur la fiche à ajouter avec `EmpruntModel` (I-12 commitée) |
-| T-01 | Service de statistiques + cache daté | **I-12** | 3,7 h (2–6) | moyen | 8 | ⬜ | | |
-| T-02 | Tableau de bord admin | T-01 | 4,3 h (3–7) | moyen | 8 | ⬜ | | |
-| T-03 | Tableaux de bord lecteur & auteur | T-01 | 2,6 h (1,5–4) | faible | 8 | ⬜ | | ⇄ |
+| U-01 | Utilisateurs (admin) : liste, fiche, rôle, désactivation | I-11, **I-09**, **I-10** | 4,8 h (3–8) | moyen | 2 · 4 | 🟦 | | ⇄ ; commité (82d4bce, 04f3a87) ; emprunts sur la fiche via `EmpruntModel` |
+| T-01 | Service de statistiques + cache daté | **I-12** | 3,7 h (2–6) | moyen | 8 | 🟦 | | commité (2e1c9b5) ; `app/services/Stats.php`, cache dans `app/log/cache/` |
+| T-02 | Tableau de bord admin | T-01 | 4,3 h (3–7) | moyen | 8 | 🟦 | | commité (c5240d2) ; les liens vers `/admin/emprunts` attendent E-03 |
+| T-03 | Tableaux de bord lecteur & auteur | T-01 | 2,6 h (1,5–4) | faible | 8 | 🟦 | | ⇄ ; commité (c5240d2) ; le lien « Mes emprunts » attend E-02 |
 
 ### Phase finale — Vérification croisée & livraison
 
@@ -491,7 +491,7 @@ Fichiers ~3 · Lignes ~160 · Risque moyen : transaction, contraintes de clés �
 #### U-01 · Utilisateurs (admin) — 4,8 h
 Fichiers ~5 · Lignes ~250 · Risque moyen
 - [x] `/admin/utilisateurs` : liste paginée, recherche, filtre par rôle (requêtes dans `UtilisateurAdminModel`)
-- [ ] Fiche : infos, emprunts (`EmpruntModel`), livres si auteur
+- [x] Fiche : infos, emprunts (`EmpruntModel`), livres si auteur
 - [x] Changer le rôle, désactiver / réactiver (journalisés) ; un admin ne peut pas retirer son propre rôle admin
 
 **Fini quand** : passer un lecteur en auteur change son menu dès sa requête suivante.
@@ -499,23 +499,23 @@ Fichiers ~5 · Lignes ~250 · Risque moyen
 
 #### T-01 · Statistiques + cache — 3,7 h
 Fichiers ~2 · Lignes ~170 · Risque moyen
-- [ ] `app/services/Stats.php` : chiffres clés via `EmpruntModel::compter` et la fonction `WHERE` du catalogue (**aucune requête dupliquée**)
-- [ ] Agrégats (emprunts par mois, top catégories) en cache 10 min dans `app/log/cache/` avec la **date de calcul** ; période `?du=&au=` (défaut 30 jours)
+- [x] `app/services/Stats.php` : chiffres clés via `EmpruntModel::compter` et la fonction `WHERE` du catalogue (**aucune requête dupliquée**)
+- [x] Agrégats (emprunts par mois, top catégories) en cache 10 min dans `app/log/cache/` avec la **date de calcul** ; période `?du=&au=` (défaut 30 jours)
 
 **Pièges** : calculs lourds à chaque ouverture, totaux différents de ceux des listes.
 
 #### T-02 · Tableau de bord admin — 4,3 h
 Fichiers ~3 · Lignes ~200 · Risque moyen : Chart.js, période
-- [ ] 3 chiffres clés (en cours · en retard · livres disponibles), chacun **cliquable** vers la liste filtrée
-- [ ] Barres « emprunts par mois » + barres horizontales « top 5 catégories »
-- [ ] « Données au … — source : … » sous chaque bloc ; alertes retards > 7 j ; raccourcis
+- [x] 3 chiffres clés (en cours · en retard · livres disponibles), chacun **cliquable** vers la liste filtrée
+- [x] Barres « emprunts par mois » + barres horizontales « top 5 catégories »
+- [x] « Données au … — source : … » sous chaque bloc ; alertes retards > 7 j ; raccourcis
 
 **Fini quand** : chaque chiffre mène à une liste avec exactement le même total.
 **Pièges** : trop d'indicateurs, chiffres sans date ni source, graphique inadapté.
 
 #### T-03 · Tableaux de bord lecteur & auteur — 2,6 h
 Fichiers 2 · Lignes ~120 · Risque faible
-- [ ] Lecteur : emprunts en cours, prochain retour, retards ; auteur : livres publiés / brouillons, emprunts de ses livres (`auteur_id`)
+- [x] Lecteur : emprunts en cours, prochain retour, retards ; auteur : livres publiés / brouillons, emprunts de ses livres (`auteur_id`)
 
 **Fini quand** : chaque rôle arrive sur un tableau de bord utile après la connexion.
 

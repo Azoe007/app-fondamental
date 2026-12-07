@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace app\controllers;
 
+use app\models\EmpruntModel;
 use app\models\LivreModel;
 use app\models\UtilisateurAdminModel;
 use app\services\Auth;
@@ -22,6 +23,7 @@ class UtilisateurAdminController
 {
     private const PAR_PAGE = 20;
     private const NB_LIVRES_FICHE = 10;
+    private const NB_EMPRUNTS_FICHE = 10;
 
     private UtilisateurAdminModel $utilisateurs;
 
@@ -64,9 +66,19 @@ class UtilisateurAdminController
             $livres = $livreModel->filtrer($filtres, 'ajout', 'desc', self::NB_LIVRES_FICHE, 0);
         }
 
+        // Emprunts de l'utilisateur : les plus récents, via EmpruntModel (I-12), seule source des chiffres d'emprunts
+        $empruntModel = new EmpruntModel($this->app->db());
+        $filtresEmprunts = ['utilisateur_id' => (int) $utilisateur['id']];
+        $nbEmprunts = $empruntModel->compter($filtresEmprunts);
+        $emprunts = $empruntModel->filtrer($filtresEmprunts, new Paginator($nbEmprunts, self::NB_EMPRUNTS_FICHE, 1));
+        $nbEnCours = $empruntModel->compter($filtresEmprunts + ['statut' => 'en_cours']);
+
         $nom = $utilisateur['prenom'] . ' ' . $utilisateur['nom'];
         render_page('admin/utilisateurs/fiche', [
             'utilisateur' => $utilisateur,
+            'emprunts' => $emprunts,
+            'nbEmprunts' => $nbEmprunts,
+            'nbEnCours' => $nbEnCours,
             'livres' => $livres,
             'nbLivres' => $nbLivres,
             'historique' => Journal::pour('utilisateur', (int) $utilisateur['id']),
