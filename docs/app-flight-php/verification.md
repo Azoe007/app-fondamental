@@ -17,13 +17,13 @@ Grille de contrôle des **10 besoins fondamentaux** et de leurs **pièges**.
 | 1 | Authentification | 5/5 | 5/5 | Tahina | 07/12/2026 |
 | 2 | Autorisation | 5/5 | 5/5 | Tahina | 07/12/2026 |
 | 3 | Navigation | 5/5 | 5/5 | Tahina | 07/12/2026 |
-| 4 | Liste | 4/5 | 4/5 | Tahina | 07/12/2026 |
+| 4 | Liste | 5/5 | 5/5 | Tahina | 07/12/2026 |
 | 5 | Détail | 5/5 | 5/5 | Tahina | 07/12/2026 |
 | 6 | Formulaire | 5/5 | 5/5 | Tahina | 07/12/2026 |
 | 7 | Suppression | 5/5 | 5/5 | Tahina | 07/12/2026 |
-| 8 | Tableau de bord | 4/5 | 5/5 | Tahina | 07/12/2026 |
+| 8 | Tableau de bord | 5/5 | 5/5 | Tahina | 07/12/2026 |
 | 9 | Profil et paramètres | 5/5 | 5/5 | Tahina | 07/12/2026 |
-| 10 | Retour utilisateur | 5/5 | 4/5 | Tahina | 07/12/2026 |
+| 10 | Retour utilisateur | 5/5 | 5/5 | Tahina | 07/12/2026 |
 | + | Sécurité transverse | 8/8 | | Tahina | 07/12/2026 |
 
 L'application est **conforme** quand tout est ✅ ou ➖ justifié.
@@ -32,6 +32,11 @@ L'application est **conforme** quand tout est ✅ ou ➖ justifié.
 > routes, une base à 100 000 livres pour les temps de réponse. Les 5 cases encore vides demandent de **regarder l'écran**
 > (affichage à 375 px, onglet Réseau, rendu des graphiques, coupure du serveur) : elles sont à faire en **V-03**.
 > Les anomalies trouvées sont les lignes `FIX-01` à `FIX-05` de la [todo](todo.md#corrections).
+>
+> **Passe navigateur du 07/12/2026 (V-03)** : Chromium piloté par Playwright, à 320, 375 et 1280 px, thèmes clair et
+> sombre, 19 pages × 4 profils ; contrôle automatique WCAG 2.1 A/AA avec axe-core (contrastes, labels, ARIA) : **0 violation**.
+> Les 4 cases restantes sont remplies. Anomalies : `FIX-06` (débordement à 375 px et couleurs des graphiques, corrigé)
+> et `FIX-07` (focus après une erreur du formulaire livre).
 
 ---
 
@@ -109,7 +114,7 @@ L'application est **conforme** quand tout est ✅ ou ➖ justifié.
 | Piège | Test à faire | Résultat | Notes |
 |---|---|---|---|
 | Même menu pour tous les rôles | Se connecter avec les 4 profils (dont visiteur) : 4 menus différents | ✅ | Visiteur : Accueil, Catalogue ; lecteur : + Tableau de bord, Mes emprunts ; auteur : + Nouveau livre ; admin : + zone Administration |
-| Aucun retour arrière possible | Chaque fiche et formulaire a un lien « Retour » ; le bouton précédent du navigateur fonctionne (pas de « renvoyer le formulaire ? » grâce au PRG) | ✅ | Liens « Retour » sur fiches et formulaires ; PRG sur tous les POST (303). Bouton Précédent du navigateur à confirmer en V-03 |
+| Aucun retour arrière possible | Chaque fiche et formulaire a un lien « Retour » ; le bouton précédent du navigateur fonctionne (pas de « renvoyer le formulaire ? » grâce au PRG) | ✅ | Liens « Retour » sur fiches et formulaires ; PRG sur tous les POST (303). Précédent après l'enregistrement des paramètres : retour en GET sur `/parametres`, aucune demande de renvoi, aucun POST rejoué |
 | Liens morts | Cliquer tous les liens du menu et des pages pour chaque rôle : aucune 404 | ✅ | Parcours automatique de tous les liens pour les 4 profils : aucune 404 (le lien `/admin/journal` fonctionne maintenant) |
 | État perdu au rafraîchissement | Catalogue filtré, trié, page 3 → F5 : identique | ✅ | Filtres, tri et page dans l'URL (`?tri=titre&ordre=desc&page=2`) |
 | Trop de niveaux à traverser | Toute page atteignable en 3 clics max depuis l'accueil (ou le tableau de bord) | ✅ | Toutes les pages à 2 clics max depuis le menu |
@@ -124,7 +129,7 @@ L'application est **conforme** quand tout est ✅ ou ➖ justifié.
 
 | Élément | Test à faire | Résultat | Notes |
 |---|---|---|---|
-| Tableau ou cartes | Tableau sur ordinateur, cartes lisibles sur mobile (375 px) |  | À voir au navigateur à 375 px (V-03) ; CSS en place (`tableau-cartes`, `data-label`, `@media 640px`) |
+| Tableau ou cartes | Tableau sur ordinateur, cartes lisibles sur mobile (375 px) | ✅ | 375 px : `thead` masqué, chaque ligne en carte avec son libellé (`data-label` sur toutes les cellules) ; aucune page ne défile en largeur à 320 / 375 px (après `FIX-06`) |
 | Tri par colonne | Cliquer « Titre », « Année » : ordre inversé au 2ᵉ clic, indicateur ▲▼ | ✅ | Titre, auteur, catégorie, année ; 2ᵉ clic = ordre inverse ; indicateurs ▲ ▼ ↕ |
 | Recherche | Titre, auteur et ISBN trouvables | ✅ | « phare » (titre), « Andriamanana » (auteur), ISBN exact : trouvés |
 | Filtres | Catégorie + « disponible uniquement », combinables avec la recherche | ✅ | Recherche + catégorie + disponibles combinés (6 résultats cohérents avec la base) |
@@ -135,7 +140,7 @@ L'application est **conforme** quand tout est ✅ ou ➖ justifié.
 | Piège | Test à faire | Résultat | Notes |
 |---|---|---|---|
 | Tout charger d'un seul coup | Avec 100 000 livres : catalogue < 1 s ; le SQL utilise `LIMIT/OFFSET` | ✅ | 100 000 livres : catalogue 0,06 s, page 2 500 0,39 s, recherche 0,2 s ; `LIMIT/OFFSET` |
-| Recherche à chaque frappe sans délai | Onglet Réseau : taper 6 lettres vite → **1** requête |  | À voir dans l'onglet Réseau (V-03) ; le code a un délai + `AbortController` |
+| Recherche à chaque frappe sans délai | Onglet Réseau : taper 6 lettres vite → **1** requête | ✅ | « romans » tapé à 60 ms par lettre → **1** requête `/livres/recherche?q=romans` ; l'URL devient `/livres?q=romans` et F5 garde la recherche |
 | Tri limité à la page courante | Trier par titre décroissant : la page 1 commence bien par la fin de l'alphabet de **toute** la table | ✅ | Titre décroissant : la page 1 commence par le même livre que `ORDER BY titre DESC` sur toute la table |
 | Liste vide sans message | Rechercher « zzzzzz » → message explicite + lien « Réinitialiser » | ✅ | « zzzzzz » → « Aucun livre trouvé » + bouton « Réinitialiser » |
 | Filtres perdus au retour | Filtrer, ouvrir une fiche, cliquer « Retour à la liste » → mêmes filtres et même page | ✅ | « Retour à la liste » de la fiche reprend `q`, `categorie`, `tri`, `ordre`, `page` |
@@ -229,7 +234,7 @@ L'application est **conforme** quand tout est ✅ ou ➖ justifié.
 | Élément | Test à faire | Résultat | Notes |
 |---|---|---|---|
 | Indicateurs clés | 3 chiffres en haut du tableau de bord admin | ✅ | Emprunts en cours, en retard, livres disponibles |
-| Graphiques | Emprunts par mois (barres), top catégories (barres horizontales) |  | Données présentes (barres par mois, barres horizontales top 5) ; rendu Chart.js à voir au navigateur (V-03) |
+| Graphiques | Emprunts par mois (barres), top catégories (barres horizontales) | ✅ | Barres verticales par mois, barres horizontales top 5, aucune erreur console ; tableau de données caché (lu par les lecteurs d'écran) et réaffiché si le CDN Chart.js est bloqué. Couleurs du thème clair / sombre depuis `FIX-06` |
 | Période choisie | Changer la période modifie graphiques et chiffres concernés | ✅ | Du / au modifie les graphiques ; dates inversées remises dans l'ordre |
 | Alertes | Retards > 7 jours signalés (icône + texte) | ✅ | Retard passé à 10 jours → « ⚠ 1 emprunt(s) en retard de plus de 7 jours » ; rien sous 7 jours |
 | Raccourcis vers les actions | Nouveau livre, Emprunts en retard, Corbeille | ✅ | Ajouter un livre, Emprunts en retard, Corbeille |
@@ -291,9 +296,9 @@ L'application est **conforme** quand tout est ✅ ou ➖ justifié.
 | Piège | Test à faire | Résultat | Notes |
 |---|---|---|---|
 | Erreur technique affichée telle quelle | En `mode` prod, provoquer une erreur → page 500 générique ; détail seulement dans `app/log/` | ✅ | Mode prod : page 500 générique, détail dans `app/log/exception.log` |
-| Chargement sans fin | Couper le serveur pendant une recherche instantanée → message d'erreur au bout de 8 s max |  | À tester au navigateur en coupant le serveur (V-03) ; le code a un délai max de 8 s |
+| Chargement sans fin | Couper le serveur pendant une recherche instantanée → message d'erreur au bout de 8 s max | ✅ | Serveur qui ne répond plus → « La recherche prend trop de temps… » après 8,5 s (frappe + 8 s), `aria-busy` retiré ; serveur arrêté → « La recherche a échoué… » tout de suite ; le bouton « Rechercher » reste utilisable |
 | Message qui disparaît trop vite | Les erreurs restent jusqu'à fermeture ; les succès ≥ 5 s | ✅ | Aucun masquage automatique : les messages restent jusqu'au clic sur × |
-| Couleur seule pour signaler | Afficher en niveaux de gris : erreurs, succès, retards restent identifiables (icône + texte) | ✅ | Icône + libellé texte (« ✔ Succès : », « ✖ Erreur : », « ⚠ ») ; rendu en niveaux de gris à revoir en V-03 |
+| Couleur seule pour signaler | Afficher en niveaux de gris : erreurs, succès, retards restent identifiables (icône + texte) | ✅ | Icône + libellé texte (« ✔ Succès : », « ✖ Erreur : », « ⚠ ») ; vu en niveaux de gris : erreur de champ (icône + phrase), badges « En cours / En retard / Rendu » lisibles par leur texte |
 | Aucun retour après une action | Parcourir toutes les actions POST : chacune produit un message | ✅ | Chaque POST testé produit un message |
 
 ---

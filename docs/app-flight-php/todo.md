@@ -119,7 +119,7 @@ Chaque vérification devient disponible **dès que les tâches du besoin sont �
 | V-01t | Audit des routes de la file Ayman | Tahina | file Ayman terminée | 3,2 h (2–5) | ✅ | | 07/12 ; script conforme sur toutes les routes |
 | V-02 | Test avec 100 000 livres | Tahina | L-02, D-01, T-02 | 2,4 h (1,5–5) | ✅ | | 07/12 ; tout < 0,4 s (catalogue 0,06 s, page 2 500 0,39 s, recherche 0,2 s, tableau de bord 0,05 s) ; aucun index à ajouter |
 | UI-02 | Design : passe finale sur toutes les pages | Claude | les deux files terminées | — | ⬜ | | |
-| V-03 | Test accessibilité & responsive | Tahina | UI-02 | 2,0 h (1–3) | ⬜ | | |
+| V-03 | Test accessibilité & responsive | Tahina | UI-02 | 2,0 h (1–3) | ✅ | | 07/12 ; Playwright 320 / 375 / 1280 px, clair / sombre, axe-core : 0 violation WCAG AA ; FIX-06, FIX-07 |
 | V-05 | README d'installation + comptes de test | Ayman | file Ayman terminée | 1,1 h (0,5–2) | ⬜ | | |
 | V-06 | Répétition de la démo | Les deux | tout le reste | 2,0 h (1–3) | ⬜ | | |
 
@@ -134,6 +134,8 @@ Toute anomalie trouvée en vérification → une ligne ici. On l'estime aussi, e
 | FIX-03 | Pages 403 / 404 / 500 écrites en dur en français : restaient en français avec la langue `en`. Textes FR / EN dans chaque page, langue lue sans risque (français si la base est en panne) — poussé (d9b4e81) | V-B9 | Ayman | 0,5 h | 🟦 | |
 | FIX-04 | Double envoi du formulaire livre bloqué seulement par le JavaScript : deux POST identiques créaient deux livres. Côté serveur, un envoi identique dans les 30 s renvoie vers le livre déjà créé — poussé (0196732) | V-B6 | Tahina | 0,5 h | 🟦 | |
 | FIX-05 | L'inscription répondait « adresse déjà utilisée » : révèle qu'un compte existe. Même réponse qu'une inscription réussie, et le titulaire reçoit un e-mail (`emails/compte_existant.php`) — poussé (5a88ae6) | V-B1 | Ayman | 0,8 h | 🟦 | |
+| FIX-06 | Tableau de bord à 375 px : la page défilait en largeur (`.tableau { width: 100% }` l'emportait sur `.visuellement-cache`, le tableau caché sous chaque graphique faisait toute la largeur). Graphiques en bleu Chart.js par défaut, sans les couleurs `--c-graphique-*` du thème ni le mode sombre. `.visuellement-cache` en `!important` ; `tableau-de-bord.js` lit les variables CSS et recolore au changement de thème — poussé (190f7c9) | V-03 | Claude | 0,3 h | 🟦 | |
+| FIX-07 | Formulaire livre renvoyé avec des erreurs : le récapitulatif (`role="alert"`, `tabindex="-1"`) n'a pas le focus, qui reste sur la page. Au clavier, il faut retraverser tout le menu pour atteindre les erreurs. Donner le focus à `.recapitulatif-erreurs` au chargement (même chose pour l'inscription) | V-03 | Tahina | 0,2 h | ⬜ | |
 
 ---
 
