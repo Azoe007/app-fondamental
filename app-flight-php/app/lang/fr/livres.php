@@ -1,0 +1,96 @@
+<?php
+
+// Catalogue, fiche, formulaire et suppression des livres — Tahina
+return [
+    'catalogue.titre' => 'Catalogue',
+    'catalogue.legende' => 'Livres du catalogue, triables par colonne',
+
+    'filtre.q' => 'Rechercher',
+    'filtre.q_aide' => 'Titre, auteur ou ISBN',
+    'filtre.categorie' => 'Catégorie',
+    'filtre.toutes' => 'Toutes',
+    'filtre.tous' => 'Tous',
+    'filtre.statut' => 'Statut',
+    'filtre.dispo' => 'Disponibles uniquement',
+    'filtre.rechercher' => 'Rechercher',
+    'filtre.reinitialiser' => 'Réinitialiser',
+
+    'col.titre' => 'Titre',
+    'col.auteur' => 'Auteur',
+    'col.categorie' => 'Catégorie',
+    'col.annee' => 'Année',
+    'col.disponibilite' => 'Disponibilité',
+
+    'dispo.oui' => ':n / :total disponible(s)',
+    'dispo.non' => 'Indisponible',
+
+    'statut.publie' => 'Publié',
+    'statut.brouillon' => 'Brouillon',
+
+    'vide.titre' => 'Aucun livre trouvé',
+    'vide.texte' => 'Aucun livre ne correspond à ces filtres.',
+    'vide.texte_recherche' => 'Aucun livre ne correspond à « :q ». Vérifiez l\'orthographe ou retirez des filtres.',
+
+    'annulation.texte' => '« :titre » a été placé dans la corbeille.',
+    'annulation.bouton' => 'Annuler la suppression',
+
+    'fiche.retour' => 'Retour à la liste',
+    'fiche.brouillon' => 'Ce livre est un brouillon : il n\'est visible que par son auteur et l\'administrateur.',
+    'fiche.dans_corbeille' => 'Ce livre est dans la corbeille depuis le :date.',
+    'fiche.emprunter' => 'Emprunter',
+    'fiche.modifier' => 'Modifier',
+    'fiche.supprimer' => 'Supprimer',
+    'fiche.historique' => 'Historique',
+    'fiche.historique_vide' => 'Aucune action enregistrée.',
+    'fiche.par' => 'par :nom',
+
+    'action.creer' => 'Création',
+    'action.modifier' => 'Modification',
+    'action.supprimer' => 'Mise à la corbeille',
+    'action.restaurer' => 'Restauration',
+    'action.supprimer_definitivement' => 'Suppression définitive',
+    'action.emprunter' => 'Emprunt',
+    'action.rendre' => 'Retour',
+
+    'champ.titre' => 'Titre',
+    'champ.isbn' => 'ISBN',
+    'champ.resume' => 'Résumé',
+    'champ.annee' => 'Année de parution',
+    'champ.nb_exemplaires' => 'Nombre d\'exemplaires',
+    'champ.categorie' => 'Catégorie',
+    'champ.auteur' => 'Auteur',
+    'champ.statut' => 'Statut',
+
+    'form.titre_creer' => 'Ajouter un livre',
+    'form.titre_modifier' => 'Modifier le livre',
+    'form.obligatoires' => 'Les champs marqués d\'une * sont obligatoires.',
+    'form.erreurs' => ':n champ(s) à corriger :',
+    'form.section_infos' => 'Informations',
+    'form.section_classement' => 'Classement',
+    'form.section_exemplaires' => 'Exemplaires',
+    'form.aide_isbn' => '10 ou 13 chiffres, tirets acceptés (ex. 978-2-07-036822-8).',
+    'form.aide_statut' => 'Un brouillon n\'est visible que par vous et l\'administrateur.',
+    'form.aide_empruntes' => ':n exemplaire(s) actuellement emprunté(s) : impossible de descendre en dessous.',
+    'form.choisir' => '— Choisir —',
+    'form.enregistrer' => 'Enregistrer',
+    'form.envoi' => 'Enregistrement…',
+    'form.annuler' => 'Annuler',
+
+    'erreur.auteur_invalide' => 'L\'auteur choisi doit être un compte auteur ou administrateur.',
+    'erreur.exemplaires_empruntes' => 'Le nombre d\'exemplaires ne peut pas être inférieur aux :n exemplaire(s) actuellement emprunté(s).',
+
+    'flash.cree' => 'Le livre « :titre » a été créé.',
+    'flash.modifie' => 'Le livre « :titre » a été modifié.',
+    'flash.aucune_modification' => 'Aucune modification à enregistrer.',
+    'flash.supprime' => 'Le livre « :titre » a été placé dans la corbeille.',
+    'flash.restaure' => 'Le livre « :titre » a été restauré.',
+
+    'suppression.titre' => 'Supprimer le livre',
+    'suppression.question' => 'Voulez-vous vraiment supprimer « :titre » ?',
+    'suppression.consequence_catalogue' => 'Le livre disparaîtra du catalogue et ne pourra plus être emprunté.',
+    'suppression.consequence_corbeille' => 'Il restera dans la corbeille : l\'administrateur pourra le restaurer à l\'identique.',
+    'suppression.consequence_historique' => 'Son historique (créations, modifications, emprunts) est conservé.',
+    'suppression.confirmer' => 'Oui, supprimer ce livre',
+    'suppression.refus_emprunts' => 'Suppression impossible : :n exemplaire(s) sont encore empruntés. Attendez leur retour.',
+    'suppression.retour' => 'Retour à la fiche',
+];

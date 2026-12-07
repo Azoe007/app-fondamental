@@ -13,6 +13,10 @@ use app\services\Policy;
 use app\controllers\AuthController;
 
 /* use — Tahina */
+use app\controllers\AccueilController;
+use app\controllers\CorbeilleController;
+use app\controllers\LivreController;
+use app\controllers\UtilisateurAdminController;
 
 
 /**
@@ -24,10 +28,7 @@ use app\controllers\AuthController;
 // Les routes fixes (/livres/nouveau) avant les routes à paramètre (/livres/@id:[0-9]+).
 
 /* ===== Accueil & navigation — Tahina ===== */
-// page d'accueil (provisoire, remplacée en N-01)
-$router->get('/', function () {
-    render_page('index', [], t('commun.accueil.titre'));
-});
+$router->get('/', [AccueilController::class, 'index']);
 
 /* ===== Authentification — Ayman ===== */
 // public
@@ -40,6 +41,21 @@ $router->post('/deconnexion', [AuthController::class, 'deconnecter'])->addMiddle
 /* ===== Profil & paramètres — Ayman ===== */
 
 /* ===== Livres (catalogue, fiche, formulaire, suppression) — Tahina ===== */
+// Public : catalogue, recherche instantanée (fragment HTML), fiche
+$router->get('/livres', [LivreController::class, 'catalogue']);
+$router->get('/livres/recherche', [LivreController::class, 'recherche']);
+// Auteur et admin : création (routes fixes déclarées avant /livres/@id)
+$router->group('/livres', function (Router $router) {
+    $router->get('/nouveau', [LivreController::class, 'nouveau']);
+    $router->post('', [LivreController::class, 'creer']);
+    // Modification et suppression : en plus, Policy vérifie la propriété du livre (403 sinon)
+    $router->get('/@id:[0-9]+/modifier', [LivreController::class, 'modifier']);
+    $router->post('/@id:[0-9]+', [LivreController::class, 'enregistrer']);
+    $router->get('/@id:[0-9]+/supprimer', [LivreController::class, 'confirmerSuppression']);
+    $router->post('/@id:[0-9]+/supprimer', [LivreController::class, 'supprimer']);
+    $router->post('/@id:[0-9]+/annuler-suppression', [LivreController::class, 'annulerSuppression']);
+}, [new ConnecteMiddleware($app), new RoleMiddleware($app, ['auteur', 'admin'])]);
+$router->get('/livres/@id:[0-9]+', [LivreController::class, 'fiche']);
 
 /* ===== Emprunts — Ayman ===== */
 
@@ -50,3 +66,14 @@ $router->post('/deconnexion', [AuthController::class, 'deconnecter'])->addMiddle
 /* ===== Administration : catégories, emprunts — Ayman ===== */
 
 /* ===== Administration : utilisateurs, corbeille, journal — Tahina ===== */
+$router->group('/admin', function (Router $router) {
+    $router->get('/utilisateurs', [UtilisateurAdminController::class, 'liste']);
+    $router->get('/utilisateurs/@id:[0-9]+', [UtilisateurAdminController::class, 'fiche']);
+    $router->post('/utilisateurs/@id:[0-9]+/role', [UtilisateurAdminController::class, 'changerRole']);
+    $router->post('/utilisateurs/@id:[0-9]+/actif', [UtilisateurAdminController::class, 'changerActif']);
+
+    $router->get('/corbeille', [CorbeilleController::class, 'liste']);
+    $router->post('/corbeille/@id:[0-9]+/restaurer', [CorbeilleController::class, 'restaurer']);
+    $router->get('/corbeille/@id:[0-9]+/supprimer', [CorbeilleController::class, 'confirmer']);
+    $router->post('/corbeille/@id:[0-9]+/supprimer', [CorbeilleController::class, 'supprimer']);
+}, [new ConnecteMiddleware($app), new RoleMiddleware($app, ['admin'])]);

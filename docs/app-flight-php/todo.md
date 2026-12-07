@@ -86,14 +86,14 @@ on ne touche qu'à **ses** fichiers ([contrats.md §3](contrats.md#3-qui-possèd
 
 | ID | Tâche | Dépend de | Estim. (O–P) | Risque | Besoins | Statut | Réel | Notes |
 |---|---|---|---|---|---|---|---|---|
-| N-01 | Accueil, menu selon le rôle, fil d'Ariane | I-05, **I-10** | 3,2 h (2–5) | moyen | 2 · 3 | ⬜ | | |
-| L-01 | Catalogue : pagination, tri, recherche, filtres | I-04, I-11, N-01 | 6,5 h (4–11) | élevé | 4 | ⬜ | | |
-| D-01 | Fiche livre | L-01, I-08, **I-06**, **I-10** | 3,2 h (2–5) | moyen | 5 | ⬜ | | |
-| L-02 | Recherche instantanée avec délai | L-01 | 3,8 h (2–7) | élevé | 4 · 10 | ⬜ | | |
-| F-01 | Formulaire livre (créer / modifier) | D-01, **I-07**, **I-09** | 5,3 h (3–9) | élevé | 6 | ⬜ | | |
-| S-01 | Suppression d'un livre | D-01, **I-07** | 2,2 h (1,5–4) | faible | 7 | ⬜ | | |
-| S-02 | Corbeille : restaurer, supprimer définitivement | S-01 | 3,2 h (2–5) | moyen | 7 | ⬜ | | |
-| U-01 | Utilisateurs (admin) : liste, fiche, rôle, désactivation | I-11, **I-09**, **I-10** | 4,8 h (3–8) | moyen | 2 · 4 | ⬜ | | ⇄ |
+| N-01 | Accueil, menu selon le rôle, fil d'Ariane | I-05, **I-10** | 3,2 h (2–5) | moyen | 2 · 3 | 🟦 | | commité (1b25181) |
+| L-01 | Catalogue : pagination, tri, recherche, filtres | I-04, I-11, N-01 | 6,5 h (4–11) | élevé | 4 | 🟦 | | commité (d79ec90) ; une seule fonction `LivreModel::conditions()` pour le COUNT et la liste |
+| D-01 | Fiche livre | L-01, I-08, **I-06**, **I-10** | 3,2 h (2–5) | moyen | 5 | 🟦 | | commité (d79ec90) ; emprunts en cours du lecteur : 0 pour l'instant, à brancher sur `EmpruntModel::compter` (I-12 commitée) ; E-01 revérifie la limite |
+| L-02 | Recherche instantanée avec délai | L-01 | 3,8 h (2–7) | élevé | 4 · 10 | 🟦 | | commité (d79ec90) ; `public/assets/js/recherche.js` |
+| F-01 | Formulaire livre (créer / modifier) | D-01, **I-07**, **I-09** | 5,3 h (3–9) | élevé | 6 | 🟦 | | commité (d79ec90) |
+| S-01 | Suppression d'un livre | D-01, **I-07** | 2,2 h (1,5–4) | faible | 7 | 🟦 | | commité (d79ec90) ; « Annuler » proposé une fois sur le catalogue après la suppression |
+| S-02 | Corbeille : restaurer, supprimer définitivement | S-01 | 3,2 h (2–5) | moyen | 7 | 🟦 | | commité (72a6a01) |
+| U-01 | Utilisateurs (admin) : liste, fiche, rôle, désactivation | I-11, **I-09**, **I-10** | 4,8 h (3–8) | moyen | 2 · 4 | 🟦 | | ⇄ ; commité (82d4bce) ; emprunts sur la fiche à ajouter avec `EmpruntModel` (I-12 commitée) |
 | T-01 | Service de statistiques + cache daté | **I-12** | 3,7 h (2–6) | moyen | 8 | ⬜ | | |
 | T-02 | Tableau de bord admin | T-01 | 4,3 h (3–7) | moyen | 8 | ⬜ | | |
 | T-03 | Tableaux de bord lecteur & auteur | T-01 | 2,6 h (1,5–4) | faible | 8 | ⬜ | | ⇄ |
@@ -423,76 +423,76 @@ Routes de cette file : dans **les sections Tahina** de `app/config/routes.php`.
 
 #### N-01 · Accueil, menu, fil d'Ariane — 3,2 h
 Fichiers ~5 · Lignes ~160 · Risque moyen
-- [ ] `AccueilController` remplace la route provisoire `/` ; accueil : présentation, recherche rapide, derniers livres
-- [ ] Menu selon `Auth::role()` (tester avec `dev_user`) : visiteur / lecteur / auteur / admin, avec les URLs du contrat, élément actif `aria-current="page"`
-- [ ] Fil d'Ariane sur toutes les pages sauf l'accueil ; toute page à **3 clics max**
+- [x] `AccueilController` remplace la route provisoire `/` ; accueil : présentation, recherche rapide, derniers livres
+- [x] Menu selon `Auth::role()` (tester avec `dev_user`) : visiteur / lecteur / auteur / admin, avec les URLs du contrat, élément actif `aria-current="page"`
+- [x] Fil d'Ariane sur toutes les pages sauf l'accueil ; toute page à **3 clics max**
 
 **Fini quand** : les 4 rôles voient chacun leur menu.
 **Pièges** : même menu pour tous les rôles, trop de niveaux, aucun retour arrière.
 
 #### L-01 · Catalogue — 6,5 h
 Fichiers ~4 · Lignes ~300 · Risque élevé : construction du SQL dynamique, combinaisons de filtres, cohérence `COUNT`/résultats
-- [ ] `GET /livres?q=&categorie=&dispo=&tri=&ordre=&page=` → `LivreController` / `LivreModel` : **tout l'état dans l'URL**
-- [ ] **Une** fonction construit le `WHERE` (utilisée pour `COUNT(*)` **et** pour la page) ; `LIMIT/OFFSET` via `Paginator`
-- [ ] Tri côté serveur, colonnes en liste blanche, indicateur ▲▼
-- [ ] Recherche titre / auteur / ISBN (`LIKE` paramétré) ; filtres catégorie + disponible ; bouton Réinitialiser
-- [ ] Une seule requête avec `JOIN` (catégorie, auteur, disponibilité) ; brouillons et supprimés exclus du public
-- [ ] État vide explicite ; classes de `design.md` (tableau / cartes)
+- [x] `GET /livres?q=&categorie=&dispo=&tri=&ordre=&page=` → `LivreController` / `LivreModel` : **tout l'état dans l'URL**
+- [x] **Une** fonction construit le `WHERE` (utilisée pour `COUNT(*)` **et** pour la page) ; `LIMIT/OFFSET` via `Paginator`
+- [x] Tri côté serveur, colonnes en liste blanche, indicateur ▲▼
+- [x] Recherche titre / auteur / ISBN (`LIKE` paramétré) ; filtres catégorie + disponible ; bouton Réinitialiser
+- [x] Une seule requête avec `JOIN` (catégorie, auteur, disponibilité) ; brouillons et supprimés exclus du public
+- [x] État vide explicite ; classes de `design.md` (tableau / cartes)
 
 **Fini quand** : tri, recherche, filtres et pagination se combinent ; F5 et retour gardent l'état.
 **Pièges** : tout charger d'un coup, tri limité à la page courante, liste vide sans message, filtres perdus au retour.
 
 #### D-01 · Fiche livre — 3,2 h
 Fichiers ~3 · Lignes ~160 · Risque moyen
-- [ ] `GET /livres/@id:[0-9]+` : infos, catégorie, auteur, disponibilité ; nombre de requêtes **fixe** (visible dans l'onglet base de données de Tracy)
-- [ ] Historique (`Journal::pour`) pour l'admin et l'auteur du livre
-- [ ] Boutons selon `Policy` : formulaire `POST /livres/@id/emprunter`, Modifier, Supprimer
-- [ ] Inconnu / supprimé / brouillon d'un autre → `abort(404)` ; « Retour à la liste » avec les filtres d'origine
+- [x] `GET /livres/@id:[0-9]+` : infos, catégorie, auteur, disponibilité ; nombre de requêtes **fixe** (visible dans l'onglet base de données de Tracy)
+- [x] Historique (`Journal::pour`) pour l'admin et l'auteur du livre
+- [x] Boutons selon `Policy` : formulaire `POST /livres/@id/emprunter`, Modifier, Supprimer
+- [x] Inconnu / supprimé / brouillon d'un autre → `abort(404)` ; « Retour à la liste » avec les filtres d'origine
 
 **Fini quand** : l'URL d'une fiche fonctionne dans une fenêtre privée.
 **Pièges** : identifiant inexistant non géré, N+1, données sensibles exposées, actions visibles sans droit, lien impossible à partager.
 
 #### L-02 · Recherche instantanée — 3,8 h
 Fichiers ~3 · Lignes ~130 · Risque élevé : JavaScript asynchrone (requêtes qui se croisent, annulation, délai max)
-- [ ] `public/assets/js/recherche.js` : debounce **300 ms**, 2 caractères minimum, `AbortController`, délai max **8 s** puis message d'erreur
-- [ ] `GET /livres/recherche?q=` renvoie le fragment HTML de la liste ; `history.replaceState` met à jour l'URL
-- [ ] Sans JavaScript, L-01 fonctionne toujours
+- [x] `public/assets/js/recherche.js` : debounce **300 ms**, 2 caractères minimum, `AbortController`, délai max **8 s** puis message d'erreur
+- [x] `GET /livres/recherche?q=` renvoie le fragment HTML de la liste ; `history.replaceState` met à jour l'URL
+- [x] Sans JavaScript, L-01 fonctionne toujours
 
 **Fini quand** : taper « harry » rapidement envoie une seule requête.
 **Pièges** : recherche à chaque frappe sans délai, chargement sans fin.
 
 #### F-01 · Formulaire livre — 5,3 h
 Fichiers ~4 · Lignes ~280 · Risque élevé : beaucoup de champs et de règles, différences admin / auteur, création et édition dans la même vue
-- [ ] `GET /livres/nouveau` (déclarée **avant** `/livres/@id`), `POST /livres`, `GET /livres/@id/modifier`, `POST /livres/@id`
-- [ ] Règles `Validator` : titre requis, ISBN valide et unique (`idIgnore` en édition), année ≤ année courante, exemplaires ≥ 1 (défaut 1), catégorie existante, statut (défaut brouillon)
-- [ ] `Validator::filtrer` ; auteur : `auteur_id` **forcé** à soi ; admin : choix de l'auteur
-- [ ] Sections (Informations · Classement · Exemplaires) ; erreurs par champ + récapitulatif ; saisie conservée
-- [ ] Bouton désactivé au clic + PRG ; Annuler → fiche ou liste ; `Journal::log` avec les champs modifiés
+- [x] `GET /livres/nouveau` (déclarée **avant** `/livres/@id`), `POST /livres`, `GET /livres/@id/modifier`, `POST /livres/@id`
+- [x] Règles `Validator` : titre requis, ISBN valide et unique (`idIgnore` en édition), année ≤ année courante, exemplaires ≥ 1 (défaut 1), catégorie existante, statut (défaut brouillon)
+- [x] `Validator::filtrer` ; auteur : `auteur_id` **forcé** à soi ; admin : choix de l'auteur
+- [x] Sections (Informations · Classement · Exemplaires) ; erreurs par champ + récapitulatif ; saisie conservée
+- [x] Bouton désactivé au clic + PRG ; Annuler → fiche ou liste ; `Journal::log` avec les champs modifiés
 
 **Fini quand** : double clic = un seul livre ; un auteur ne peut pas modifier le livre d'un autre.
 **Pièges** : validation côté client seulement, message vague, double envoi, saisie perdue, trop de champs d'un coup.
 
 #### S-01 · Suppression d'un livre — 2,2 h
 Fichiers ~3 · Lignes ~100 · Risque faible
-- [ ] `GET /livres/@id/supprimer` = confirmation (titre, conséquences) ; `POST` pour confirmer
-- [ ] `Policy::peutSupprimerLivre` ; refus si emprunts en cours ; `supprime_le = now` ; journal ; flash avec « Annuler »
+- [x] `GET /livres/@id/supprimer` = confirmation (titre, conséquences) ; `POST` pour confirmer
+- [x] `Policy::peutSupprimerLivre` ; refus si emprunts en cours ; `supprime_le = now` ; journal ; flash avec « Annuler »
 
 **Fini quand** : le livre disparaît du catalogue mais reste en base.
 **Pièges** : aucune confirmation, suppression sans contrôle de droit.
 
 #### S-02 · Corbeille — 3,2 h
 Fichiers ~3 · Lignes ~160 · Risque moyen : transaction, contraintes de clés étrangères
-- [ ] `/admin/corbeille` : qui, quand ; Restaurer ; Supprimer définitivement (seconde confirmation)
-- [ ] Définitif refusé si historique d'emprunts ; sinon `DELETE` en transaction ; journal conservé
+- [x] `/admin/corbeille` : qui, quand ; Restaurer ; Supprimer définitivement (seconde confirmation)
+- [x] Définitif refusé si historique d'emprunts ; sinon `DELETE` en transaction ; journal conservé
 
 **Fini quand** : un livre supprimé par erreur se restaure à l'identique.
 **Pièges** : restauration impossible, cascade mal maîtrisée, données orphelines.
 
 #### U-01 · Utilisateurs (admin) — 4,8 h
 Fichiers ~5 · Lignes ~250 · Risque moyen
-- [ ] `/admin/utilisateurs` : liste paginée, recherche, filtre par rôle (requêtes dans `UtilisateurAdminModel`)
+- [x] `/admin/utilisateurs` : liste paginée, recherche, filtre par rôle (requêtes dans `UtilisateurAdminModel`)
 - [ ] Fiche : infos, emprunts (`EmpruntModel`), livres si auteur
-- [ ] Changer le rôle, désactiver / réactiver (journalisés) ; un admin ne peut pas retirer son propre rôle admin
+- [x] Changer le rôle, désactiver / réactiver (journalisés) ; un admin ne peut pas retirer son propre rôle admin
 
 **Fini quand** : passer un lecteur en auteur change son menu dès sa requête suivante.
 **Pièges** : rôle modifiable par n'importe qui, trop de rôles.

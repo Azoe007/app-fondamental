@@ -3,12 +3,15 @@
  * Pagination (I-11). Les liens gardent tous les paramètres de l'URL (q, filtres, tri) : seul « page » change.
  *
  *   Flight::render('partials/pagination', ['paginator' => $p]);
+ *   Flight::render('partials/pagination', ['paginator' => $p, 'chemin' => '/livres']); // autre chemin que la page courante
  *
  * @var \app\services\Paginator $paginator
+ * @var string|null             $chemin
  */
 $p = $paginator;
+$chemin ??= null;
 // page 1 : on retire le paramètre pour garder une URL propre
-$lien = fn (int $n): string => url_avec(['page' => $n === 1 ? null : $n]);
+$lien = fn (int $n): string => url_avec(['page' => $n === 1 ? null : $n], $chemin);
 ?>
 <div class="pagination-zone">
     <p class="pagination-resume" role="status">

@@ -96,12 +96,30 @@ function chemin_courant(): string
 /**
  * URL de la page courante en gardant tous les paramètres de l'URL, sauf ceux modifiés par $changements
  * (valeur null = paramètre retiré). Sert à la pagination, au tri et aux filtres.
+ * $chemin remplace le chemin courant (ex. '/livres' quand la liste est servie par /livres/recherche).
  */
-function url_avec(array $changements): string
+function url_avec(array $changements, ?string $chemin = null): string
 {
     $parametres = array_merge(Flight::request()->query->getData(), $changements);
     $parametres = array_filter($parametres, fn ($valeur) => $valeur !== null && $valeur !== '');
     $requete = http_build_query($parametres);
 
-    return chemin_courant() . ($requete === '' ? '' : '?' . $requete);
+    return ($chemin ?? chemin_courant()) . ($requete === '' ? '' : '?' . $requete);
+}
+
+/**
+ * Date de la base (« AAAA-MM-JJ HH:MM:SS », UTC) au format court de la langue : 07/12/2026 ou 2026-12-07.
+ */
+function date_courte(?string $date, bool $avecHeure = false): string
+{
+    if ($date === null || $date === '') {
+        return '';
+    }
+    $timestamp = strtotime($date . ' UTC');
+    if ($timestamp === false) {
+        return $date;
+    }
+    $format = langue_courante() === 'fr' ? 'd/m/Y' : 'Y-m-d';
+
+    return date($format . ($avecHeure ? ' H:i' : ''), $timestamp);
 }

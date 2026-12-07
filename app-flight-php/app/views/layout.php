@@ -14,6 +14,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($titre) ?> — <?= e(t('commun.app_nom')) ?></title>
     <link rel="stylesheet" href="/assets/css/app.css">
+    <script src="/assets/js/formulaire.js" defer></script>
 </head>
 <body>
     <a class="lien-evitement" href="#contenu"><?= e(t('commun.aller_contenu')) ?></a>

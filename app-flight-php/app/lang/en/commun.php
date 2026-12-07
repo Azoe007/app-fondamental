@@ -44,6 +44,10 @@ return [
 
     'accueil.titre' => 'Home',
     'accueil.intro' => 'Find a book, borrow it and keep track of your loans.',
+    'accueil.recherche' => 'Search for a book',
+    'accueil.voir_catalogue' => 'Browse the catalogue',
+    'accueil.derniers' => 'Latest books',
+    'accueil.aucun_livre' => 'The catalogue is still empty.',
 
     'pied' => 'Library — ITUniversity project',
 ];
