@@ -127,6 +127,12 @@ $cas = [
     ['POST', '/deconnexion', 'connexion', 'accueil', 'accueil', 'accueil'],
 ];
 
+// Complète une chaîne à droite jusqu'à $largeur caractères (mb_str_pad n'existe qu'à partir de PHP 8.3)
+function colonne(string $texte, int $largeur): string
+{
+    return $texte . str_repeat(' ', max(0, $largeur - mb_strlen($texte)));
+}
+
 // Routes prévues mais pas encore écrites : signalées, pas testées
 $aVenir = ['/admin/journal'];
 
@@ -206,9 +212,9 @@ foreach ($comptes as $profil => $compte) {
 
 printf("Audit des routes sur %s\nComptes : lecteur %s, auteur %s, admin %s\n\n", $base,
     $comptes['lecteur']['email'], $comptes['auteur']['email'], $comptes['admin']['email']);
-echo mb_str_pad('Méth.', 7) . mb_str_pad('Route', 39);
+echo colonne('Méth.', 7) . colonne('Route', 39);
 foreach ($profils as $profil) {
-    echo mb_str_pad($profil, 16);
+    echo colonne($profil, 16);
 }
 echo "\n";
 
@@ -216,14 +222,14 @@ $erreurs = 0;
 foreach ($cas as $unCas) {
     [$methode, $chemin] = $unCas;
     $attendus = array_slice($unCas, 2); // visiteur, lecteur, auteur, admin
-    $ligne = mb_str_pad($methode, 7) . mb_str_pad($chemin, 39);
+    $ligne = colonne($methode, 7) . colonne($chemin, 39);
     foreach ($profils as $n => $profil) {
         $donnees = $methode === 'POST' ? ['_csrf' => jetonCsrf($base, $sessions[$profil])] : [];
         [$code, $location] = appeler($methode, $base . $chemin, $sessions[$profil], $donnees);
         $obtenu = resultat($code, $location, $base);
         $ok = $obtenu === $attendus[$n];
         $erreurs += $ok ? 0 : 1;
-        $ligne .= mb_str_pad(($ok ? '✔ ' : '✖ ') . ($ok ? $obtenu : "{$obtenu} (attendu : {$attendus[$n]})"), 16);
+        $ligne .= colonne(($ok ? '✔ ' : '✖ ') . ($ok ? $obtenu : "{$obtenu} (attendu : {$attendus[$n]})"), 16);
     }
     echo $ligne, "\n";
 }
