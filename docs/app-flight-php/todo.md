@@ -130,10 +130,10 @@ Toute anomalie trouvée en vérification → une ligne ici. On l'estime aussi, e
 | ID | Problème | Trouvé dans | Qui | Estim. | Statut | Réel |
 |---|---|---|---|---|---|---|
 | FIX-01 | `app/config/config.php` local obsolète : pas de `mail`, `url`, `langue`, et `dev_user` encore présent → tout envoi d'e-mail plante. Chacun recopie les sections manquantes depuis `config_sample.php` (fichier hors Git). Tahina : fait | V-B1 | Les deux | 0,2 h | 🟨 | |
-| FIX-02 | `app/cli/audit_routes.php` utilise `mb_str_pad()` (PHP 8.3+) alors que le projet vise PHP 8.2 : erreur fatale. Remplacé par une petite fonction `colonne()` — corrigé en local, à commiter | V-01a / V-01t | Ayman | 0,2 h | 🟨 | |
-| FIX-03 | Pages 403 / 404 / 500 écrites en dur en français : restaient en français avec la langue `en`. Textes FR / EN dans chaque page, langue lue sans risque (français si la base est en panne) — corrigé en local, à commiter | V-B9 | Ayman | 0,5 h | 🟨 | |
-| FIX-04 | Double envoi du formulaire livre bloqué seulement par le JavaScript : deux POST identiques créaient deux livres. Côté serveur, un envoi identique dans les 30 s renvoie vers le livre déjà créé — corrigé en local, à commiter | V-B6 | Tahina | 0,5 h | 🟨 | |
-| FIX-05 | L'inscription répondait « adresse déjà utilisée » : révèle qu'un compte existe. Même réponse qu'une inscription réussie, et le titulaire reçoit un e-mail (`emails/compte_existant.php`) — corrigé en local, à commiter | V-B1 | Ayman | 0,8 h | 🟨 | |
+| FIX-02 | `app/cli/audit_routes.php` utilise `mb_str_pad()` (PHP 8.3+) alors que le projet vise PHP 8.2 : erreur fatale. Remplacé par une petite fonction `colonne()` — poussé (773988e) | V-01a / V-01t | Ayman | 0,2 h | 🟦 | |
+| FIX-03 | Pages 403 / 404 / 500 écrites en dur en français : restaient en français avec la langue `en`. Textes FR / EN dans chaque page, langue lue sans risque (français si la base est en panne) — poussé (d9b4e81) | V-B9 | Ayman | 0,5 h | 🟦 | |
+| FIX-04 | Double envoi du formulaire livre bloqué seulement par le JavaScript : deux POST identiques créaient deux livres. Côté serveur, un envoi identique dans les 30 s renvoie vers le livre déjà créé — poussé (0196732) | V-B6 | Tahina | 0,5 h | 🟦 | |
+| FIX-05 | L'inscription répondait « adresse déjà utilisée » : révèle qu'un compte existe. Même réponse qu'une inscription réussie, et le titulaire reçoit un e-mail (`emails/compte_existant.php`) — poussé (5a88ae6) | V-B1 | Ayman | 0,8 h | 🟦 | |
 
 ---
 
