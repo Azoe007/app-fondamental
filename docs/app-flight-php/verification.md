@@ -297,25 +297,40 @@ L'application est **conforme** quand tout est ✅ ou ➖ justifié.
 
 ## Audit des routes (tâche V-01)
 
-Attendu : ✅ = accès autorisé · 🔒 = redirigé vers `/connexion` · ⛔ = 403 · 404 = introuvable (brouillon d'un autre, etc.).
-Compléter avec **toutes** les routes réelles de `app/config/routes.php`.
+**Automatique** (Z-01) : le script appelle chaque route avec les 4 profils et compare au tableau ci-dessous. Il ne modifie aucune donnée (les POST visent l'id inexistant 999999).
+
+```bash
+php database/reset.php                     # base de test propre
+php -S localhost:8000 -t public             # dans un autre terminal
+php app/cli/audit_routes.php                # « ✔ Toutes les routes sont conformes. »
+```
+
+À chaque nouvelle route : l'ajouter dans `$cas` de `app/cli/audit_routes.php` **et** dans ce tableau.
+
+Attendu : ✅ = 200 · 🔒 = redirigé vers `/connexion` · ↪ = redirigé vers l'accueil · ⛔ = 403 · 404 = introuvable · ↩ = action acceptée puis redirection.
+Les POST visent l'id 999999 : 404 signifie « autorisé par les middlewares, puis livre / compte introuvable ».
 
 | Méthode | Route | Visiteur | Lecteur | Auteur | Admin | Vérifié |
 |---|---|---|---|---|---|---|
-| GET | `/` | ✅ | ✅ | ✅ | ✅ | |
-| GET | `/livres` | ✅ | ✅ | ✅ | ✅ | |
-| GET | `/livres/@id` (publié) | ✅ | ✅ | ✅ | ✅ | |
-| GET | `/livres/@id` (brouillon d'un autre) | 404 | 404 | 404 | ✅ | |
-| GET/POST | `/inscription`, `/connexion` | ✅ | ↪ accueil | ↪ accueil | ↪ accueil | |
-| POST | `/deconnexion` | 🔒 | ✅ | ✅ | ✅ | |
-| GET | `/tableau-de-bord` | 🔒 | ✅ | ✅ | ✅ | |
-| GET | `/mes-emprunts` | 🔒 | ✅ | ✅ | ✅ | |
-| POST | `/livres/@id/emprunter` | 🔒 | ✅ | ✅ | ✅ | |
-| GET | `/livres/nouveau` | 🔒 | ⛔ | ✅ | ✅ | |
-| GET/POST | `/livres/@id/modifier` (livre à soi) | 🔒 | ⛔ | ✅ | ✅ | |
-| GET/POST | `/livres/@id/modifier` (livre d'un autre) | 🔒 | ⛔ | ⛔ | ✅ | |
-| GET/POST | `/livres/@id/supprimer` (livre d'un autre) | 🔒 | ⛔ | ⛔ | ✅ | |
-| GET/POST | `/profil`, `/parametres` | 🔒 | ✅ | ✅ | ✅ | |
-| GET | `/notifications` | 🔒 | ✅ | ✅ | ✅ | |
-| GET | `/admin/*` | 🔒 | ⛔ | ⛔ | ✅ | |
-| | … | | | | | |
+| GET | `/` | ✅ | ✅ | ✅ | ✅ | ✔ script |
+| GET | `/livres`, `/livres/recherche?q=` | ✅ | ✅ | ✅ | ✅ | ✔ script |
+| GET | `/livres/@id` (publié) | ✅ | ✅ | ✅ | ✅ | ✔ script |
+| GET | `/livres/@id` (brouillon d'un autre) | 404 | 404 | 404 | ✅ | ✔ script |
+| GET | `/livres/999999` | 404 | 404 | 404 | 404 | ✔ script |
+| GET | `/inscription`, `/connexion`, `/mot-de-passe-oublie` | ✅ | ↪ | ↪ | ↪ | ✔ script |
+| GET/POST | `/verifier-email/@jeton`, `/reinitialiser/@jeton` | lien valide seulement (testé à la main, A-04 / A-05) | | | | ✔ A-04, A-05 |
+| GET | `/tableau-de-bord` | 🔒 | ✅ | ✅ | ✅ | ✔ script |
+| GET | `/livres/nouveau` | 🔒 | ⛔ | ✅ | ✅ | ✔ script |
+| GET | `/livres/@id/modifier` (livre à soi) | 🔒 | ⛔ | ✅ | ✅ | ✔ script |
+| GET | `/livres/@id/modifier`, `/livres/@id/supprimer` (livre d'un autre) | 🔒 | ⛔ | ⛔ | ✅ | ✔ script |
+| GET | `/admin/utilisateurs`, `/admin/utilisateurs/@id`, `/admin/corbeille` | 🔒 | ⛔ | ⛔ | ✅ | ✔ script |
+| POST | `/livres/@id/emprunter` | 🔒 | 404 | 404 | 404 | ✔ script |
+| POST | `/livres` (créer, formulaire vide) | 🔒 | ⛔ | ↩ | ↩ | ✔ script |
+| POST | `/livres/@id`, `/livres/@id/supprimer` | 🔒 | ⛔ | 404 | 404 | ✔ script |
+| POST | `/admin/utilisateurs/@id/role`, `/actif`, `/admin/corbeille/@id/restaurer`, `/supprimer` | 🔒 | ⛔ | ⛔ | 404 | ✔ script |
+| POST | `/verifier-email/renvoyer`, `/deconnexion` | 🔒 | ↪ | ↪ | ↪ | ✔ script |
+| POST | n'importe quelle route, **sans jeton CSRF** | ⛔ | ⛔ | ⛔ | ⛔ | ✔ script |
+| GET | `/mes-emprunts` (E-02) | 🔒 | ✅ | ✅ | ✅ | à venir |
+| GET/POST | `/profil`, `/parametres` (P-01…P-04) | 🔒 | ✅ | ✅ | ✅ | à venir |
+| GET | `/notifications` (R-01) | 🔒 | ✅ | ✅ | ✅ | à venir |
+| GET/POST | `/admin/emprunts`, `/admin/categories`, `/admin/journal` | 🔒 | ⛔ | ⛔ | ✅ | à venir |

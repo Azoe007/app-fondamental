@@ -71,7 +71,7 @@ on ne touche qu'à **ses** fichiers ([contrats.md §3](contrats.md#3-qui-possèd
 | A-03 | Limite de tentatives | A-02 | 1,7 h (1–3) | faible | 1 | 🟦 | | 5 échecs / 15 min par e-mail ou IP |
 | A-04 | Mailer (dev) + vérification de l'e-mail | A-01 | 4,2 h (2,5–7) | élevé | 1 | 🟦 | | commité dans c7adea7 (avec UI-01) ; PHPMailer + SMTP Gmail testé ; `JetonModel` réutilisable (A-05, P-03) ; bandeau ajouté dans `layout.php` |
 | A-05 | Mot de passe oublié | A-03, A-04 | 3,2 h (2–5) | moyen | 1 | 🟦 | | testé avec le vrai Gmail ; `estValide` / `consommer`, `session_version + 1` (déconnexion partout) |
-| Z-01 | Middlewares finalisés + protection de toutes les routes | A-02 | 2,2 h (1–4) | moyen | 2 | ⬜ | | |
+| Z-01 | Middlewares finalisés + protection de toutes les routes | A-02 | 2,2 h (1–4) | moyen | 2 | 🟦 | | audit automatique `php app/cli/audit_routes.php` : 27 routes × 4 profils conformes |
 | E-01 | Emprunter un livre | I-10, I-12, **I-08** | 3,3 h (2–6) | moyen | 2 · 6 | 🟦 | | transaction, limite de 3, double clic bloqué côté serveur, 404 ; notification à l'auteur |
 | E-02 | Mes emprunts | E-01, **I-11** | 2,2 h (1,5–3,5) | faible | 2 · 4 | ⬜ | | ⇄ |
 | E-03 | Emprunts (admin) : liste, retours, retards | I-12, **I-11**, **I-08** | 3,8 h (2,5–6) | moyen | 4 · 8 | ⬜ | | |
@@ -341,8 +341,8 @@ Fichiers ~4 · Lignes ~160 · Risque moyen
 
 #### Z-01 · Middlewares finalisés + protection des routes — 2,2 h
 Fichiers ~3 + relecture de **tout** `routes.php` · Lignes ~100 · Risque moyen : oublier une route
-- [ ] Toutes les routes non publiques sont dans un `$router->group(...)` avec leurs middlewares ; une route publique porte le commentaire `// public`
-- [ ] Remplir la colonne « attendu » de l'[audit des routes](verification.md#audit-des-routes-tâche-v-01) pour **toutes** les routes existantes et prévues
+- [x] Toutes les routes non publiques sont dans un `$router->group(...)` avec leurs middlewares ; une route publique porte le commentaire `// public`
+- [x] Remplir la colonne « attendu » de l'[audit des routes](verification.md#audit-des-routes-tâche-v-01) pour **toutes** les routes existantes et prévues
 
 **Fini quand** : un lecteur sur `/admin/…` → 403 ; un visiteur → `/connexion`.
 **Pièges** : contrôle uniquement côté interface, route d'API oubliée, rôle envoyé par le client.
