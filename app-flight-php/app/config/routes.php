@@ -14,6 +14,7 @@ use app\controllers\AuthController;
 
 /* use — Tahina */
 use app\controllers\AccueilController;
+use app\controllers\CorbeilleController;
 use app\controllers\LivreController;
 
 
@@ -62,3 +63,9 @@ $router->get('/livres/@id:[0-9]+', [LivreController::class, 'fiche']);
 /* ===== Administration : catégories, emprunts — Ayman ===== */
 
 /* ===== Administration : utilisateurs, corbeille, journal — Tahina ===== */
+$router->group('/admin', function (Router $router) {
+    $router->get('/corbeille', [CorbeilleController::class, 'liste']);
+    $router->post('/corbeille/@id:[0-9]+/restaurer', [CorbeilleController::class, 'restaurer']);
+    $router->get('/corbeille/@id:[0-9]+/supprimer', [CorbeilleController::class, 'confirmer']);
+    $router->post('/corbeille/@id:[0-9]+/supprimer', [CorbeilleController::class, 'supprimer']);
+}, [new ConnecteMiddleware($app), new RoleMiddleware($app, ['admin'])]);
