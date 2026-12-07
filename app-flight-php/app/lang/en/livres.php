@@ -1,0 +1,96 @@
+<?php
+
+// Book catalogue, detail page, form and deletion — Tahina
+return [
+    'catalogue.titre' => 'Catalogue',
+    'catalogue.legende' => 'Books in the catalogue, sortable by column',
+
+    'filtre.q' => 'Search',
+    'filtre.q_aide' => 'Title, author or ISBN',
+    'filtre.categorie' => 'Category',
+    'filtre.toutes' => 'All',
+    'filtre.tous' => 'All',
+    'filtre.statut' => 'Status',
+    'filtre.dispo' => 'Available only',
+    'filtre.rechercher' => 'Search',
+    'filtre.reinitialiser' => 'Reset',
+
+    'col.titre' => 'Title',
+    'col.auteur' => 'Author',
+    'col.categorie' => 'Category',
+    'col.annee' => 'Year',
+    'col.disponibilite' => 'Availability',
+
+    'dispo.oui' => ':n / :total available',
+    'dispo.non' => 'Unavailable',
+
+    'statut.publie' => 'Published',
+    'statut.brouillon' => 'Draft',
+
+    'vide.titre' => 'No books found',
+    'vide.texte' => 'No book matches these filters.',
+    'vide.texte_recherche' => 'No book matches “:q”. Check the spelling or remove some filters.',
+
+    'annulation.texte' => '“:titre” was moved to the trash.',
+    'annulation.bouton' => 'Undo',
+
+    'fiche.retour' => 'Back to the list',
+    'fiche.brouillon' => 'This book is a draft: only its author and the administrator can see it.',
+    'fiche.dans_corbeille' => 'This book has been in the trash since :date.',
+    'fiche.emprunter' => 'Borrow',
+    'fiche.modifier' => 'Edit',
+    'fiche.supprimer' => 'Delete',
+    'fiche.historique' => 'History',
+    'fiche.historique_vide' => 'No recorded action.',
+    'fiche.par' => 'by :nom',
+
+    'action.creer' => 'Created',
+    'action.modifier' => 'Edited',
+    'action.supprimer' => 'Moved to trash',
+    'action.restaurer' => 'Restored',
+    'action.supprimer_definitivement' => 'Permanently deleted',
+    'action.emprunter' => 'Borrowed',
+    'action.rendre' => 'Returned',
+
+    'champ.titre' => 'Title',
+    'champ.isbn' => 'ISBN',
+    'champ.resume' => 'Summary',
+    'champ.annee' => 'Publication year',
+    'champ.nb_exemplaires' => 'Number of copies',
+    'champ.categorie' => 'Category',
+    'champ.auteur' => 'Author',
+    'champ.statut' => 'Status',
+
+    'form.titre_creer' => 'Add a book',
+    'form.titre_modifier' => 'Edit the book',
+    'form.obligatoires' => 'Fields marked with * are required.',
+    'form.erreurs' => ':n field(s) to fix:',
+    'form.section_infos' => 'Information',
+    'form.section_classement' => 'Classification',
+    'form.section_exemplaires' => 'Copies',
+    'form.aide_isbn' => '10 or 13 digits, dashes allowed (e.g. 978-2-07-036822-8).',
+    'form.aide_statut' => 'A draft is only visible to you and the administrator.',
+    'form.aide_empruntes' => ':n copy(ies) currently borrowed: you cannot go below that.',
+    'form.choisir' => '— Choose —',
+    'form.enregistrer' => 'Save',
+    'form.envoi' => 'Saving…',
+    'form.annuler' => 'Cancel',
+
+    'erreur.auteur_invalide' => 'The selected author must be an author or administrator account.',
+    'erreur.exemplaires_empruntes' => 'The number of copies cannot be lower than the :n copy(ies) currently borrowed.',
+
+    'flash.cree' => 'The book “:titre” was created.',
+    'flash.modifie' => 'The book “:titre” was updated.',
+    'flash.aucune_modification' => 'Nothing to save.',
+    'flash.supprime' => 'The book “:titre” was moved to the trash.',
+    'flash.restaure' => 'The book “:titre” was restored.',
+
+    'suppression.titre' => 'Delete the book',
+    'suppression.question' => 'Do you really want to delete “:titre”?',
+    'suppression.consequence_catalogue' => 'The book will disappear from the catalogue and can no longer be borrowed.',
+    'suppression.consequence_corbeille' => 'It will stay in the trash: the administrator can restore it as it was.',
+    'suppression.consequence_historique' => 'Its history (creation, edits, loans) is kept.',
+    'suppression.confirmer' => 'Yes, delete this book',
+    'suppression.refus_emprunts' => 'Cannot delete: :n copy(ies) are still borrowed. Wait until they are returned.',
+    'suppression.retour' => 'Back to the book',
+];

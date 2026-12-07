@@ -13,6 +13,7 @@ use app\services\Policy;
 use app\controllers\AuthController;
 
 /* use — Tahina */
+use app\controllers\LivreController;
 
 
 /**
@@ -38,6 +39,21 @@ $router->post('/inscription', [AuthController::class, 'inscrire']);
 /* ===== Profil & paramètres — Ayman ===== */
 
 /* ===== Livres (catalogue, fiche, formulaire, suppression) — Tahina ===== */
+// Public : catalogue, recherche instantanée (fragment HTML), fiche
+$router->get('/livres', [LivreController::class, 'catalogue']);
+$router->get('/livres/recherche', [LivreController::class, 'recherche']);
+// Auteur et admin : création (routes fixes déclarées avant /livres/@id)
+$router->group('/livres', function (Router $router) {
+    $router->get('/nouveau', [LivreController::class, 'nouveau']);
+    $router->post('', [LivreController::class, 'creer']);
+    // Modification et suppression : en plus, Policy vérifie la propriété du livre (403 sinon)
+    $router->get('/@id:[0-9]+/modifier', [LivreController::class, 'modifier']);
+    $router->post('/@id:[0-9]+', [LivreController::class, 'enregistrer']);
+    $router->get('/@id:[0-9]+/supprimer', [LivreController::class, 'confirmerSuppression']);
+    $router->post('/@id:[0-9]+/supprimer', [LivreController::class, 'supprimer']);
+    $router->post('/@id:[0-9]+/annuler-suppression', [LivreController::class, 'annulerSuppression']);
+}, [new ConnecteMiddleware($app), new RoleMiddleware($app, ['auteur', 'admin'])]);
+$router->get('/livres/@id:[0-9]+', [LivreController::class, 'fiche']);
 
 /* ===== Emprunts — Ayman ===== */
 
