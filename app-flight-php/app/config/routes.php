@@ -13,6 +13,7 @@ use app\services\Policy;
 use app\controllers\AuthController;
 
 /* use — Tahina */
+use app\controllers\AccueilController;
 use app\controllers\LivreController;
 
 
@@ -25,10 +26,7 @@ use app\controllers\LivreController;
 // Les routes fixes (/livres/nouveau) avant les routes à paramètre (/livres/@id:[0-9]+).
 
 /* ===== Accueil & navigation — Tahina ===== */
-// page d'accueil (provisoire, remplacée en N-01)
-$router->get('/', function () {
-    render_page('index', [], t('commun.accueil.titre'));
-});
+$router->get('/', [AccueilController::class, 'index']);
 
 /* ===== Authentification — Ayman ===== */
 // public

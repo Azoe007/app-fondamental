@@ -44,6 +44,10 @@ return [
 
     'accueil.titre' => 'Accueil',
     'accueil.intro' => 'Cherchez un livre, empruntez-le et suivez vos emprunts.',
+    'accueil.recherche' => 'Rechercher un livre',
+    'accueil.voir_catalogue' => 'Parcourir le catalogue',
+    'accueil.derniers' => 'Derniers livres ajoutés',
+    'accueil.aucun_livre' => 'Le catalogue est encore vide.',
 
     'pied' => 'Bibliothèque — projet ITUniversity',
 ];
