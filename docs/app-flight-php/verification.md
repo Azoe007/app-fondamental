@@ -335,4 +335,6 @@ Les POST visent l'id 999999 : 404 signifie « autorisé par les middlewares, pui
 | GET | `/notifications` (R-01) | 🔒 | ✅ | ✅ | ✅ | à venir |
 | GET | `/admin/emprunts` (+ `?statut=`, `?q=`) | 🔒 | ⛔ | ⛔ | ✅ | ✔ script |
 | POST | `/admin/emprunts/@id/retour` | 🔒 | ⛔ | ⛔ | 404 | ✔ script |
-| GET/POST | `/admin/categories`, `/admin/journal` | 🔒 | ⛔ | ⛔ | ✅ | à venir |
+| GET | `/admin/categories`, `/admin/categories/@id/modifier`, `/supprimer` | 🔒 | ⛔ | ⛔ | ✅ | ✔ script |
+| POST | `/admin/categories`, `/admin/categories/@id`, `/supprimer` | 🔒 | ⛔ | ⛔ | ↩ / 404 | ✔ script |
+| GET | `/admin/journal` | 🔒 | ⛔ | ⛔ | ✅ | à venir |

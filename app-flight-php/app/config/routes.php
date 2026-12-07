@@ -11,6 +11,7 @@ use app\services\Auth;
 use app\services\Notifier;
 use app\services\Policy;
 use app\controllers\AuthController;
+use app\controllers\CategorieController;
 use app\controllers\EmpruntController;
 
 /* use — Tahina */
@@ -78,6 +79,13 @@ $router->get('/tableau-de-bord', [DashboardController::class, 'index'])->addMidd
 $router->group('/admin', function (Router $router) {
     $router->get('/emprunts', [EmpruntController::class, 'listeAdmin']);
     $router->post('/emprunts/@id:[0-9]+/retour', [EmpruntController::class, 'rendre']);
+
+    $router->get('/categories', [CategorieController::class, 'liste']);
+    $router->post('/categories', [CategorieController::class, 'creer']);
+    $router->get('/categories/@id:[0-9]+/modifier', [CategorieController::class, 'modifier']);
+    $router->post('/categories/@id:[0-9]+', [CategorieController::class, 'renommer']);
+    $router->get('/categories/@id:[0-9]+/supprimer', [CategorieController::class, 'confirmerSuppression']);
+    $router->post('/categories/@id:[0-9]+/supprimer', [CategorieController::class, 'supprimer']);
 }, [new ConnecteMiddleware($app), new RoleMiddleware($app, ['admin'])]);
 
 /* ===== Administration : utilisateurs, corbeille, journal — Tahina ===== */

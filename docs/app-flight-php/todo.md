@@ -75,7 +75,7 @@ on ne touche qu'à **ses** fichiers ([contrats.md §3](contrats.md#3-qui-possèd
 | E-01 | Emprunter un livre | I-10, I-12, **I-08** | 3,3 h (2–6) | moyen | 2 · 6 | 🟦 | | transaction, limite de 3, double clic bloqué côté serveur, 404 ; notification à l'auteur |
 | E-02 | Mes emprunts | E-01, **I-11** | 2,2 h (1,5–3,5) | faible | 2 · 4 | 🟦 | | en cours + historique paginé, uniquement les siens |
 | E-03 | Emprunts (admin) : liste, retours, retards | I-12, **I-11**, **I-08** | 3,8 h (2,5–6) | moyen | 4 · 8 | 🟦 | | même total que le tableau de bord (2 retards) ; `?statut=`, `?q=` des liens de Tahina |
-| C-01 | Catégories (admin) | I-09, **I-08** | 2,6 h (1,5–4) | faible | 6 · 7 | ⬜ | | ⇄ |
+| C-01 | Catégories (admin) | I-09, **I-08** | 2,6 h (1,5–4) | faible | 6 · 7 | 🟦 | | suppression refusée si des livres y sont (corbeille comprise) ; doublons refusés sans tenir compte de la casse |
 | P-01 | Informations personnelles | A-02, I-09 | 1,6 h (1–2,5) | faible | 9 | ⬜ | | |
 | P-02 | Changement de mot de passe | P-01 | 1,7 h (1–3) | faible | 9 | ⬜ | | |
 | P-03 | Changement d'e-mail | P-02, A-04 | 2,2 h (1,5–4) | moyen | 9 | ⬜ | | |
@@ -374,8 +374,8 @@ Fichiers ~3 · Lignes ~180 · Risque moyen
 
 #### C-01 · Catégories (admin) — 2,6 h
 Fichiers ~4 · Lignes ~150 · Risque faible
-- [ ] `/admin/categories` : liste avec nombre de livres, ajout, renommage (nom unique)
-- [ ] Suppression avec confirmation, **refusée** si des livres y sont rattachés (dire combien)
+- [x] `/admin/categories` : liste avec nombre de livres, ajout, renommage (nom unique)
+- [x] Suppression avec confirmation, **refusée** si des livres y sont rattachés (dire combien)
 
 **Fini quand** : impossible de laisser un livre sans catégorie.
 **Pièges** : données liées orphelines, aucune confirmation.
