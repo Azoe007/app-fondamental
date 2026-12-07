@@ -49,5 +49,11 @@ return [
     'accueil.derniers' => 'Derniers livres ajoutés',
     'accueil.aucun_livre' => 'Le catalogue est encore vide.',
 
+
+    'navigation.menu' => 'Menu',
+    'theme.basculer' => 'Changer de thème',
+    'theme.vers_sombre' => 'Passer au thème sombre',
+    'theme.vers_clair' => 'Passer au thème clair',
+
     'pied' => 'Bibliothèque — projet ITUniversity',
 ];

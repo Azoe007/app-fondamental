@@ -49,5 +49,11 @@ return [
     'accueil.derniers' => 'Latest books',
     'accueil.aucun_livre' => 'The catalogue is still empty.',
 
+
+    'navigation.menu' => 'Menu',
+    'theme.basculer' => 'Change theme',
+    'theme.vers_sombre' => 'Switch to dark theme',
+    'theme.vers_clair' => 'Switch to light theme',
+
     'pied' => 'Library — ITUniversity project',
 ];

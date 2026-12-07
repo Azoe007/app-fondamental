@@ -12,7 +12,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
     <title><?= e($titre) ?> — <?= e(t('commun.app_nom')) ?></title>
+    <!-- Sans defer : applique le thème choisi avant l'affichage (pas de flash de mauvais thème) -->
+    <script src="/assets/js/theme.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400&family=Hanken+Grotesk:wght@400..700&display=swap">
     <link rel="stylesheet" href="/assets/css/app.css">
     <script src="/assets/js/formulaire.js" defer></script>
 </head>
@@ -20,8 +26,21 @@
     <a class="lien-evitement" href="#contenu"><?= e(t('commun.aller_contenu')) ?></a>
 
     <header class="entete">
-        <a class="entete-logo" href="/"><?= e(t('commun.app_nom')) ?></a>
-        <?php Flight::render('partials/menu'); ?>
+        <div class="entete-barre">
+            <a class="entete-logo" href="/"><span class="entete-logo-marque" aria-hidden="true"></span><?= e(t('commun.app_nom')) ?></a>
+            <button type="button" class="bascule-theme" hidden
+                    aria-label="<?= e(t('commun.theme.basculer')) ?>"
+                    data-libelle-sombre="<?= e(t('commun.theme.vers_sombre')) ?>"
+                    data-libelle-clair="<?= e(t('commun.theme.vers_clair')) ?>">
+                <span class="bascule-theme-icone" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="bouton-menu" hidden aria-expanded="false" aria-controls="entete-panneau">
+                <span class="bouton-menu-icone" aria-hidden="true"></span><?= e(t('commun.navigation.menu')) ?>
+            </button>
+        </div>
+        <div class="entete-panneau" id="entete-panneau">
+            <?php Flight::render('partials/menu'); ?>
+        </div>
     </header>
 
     <main id="contenu" class="principal" tabindex="-1">

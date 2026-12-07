@@ -1,98 +1,212 @@
-# Design — guide des classes (UI-01)
+# Design — Bibliothèque (UI-01)
 
-Une seule feuille de style : `app-flight-php/public/assets/css/app.css`, chargée par `layout.php`.
-**Dans les vues : aucun CSS, aucun `style=""`.** On utilise les classes ci-dessous. S'il en manque une, la noter dans la colonne Notes de UI-02 (todo) plutôt que d'écrire du CSS.
+Une seule feuille de style : `app-flight-php/public/assets/css/app.css`, chargée par `layout.php`, plus un petit script `public/assets/js/theme.js` (thème clair / sombre, bouton « Menu » sur petit écran).
+**Dans les vues : aucun CSS, aucun `style=""`.** On utilise les classes ci-dessous ; s'il en manque une, la noter dans la colonne Notes de UI-02 (todo).
 
-L'identité reprend celle de l'appli mobile « Librairie » (`app-librairie/docs/context/`), adaptée au web :
-papier légèrement verdi (jamais crème), encre presque noire, **un seul accent** (toile vert bouteille),
-**Literata** pour la voix « livre » (titres de page, titres de livres), **Instrument Sans** pour l'interface.
-Thème clair et thème sombre automatiques (préférence du système).
-
-Règles qui en découlent :
-- la couleur n'est **jamais seule** à porter une information (badge = texte, erreur = icône + texte, page courante = soulignement + graisse) ;
-- pas d'emoji dans l'interface, pas de MAJUSCULES forcées, pas de dégradés ni d'ombres décoratives ;
-- une seule action principale par écran (`.bouton`), les autres en `.bouton-secondaire` ;
-- textes : vouvoiement, verbes exacts (« Ajouter le livre », « Enregistrer »), pas « Valider » ou « Soumettre ».
+Captures de référence (clair / sombre, 1280 / 375 px) : `../app-fondamental-captures-design/` (hors du dépôt).
 
 ---
 
-## 1. Tokens (variables CSS, dans `:root`)
+## 1. Intentions de design
+
+**Le client.** Une bibliothèque de prêt : des **lecteurs** qui cherchent et empruntent, des **auteurs** qui publient, un **bibliothécaire** (admin) qui gère le fonds, les retours et les comptes. Projet présenté à un enseignant : l'interface doit être sérieuse, belle et crédible comme un vrai outil.
+
+**Ce que l'équipe demande** (retours d'Ayman, ici et sur l'appli mobile « Librairie ») :
+
+| Demande | Où elle a été exprimée |
+|---|---|
+| « la meilleure des meilleurs css / design possible », qui ne fasse pas « IA type design » | conversation de l'appli mobile, 03/12 |
+| un design **adapté au thème** : « un design peut être beau, s'il n'est pas adapté au thème il n'est pas bon » | idem |
+| **pas d'emojis**, « utilise des icônes » | idem (et mémoire `design-rules` du projet mobile) |
+| un vrai mode clair **et** sombre | idem, et ici |
+| rien de **brouillon** : ordonné, posé, élégant ; savoir où regarder | ici, passes 2 et 3 |
+| un en-tête lisible : la barre horizontale chargée (passes 1 à 3) est refusée | ici |
+| ni la « toile + filet doré + étagère » (passes 1–2), ni le « presque blanc + bleu encre » (passe 3) | ici |
+
+**La direction : « charbon et laiton ».** On s'inspire d'une salle de bibliothèque ancienne : reliures sombres, lettres dorées sur le dos, lampes de laiton, papier pierre. Trois décisions la portent :
+
+1. **Toute la navigation dans une colonne latérale sombre** (la « reliure »), avec une icône par destination, groupée en *navigation*, *Administration* et *Mon compte* (en bas). C'est le schéma des applications de gestion soignées (Linear, Arc, Readwise Reader) : on sait toujours où l'on est, et l'en-tête n'est plus jamais surchargé. Sur petit écran, la colonne devient une barre en haut avec un bouton « Menu ».
+2. **Le laiton comme seule touche de couleur de l'appli** : la plaque du logo, l'icône de la page courante, les liens et le bouton principal en sombre. En clair, le bouton principal est à l'encre pleine, les liens en bronze. Les couleurs vives sont réservées aux états (disponible, retard, erreur).
+3. **Le contenu rangé dans des panneaux nets** sur un papier pierre : tableau, filtres, chiffres clés, graphiques et notice d'un livre ont chacun leur panneau (fond blanc, filet fin, rayon de 10 px). Ailleurs, pas de boîte : titres, texte, formulaires restent sur le papier.
+
+**Typographie.** [Newsreader](https://productiontype.com/family/newsreader) (Production Type, commandée par Google pour la lecture longue à l'écran, avec tailles optiques) pour les titres, les titres de livres et le résumé ; [Hanken Grotesk](https://fonts.google.com/specimen/Hanken+Grotesk) pour l'interface. Newsreader évite les serifs devenus des clichés (Playfair, Cormorant, Fraunces, Instrument Serif) ; Hanken Grotesk est nette et un peu chaleureuse, distincte d'Inter.
+
+**Icônes.** Une seule famille dessinée pour l'appli (contour 1,75 px, coins arrondis, grille de 24), dans `app.css` sous forme de variables `--icone-*` appliquées en masque (elles prennent la couleur du texte, donc marchent dans les deux thèmes). Elles remplacent aussi les glyphes ✔ ✖ ℹ ⚠ écrits dans les vues.
+
+**Ce qui évite l'effet « fait par une IA ».**
+
+| Signe typique | Ici |
+|---|---|
+| dégradé violet / bleu, accent indigo, néon sur noir | aucun dégradé ; laiton et bronze, couleurs de matière |
+| crème + serif + terracotta | papier pierre gris chaud (`#F5F3EE`), encre, laiton ; pas d'orange |
+| cartes à ombre partout, grand arrondi uniforme | panneaux seulement pour ranger des données ; ombre quasi nulle (aucune en sombre) |
+| pilules, barres colorées sur le bord des cartes | étiquettes à 4 px de rayon ; la page courante = fond plus clair + icône laiton |
+| emojis, petites étiquettes en MAJUSCULES | icônes dessinées ; aucune majuscule forcée |
+| héro centré, tout centré | tout s'aligne à gauche sur la colonne de contenu ; une page commence par son titre |
+| chiffres clés en tuiles colorées | un panneau unique divisé par des filets, le libellé au-dessus du nombre |
+
+### Sources consultées
+
+- Goûts de l'équipe : conversation Claude du projet `application-mobile-firebase-vue-typescript-ionic-27-nov` (03/12/2026, message sur le design de l'appli « Librairie »), `app-librairie/docs/context/01-principes-design.md` et `02-identite-librairie.md`.
+- Navigation latérale : [Linear — How we redesigned the Linear UI](https://linear.app/now/how-we-redesigned-the-linear-ui) (« les éléments d'orientation doivent s'effacer »), [Linear — Navigating Linear](https://linear.app/enablement/guides/navigating-linear), [GitLab Pajamas — Navigation sidebar](https://design.gitlab.com/usability/navigation-sidebar), [SaaS UI — navigation patterns](https://www.saasui.design/blog/saas-navigation-ux-patterns) (colonne latérale quand les destinations sont nombreuses et groupées), [Apple HIG — Sidebars](https://developer.apple.com/design/human-interface-guidelines/sidebars).
+- Applications de lecture et de bibliothèque : [Readwise Reader — analyse du design](https://blakecrosley.com/guides/design/readwise-reader), [Literal](https://literal.club/vs/storygraph), [State Library of NSW — Designing our new catalogue](https://www.sl.nsw.gov.au/node/191696) (le design ne doit pas distraire des collections), [National Library of Australia — refonte primée 2025](https://good-design.org/projects/national-library-of-australia-website-redesign-and-development/).
+- Identités d'éditeurs : [Folio Society](https://madegooddesigns.com/folio-society-brand-guidelines/) (toile sombre et dorure), [Fitzcarraldo Editions](https://www.fontsinuse.com/uses/50700/fitzcarraldo-editions-book-series) (une seule typo, une couleur qui a un sens), [Penguin Clothbound Classics](https://www.penguin.co.uk/discover/articles/clothbound-classics-little-history-making-of).
+- Typographie : [Newsreader — Production Type](https://www.productiontype.com/news/new_fonts_from_production_type_newsreader), [Pimp my Type — Newsreader](https://pimpmytype.com/font/newsreader/) (à associer à une grotesque nette pour l'interface).
+- Mode sombre : [Toptal — Dark mode UI design](https://www.toptal.com/designers/ui/dark-mode-ui-design-tips), [Inkbot — Dark mode best practices](https://inkbotdesign.com/dark-mode/) (pas de noir pur, gris chauds étagés, texte cassé, accents dorés), [web.dev — prefers-color-scheme](https://web.dev/articles/prefers-color-scheme) (suivre le système, script bloquant contre le flash).
+- Éviter le style générique : [Anti AI slop ban list](https://github.com/Laith0003/ux-skill/wiki/Anti-AI-slop-ban-list), [Impeccable — anti-patterns](https://www.mintlify.com/pbakaus/impeccable/concepts/anti-patterns).
+- Contrastes : [WCAG 2.1 — 1.4.3](https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html), [1.4.11](https://www.w3.org/WAI/WCAG21/Understanding/non-text-contrast.html).
+
+---
+
+## 2. Jetons (variables CSS)
+
+Valeurs claires dans `:root` ; valeurs sombres écrites deux fois (mêmes valeurs) : `@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) }` et `:root[data-theme='dark']`. **Toute nouvelle couleur s'ajoute aux trois endroits.**
 
 | Rôle | Variable | Clair | Sombre |
 |---|---|---|---|
-| Fond de page | `--c-papier` | `#F3F4F1` | `#0E1312` |
-| Surface (champs, tableaux, cartes) | `--c-surface` | `#FFFFFF` | `#161D1B` |
-| Texte | `--c-encre` | `#1A2120` | `#E3E9E5` |
-| Texte secondaire | `--c-attenue` | `#5C6863` | `#9AA6A0` |
-| Filets, séparateurs | `--c-filet` | `#D8DDD9` | `#2A3431` |
-| Bordure des champs | `--c-bordure-champ` | `#7A8580` | `#66726D` |
-| Accent (boutons, liens, focus) | `--c-primaire` | `#1F5C4D` | `#8BCDB6` |
-| États | `--c-succes*`, `--c-attention*`, `--c-danger*`, `--c-info*` | voir `app.css` | voir `app.css` |
-| Toiles de reliure (couvertures seulement) | `--c-toile-1` … `--c-toile-7` | | |
+| Fond (papier pierre) | `--c-fond` | `#F5F3EE` | `#171614` |
+| Panneaux, champs | `--c-surface` | `#FFFFFF` | `#201E1B` |
+| Survol, en-tête de tableau | `--c-survol` | `#F0EDE6` | `#27251F` |
+| Texte | `--c-encre` | `#1D1B18` | `#ECE7DE` |
+| Texte secondaire | `--c-attenue` | `#625C53` | `#A79F93` |
+| Filets | `--c-filet` / `--c-filet-fort` | `#E5E1D8` / `#D3CEC3` | `#2E2B26` / `#3B3832` |
+| Bordure des champs | `--c-bordure-champ` | `#8C857A` | `#7A7368` |
+| Liens, focus | `--c-lien`, `--c-focus` | `#8A5A14` (bronze) | `#D9B46E` (laiton) |
+| Bouton principal | `--c-bouton` / `--c-sur-bouton` | `#1D1B18` / `#FFFFFF` | `#D9B46E` / `#171614` |
+| Colonne latérale | `--c-colonne`, `-texte`, `-attenue`, `-survol`, `-actif`, `-filet`, `-titre` | `#1A1815` … | `#0F0E0C` … |
+| Laiton (logo, page courante) | `--c-laiton` | `#CFA75A` | `#D9B46E` |
+| États | `--c-succes-*`, `--c-attention-*`, `--c-danger-*`, `--c-info-*`, `--c-neutre-*` | voir `app.css` | voir `app.css` |
+| Graphiques | `--c-graphique` (= `-1`, bronze/laiton), `-2`, `-3`, `--c-graphique-grille`, `--c-graphique-texte` | | |
+| Icônes | `--icone-accueil`, `--icone-livres`, … `--icone-attention`, `--icone-vide` | | |
 
 | Typo | Variable | Valeur |
 |---|---|---|
-| Titres, titres de livres | `--police-titre` | Literata, repli Georgia / serif |
-| Interface | `--police-texte` | Instrument Sans, repli system-ui |
-| Tailles | `--texte-xs` … `--texte-2xl` | 12 · 14 · 16 · 20 · 26 · 36 px |
+| Titres, titres de livres, résumé | `--police-titre` | Newsreader (500), repli Iowan / Georgia |
+| Interface | `--police-texte` | Hanken Grotesk, repli système |
+| Tailles | `--texte-xs` … `--texte-2xl` | 13 · 15 · 16 · 20 · 26 · 40 px |
 
 | Autres | Variable | Valeur |
 |---|---|---|
-| Espacements | `--esp-1` … `--esp-7` | 4 · 8 · 12 · 16 · 24 · 32 · 48 px |
-| Rayons | `--rayon-controle`, `--rayon-livre`, `--rayon-pilule` | 8 px · `2px 6px 6px 2px` (dos de livre) · 999 px |
-| Cible tactile minimale | `--cible` | 44 px |
-| Largeur de page / de texte | `--largeur-page`, `--largeur-texte` | 72 rem · 65 ch |
+| Espacements | `--esp-1` … `--esp-8` | 4 · 8 · 12 · 16 · 24 · 32 · 48 · 64 px |
+| Grille | `--largeur-colonne`, `--largeur-contenu`, `--marge-page` | 16,5 rem · 110 rem · 56 px (40 / 24 / 16 selon l'écran) |
+| Rayons | `--rayon`, `--rayon-panneau` | 6 px (contrôles) · 10 px (panneaux) |
+| Cible tactile | `--cible` | 44 px |
 
-Les polices viennent de Google Fonts (`@import` en tête du fichier). Hors connexion, les replis système s'affichent : rien ne casse.
+---
 
-## 2. Mise en page (déjà en place dans `layout.php` et `partials/`)
+## 3. Colonne latérale et thème
 
-| Classe / élément | Rôle |
-|---|---|
-| `.lien-evitement` | « Aller au contenu », visible seulement au clavier |
-| `.entete`, `.entete-logo` | barre du haut ; logo en Literata |
-| `.menu .menu-principal`, `.menu-admin`, `.menu-compte` | les trois zones du menu ; la zone admin passe sur une 2ᵉ ligne séparée par un pointillé |
-| `a[aria-current="page"]` dans `.menu` | page courante : soulignée + en gras |
-| `.menu-utilisateur`, `.menu-deconnexion` | « Connecté : … » et le bouton de déconnexion (formulaire POST) |
-| `.fil-ariane` | Accueil › … › page courante (`aria-current="page"`) |
-| `.principal` | zone de contenu, largeur max 72 rem |
-| `.pied` | pied de page |
-| `.visuellement-cache` | masqué à l'écran, lu par les lecteurs d'écran (légendes de tableaux, compléments de boutons) |
-
-Sous 640 px : chaque zone de menu devient une ligne qui défile horizontalement, « Connecté : … » est masqué, les titres passent à 26 px.
-
-## 3. Boutons
-
-```html
-<button type="submit" class="bouton">Enregistrer</button>
-<a href="/livres" class="bouton bouton-secondaire">Annuler</a>
-<a href="/livres/12/supprimer" class="bouton bouton-danger">Supprimer</a>
+```
+≥ 1024 px                                   < 1024 px
+┌──────────────┬───────────────────────┐    ┌──────────────────────────────┐
+│ ▣ Bibliothèque ☾│ Accueil / Catalogue │    │ ▣ Bibliothèque     ☾  ☰ Menu │
+│ ⌂ Accueil      │ Catalogue            │    ├──────────────────────────────┤
+│ ▤ Catalogue    │ ┌ filtres ─────────┐ │    │ (Menu ouvert : la même       │
+│ …              │ └──────────────────┘ │    │  colonne, sous la barre)     │
+│ Administration │ ┌ tableau ─────────┐ │    │ Accueil / Catalogue          │
+│ ▭ Catégories   │ │ …                │ │    │ Catalogue                    │
+│ …              │ └──────────────────┘ │    │ …                            │
+│ ───────────    │                      │
+│ Mon compte     │                      │
+│ Connecté : …   │                      │
+│ ⇥ Déconnexion  │                      │
+└──────────────┴───────────────────────┘
 ```
 
-| Classe | Quand |
+| Classe | Rôle |
 |---|---|
-| `.bouton` (ou `.bouton-principal`) | **l'**action principale de l'écran |
-| `.bouton-secondaire` | actions secondaires (Annuler, Réinitialiser, Restaurer) |
-| `.bouton-danger` | action destructrice (supprimer, désactiver) — toujours après une confirmation |
-| `disabled` / `aria-disabled="true"` | grisé, curseur interdit |
-| chargement | automatique : `formulaire.js` met `aria-busy="true"` sur un `form.form-anti-double` → le bouton d'envoi affiche un indicateur. Pour un autre cas : `.bouton-chargement` |
-| `.actions` | conteneur d'une rangée de boutons (passe à la ligne ; pleine largeur sur mobile) |
-| `.lien-retour` | « ‹ Retour à la liste » |
+| `.entete` | la colonne latérale (fixe, toute la hauteur) ; barre en haut sous 1024 px |
+| `.entete-barre` | le nom, le bouton de thème, le bouton « Menu » (petit écran) |
+| `.entete-logo`, `.entete-logo-marque` | le nom en Newsreader, précédé d'une plaque de laiton avec un livre ouvert |
+| `.entete-panneau` | les groupes de navigation |
+| `.nav-groupe`, `.nav-titre` | un groupe et son titre (« Administration », « Mon compte ») |
+| `.nav-principale`, `.nav-admin` | navigation principale, administration (admin seulement) |
+| `.nav-pied` | poussé en bas : `.nav-compte` (« Connecté : … », liens, `.menu-deconnexion`) ou `.nav-visiteur` (Connexion, Inscription encadrée de laiton) |
+| `a[aria-current="page"]` | page courante : fond plus clair, texte blanc en gras, icône laiton |
+| `.bascule-theme`, `.bouton-menu` | bouton de thème (lune / soleil) ; bouton « Menu » (petit écran) |
 
-## 4. Formulaires
+Chaque lien reçoit son icône d'après son URL (`.entete-panneau a[href='/livres']` → `--icone-livres`, etc.) : **ajouter une entrée dans `config/menu.php` = ajouter une ligne dans la liste des icônes de `app.css`**, sinon le lien prend l'icône « livre » par défaut.
+
+### `theme.js`
+
+1. Ajoute la classe `js` sur `<html>` (le CSS ne replie le menu mobile que si JavaScript tourne ; sans JS, la navigation reste visible).
+2. Sans choix enregistré, le thème suit le système. Le bouton pose `data-theme="dark"` ou `"light"` sur `<html>` et l'enregistre dans `localStorage` (clé `bibliotheque-theme`). Chargé **sans `defer`, avant `app.css`** : pas de flash du mauvais thème.
+3. Le libellé du bouton annonce l'action (« Passer au thème sombre »), mis à jour à chaque bascule et si le système change.
+4. Bouton « Menu » : `aria-expanded` + classe `entete-ouverte` ; Échap referme et rend le focus au bouton.
+
+---
+
+## 4. Changements de balisage (fichiers de Tahina)
+
+La logique PHP n'a pas changé : mêmes données, mêmes conditions de rôle, mêmes URL, `csrf_field()` toujours dans le formulaire de déconnexion, textes via `t()`.
+
+**`app/views/layout.php`**
+
+| Avant (avant UI-01 passe 3) | Après |
+|---|---|
+| — | `<meta name="color-scheme" content="light dark">` |
+| — | `<script src="/assets/js/theme.js"></script>` **sans `defer`, avant la feuille de style** |
+| — | 2 `preconnect` + la feuille Google Fonts (Newsreader, Hanken Grotesk) |
+| `header.entete` > logo + menu | `header.entete` > `div.entete-barre` (logo avec `span.entete-logo-marque`, bouton de thème, bouton Menu) + `div.entete-panneau#entete-panneau` (le menu) |
+| — | `<button class="bascule-theme" hidden aria-label="…" data-libelle-sombre="…" data-libelle-clair="…">` (textes `commun.theme.*`) |
+| — | `<button class="bouton-menu" hidden aria-expanded="false" aria-controls="entete-panneau">` + texte `commun.navigation.menu` |
+
+**`app/views/partials/menu.php`** — même calcul des entrées et de l'entrée active ; les liens de chaque zone sont préparés dans `$liens['principal' | 'admin' | 'compte']`, puis :
+
+| Avant | Après |
+|---|---|
+| `nav.menu.menu-principal` | `nav.nav-groupe.nav-principale` (même `aria-label`) |
+| `nav.menu.menu-admin` | `nav.nav-groupe.nav-admin` avec un titre visible `p.nav-titre#titre-nav-admin` (« Administration ») relié par `aria-labelledby` |
+| `nav.menu.menu-compte` (connecté) : liens, `li.menu-utilisateur`, `li` > formulaire | `div.nav-pied` > `nav.nav-groupe.nav-compte` : titre `p.nav-titre#titre-nav-compte` (« Mon compte »), `p.menu-utilisateur`, liste des liens, `form.menu-deconnexion` (même action, `csrf_field()`, même bouton) |
+| `nav.menu.menu-compte` (visiteur) | `div.nav-pied` > `nav.nav-groupe.nav-visiteur` (Connexion, Inscription ; même `aria-label`) |
+
+**`app/lang/fr/commun.php` et `en/commun.php`** — clés ajoutées : `navigation.menu` (« Menu »), `theme.basculer`, `theme.vers_sombre`, `theme.vers_clair`.
+
+---
+
+## 5. Mise en page
+
+| Classe | Rôle |
+|---|---|
+| `.lien-evitement` | « Aller au contenu », visible au clavier |
+| `.fil-ariane` | fil d'Ariane discret au-dessus du titre |
+| `.principal`, `.pied` | contenu (110 rem max, donc toute la largeur disponible jusqu'à ~2 100 px d'écran, aligné à gauche à côté de la colonne), pied |
+| `.introduction` | chapeau sous le titre, en Newsreader 22 px |
+| `.lien-retour` | « ‹ Retour à la liste » |
+| `.visuellement-cache` | masqué à l'écran, lu par les lecteurs d'écran |
+| panneau (automatique) | `.tableau-conteneur`, `.filtres`, `.chiffres-cles`, `.graphique`, `.fiche-infos`, chaque `.carte`, `.liste-notifications`, `.etat-vide` reçoivent fond blanc, filet et rayon de 10 px ; un `.tableau` posé sans `.tableau-conteneur` devient lui-même un panneau (UI-02) |
+
+**Règles de largeur.** La colonne de contenu remplit l'espace à droite de la colonne latérale (plafond `--largeur-contenu` = 110 rem / 1 760 px, marges `--marge-page` comprises en plus) : tableaux, cartes, chiffres clés, barre de filtres, messages et pied s'étirent. Ce qui ne doit pas s'étirer garde sa propre mesure :
+- texte courant (`p`, chapeau, `.aide`, note de source) : `--largeur-lecture` (66 ch) ;
+- formulaires seuls (`.formulaire`, `.recapitulatif-erreurs`) et fiche d'informations (`.fiche-infos`) : 38 rem ; recherche rapide : 40 rem ;
+- champs de la barre de filtres : 26 rem max chacun (la barre grandit, pas les champs) ;
+- grille `.cartes` : colonnes de 18 rem min, 22 rem min à partir de 1 600 px d'écran (4 colonnes à 1 920 px au lieu de 5 étroites).
+
+**Rythme vertical (UI-02).** Une `.fiche-infos` seule (profil, fiche utilisateur) garde 32 px sous elle avant le formulaire ou la section suivante (0 dans `.fiche`, où la grille espace). Une `.aide` posée seule (enfant direct de `.principal`, d'une `section` ou d'un `form`) prend la marge d'un paragraphe (16 px) ; dans un `.champ` elle reste collée au champ.
+
+## 6. Boutons
+
+| Classe | Usage |
+|---|---|
+| `.bouton` (ou `.bouton-principal`) | action principale : encre pleine (clair), laiton (sombre) ; **une seule par zone** |
+| `.bouton-secondaire` | autres actions : fond blanc, filet |
+| `.bouton-danger` | supprimer : contour rouge ; **plein** quand c'est l'envoi d'un formulaire de confirmation |
+| `.actions` | rangée de boutons (pleine largeur sur mobile) |
+| `form[aria-busy="true"]` | envoi en cours (posé par `formulaire.js`) : indicateur tournant dans le bouton |
+
+## 7. Formulaires
 
 ```html
-<div class="recapitulatif-erreurs" role="alert">…liste de liens vers les champs…</div>
+<div class="recapitulatif-erreurs" role="alert">…liens vers les champs…</div>
 <form method="post" class="formulaire form-anti-double">
+  <p class="aide">Les champs marqués d'une * sont obligatoires.</p>
   <fieldset>
     <legend>Informations</legend>
     <div class="champ">
-      <label for="titre">Titre</label>
+      <label for="titre">Titre *</label>
       <input id="titre" name="titre" aria-invalid="true" aria-describedby="erreur-titre">
-      <p class="aide">200 caractères maximum.</p>
       <p class="erreur-champ" id="erreur-titre">Le champ « Titre » est obligatoire.</p>
     </div>
-    <div class="champ champ-case"><input type="checkbox" id="dispo"><label for="dispo">Disponibles uniquement</label></div>
   </fieldset>
   <div class="actions">…</div>
 </form>
@@ -100,137 +214,93 @@ Sous 640 px : chaque zone de menu devient une ligne qui défile horizontalement,
 
 | Classe | Rôle |
 |---|---|
-| `.formulaire` | formulaire principal (largeur max 40 rem) |
-| `.champ` | un libellé + son champ (+ aide + erreur), empilés |
-| `.champ-case` | case à cocher ou bouton radio + libellé sur une ligne |
-| `.aide` / `.champ-aide` | texte d'aide (les deux noms marchent) |
-| `.erreur-champ` / `.champ-erreur` | message d'erreur sous le champ, avec un « ! » (les deux noms marchent) |
-| `[aria-invalid="true"]` | bordure rouge épaisse sur le champ (à mettre **en plus** du message) |
-| `fieldset` + `legend` | section du formulaire (cadre, titre en Literata) ; un `fieldset.champ` imbriqué (groupe de radios) reste sans cadre |
-| `.recapitulatif-erreurs` | encadré en haut, liens vers les champs |
-| `.filtres` | barre de filtres d'une liste (grille qui s'adapte) |
-| `.formulaire-ligne` | petit formulaire sur une ligne (libellé + select + bouton) |
-| `.recherche-rapide` | champ de recherche + bouton (accueil) |
-| `.recherche-etat`, `.recherche-erreur` | message de la recherche instantanée (géré par `recherche.js`) |
+| `.formulaire` | formulaire principal (38 rem max) |
+| `.champ`, `.champ-case` | libellé + champ ; case + libellé sur une ligne (une `.champ-aide` dans `.champ-case` passe dessous, alignée sur le libellé) |
+| `.aide` (ou `.champ-aide`) | aide sous le champ |
+| `.erreur-champ` (ou `.champ-erreur`) | erreur sous le champ : icône + texte rouge en gras |
+| `[aria-invalid="true"]` | bordure rouge de 2 px |
+| `fieldset` + `legend` | section : titre en Newsreader sur un filet |
+| `.recapitulatif-erreurs` | encadré rouge pâle avec icône, en haut |
+| `.filtres` | panneau-barre d'outils au-dessus d'une liste |
+| `.formulaire-ligne`, `.recherche-rapide` | petit formulaire sur une ligne ; s'il contient des `.champ` (catégories), le bouton s'aligne sur le bas du champ |
+| `.recherche-etat`, `.recherche-erreur` | message de la recherche instantanée |
 
-## 5. Messages
-
-| Classe | Rôle | Exemple |
-|---|---|---|
-| `.flash` + `.flash-succes` / `.flash-erreur` / `.flash-info` | message après une action (partiel `flash.php`) : icône + libellé + texte + bouton fermer | déjà en place |
-| `.alerte` + `.alerte-info` / `.alerte-attention` / `.alerte-erreur` | message fixe dans la page (le texte dit l'état) | `<p class="alerte alerte-attention" role="status">Ce livre est dans la corbeille…</p>` |
-| `.etat-vide`, `.etat-vide-titre`, `.etat-vide-texte` | liste vide (partiel `etat_vide.php`) | déjà en place |
-| `.annulation` | bandeau « Livre supprimé — Annuler » | déjà en place |
-| `.consequences` | liste des conséquences avant une confirmation | déjà en place |
-
-## 6. Badges
-
-```html
-<span class="badge badge-succes">2 / 3 disponibles</span>
-<span class="badge badge-retard">En retard</span>
-```
-
-| Classe | Usage | Distinction sans couleur |
-|---|---|---|
-| `.badge-succes` / `.badge-publie` | disponible, actif, publié | le texte |
-| `.badge-attention` | indisponible, e-mail non vérifié, désactivé | le texte |
-| `.badge-retard` / `.badge-danger` | emprunt en retard | le texte |
-| `.badge-brouillon` | brouillon | texte + **bordure en pointillés** |
-| `.badge-info` / `.badge-role` | rôle, information neutre | le texte |
-
-Le texte du badge doit **toujours** dire l'état (« En retard », pas une simple pastille).
-
-## 7. Tableaux
-
-```html
-<div class="tableau-conteneur">
-  <table class="tableau tableau-cartes">
-    <caption class="visuellement-cache">Catalogue</caption>
-    <thead><tr><th scope="col" aria-sort="ascending"><a class="tri tri-actif" href="…">Titre <span aria-hidden="true">▲</span></a></th>…</tr></thead>
-    <tbody><tr><td data-label="Titre"><a href="/livres/3">…</a></td>…</tr></tbody>
-  </table>
-</div>
-```
+## 8. Messages
 
 | Classe | Rôle |
 |---|---|
-| `.tableau-conteneur` | cadre, défilement horizontal si besoin |
-| `.tableau` | tableau à filets fins ; la 1ʳᵉ colonne (lien) est en Literata |
-| `.tableau-cartes` | **sous 640 px, chaque ligne devient une carte** ; chaque `td` doit avoir `data-label="…"` (libellé affiché à gauche) ; la 1ʳᵉ cellule sert de titre de carte |
-| `.tri`, `.tri-actif` | en-tête triable ; indicateur `▲` `▼` (actif) ou `↕` (inactif) dans un `<span aria-hidden>` ; `aria-sort` sur le `th` |
+| `.flash` + `.flash-succes` / `-erreur` / `-info` | panneau blanc : icône d'état, libellé coloré, texte, fermer (le glyphe de la vue est remplacé par l'icône) |
+| `.alerte` + `.alerte-info` / `-attention` / `-erreur` / `-succes` | fond teinté + icône d'état à gauche (un `<span aria-hidden>` ⚠ en tête est masqué) ; `-succes` : « Paramètres enregistrés » |
+| `.bandeau-verification` | « Confirmez votre adresse e-mail » : texte et bouton sur une ligne |
+| `.etat-vide` (+ `-titre`, `-texte`) | panneau avec l'icône de livre ouvert, message, action ; titre seul (texte vide, pas d'action) : panneau plus bas, sur une ligne |
+| `.annulation` | bandeau couleur de la colonne « Livre mis à la corbeille — Annuler » |
+| `.consequences` | conséquences listées avant une confirmation |
 
-## 8. Pagination (partiel `pagination.php`, déjà en place)
+## 9. Badges
 
-`.pagination-zone`, `.pagination-resume`, `.pagination` ; page courante `[aria-current="page"]` (pleine), lien inactif `[aria-disabled="true"]`. Chaque lien fait au moins 44 × 44 px.
+| Classe | Usage | Repère sans couleur |
+|---|---|---|
+| `.badge-succes` / `.badge-publie` | disponible, actif | le texte |
+| `.badge-attention` / `.badge-retard` | indisponible, en retard, e-mail non vérifié | le texte |
+| `.badge-danger` | erreur, retard grave | le texte |
+| `.badge-brouillon` | brouillon | texte + **contour en tirets** |
+| `.badge-neutre` / `.badge-role` | rendu, terminé, rôle | le texte |
 
-## 9. Contenus
+## 10. Tableaux
+
+Le tableau vit dans son panneau (`.tableau-conteneur`, ou le tableau lui-même s'il est posé sans conteneur) : en-tête sur fond teinté en petit texte, filets fins, titre du livre en Newsreader (`.titre-livre` donne la même voix à un lien de titre où qu'il soit). Sous 640 px, `.tableau-cartes` transforme chaque ligne en notice (chaque `td` porte `data-label`) : libellé à gauche, valeurs à droite sur une ligne (« Renommer · Supprimer », badge), une `.aide` passe dessous, alignée sur la valeur. `.tri` / `.tri-actif` + `aria-sort` pour les colonnes triables ; `.tableau-donnees` pour les données d'un graphique (chiffres à droite).
+
+## 11. Pagination
+
+`.pagination-zone`, `.pagination-resume`, `.pagination` ; page courante `[aria-current="page"]` en bouton principal, lien inactif `[aria-disabled="true"]`. Cibles de 40 px.
+
+## 12. Livres
 
 | Classe | Rôle |
 |---|---|
-| `.introduction` | phrase d'accroche sous le titre (plus grande, atténuée) |
-| `.fiche` | fiche d'un livre : infos à gauche, résumé à droite (≥ 860 px) |
-| `.fiche-infos` (`<dl>`) | fiche de catalogue libellé → valeur, filets fins, chiffres alignés |
-| `.fiche-resume` | résumé (interligne 1,6) |
-| `.historique`, `.historique-liste` | historique d'un élément (dates atténuées) |
-| `.cartes` + `.carte`, `.carte-titre`, `.carte-texte` | grille de livres ; chaque carte reçoit **automatiquement une couverture en toile** (couleur selon la position) — le motif signature, réservé aux livres |
-| `.chiffres` | chiffres tabulaires (années, ISBN, totaux) |
+| `.fiche` | notice à gauche, résumé à droite (une colonne sous 1024 px) |
+| `.fiche-infos` (`<dl>`) | panneau : libellé atténué → valeur, filets fins |
+| `.fiche-resume` | résumé en Newsreader 19 px |
+| `.historique-liste` | historique (dates atténuées, filets) |
+| `.cartes` + `.carte`, `.carte-titre`, `.carte-texte` | derniers livres (accueil), emprunts en cours (tableau de bord) : une grille de notices séparées de 16 px, **chaque carte est un panneau** (UI-02 : plus de cases vides quand la dernière rangée est incomplète) ; l'état (dernier élément) se range en bas de la carte |
 
-## 10. Classes prêtes pour la suite (pas encore utilisées)
+## 13. Tableau de bord
 
-**Tableau de bord (T-02, T-03)** — chiffres clés :
+| Classe | Rôle |
+|---|---|
+| `.chiffres-cles`, `.chiffre-cle` | un panneau divisé par des filets ; libellé au-dessus, nombre en Hanken Grotesk 36 px (sur mobile : une ligne par chiffre, nombre à droite) |
+| `.chiffre-cle-attention` | chiffre qui demande une action : nombre et libellé en rouge |
+| `.source` | date et source des données |
+| `.graphiques`, `.graphique` | un panneau par graphique |
+| `.prochain-retour` | phrase mise en avant (Newsreader) |
+| `.cloche`, `.cloche-compteur` | lien « Notifications » de la colonne et son compteur de non lues : plaque de laiton, chiffres tabulaires, rangée au bord droit du lien |
+| `.liste-notifications`, `.notification`, `.notification-non-lue`, `.notification-message` | un panneau, une ligne par notification (message, date, bouton à droite ; empilés sous 640 px) ; non lue : fond à peine teinté de laiton + badge « Nouvelle » + message en gras (pas de barre colorée sur le bord) |
+| `.chiffre-cle` sans lien | même empilement (libellé au-dessus du nombre) que les chiffres cliquables |
 
-```html
-<div class="tuiles">
-  <a class="tuile" href="/admin/emprunts?statut=en_cours">
-    <span class="tuile-libelle">Emprunts en cours</span>
-    <span class="tuile-valeur">4</span>
-    <span class="tuile-source">Données au 07/12/2026 14:30 — source : emprunts</span>
-  </a>
-  <a class="tuile tuile-alerte" href="/admin/emprunts?statut=en_retard">…</a>
-</div>
-```
+**Graphiques (Chart.js).** Le CSS ne peut pas colorer un `<canvas>`. Les couleurs sont dans `--c-graphique` (barres : bronze en clair, laiton en sombre ; `-1` à `-3` pour plusieurs séries), `--c-graphique-grille`, `--c-graphique-texte` ; le script doit les relire au chargement **et à chaque changement de thème** (`data-theme` sur `<html>` ou réglage du système).
 
-`.tuile-alerte` met la valeur en rouge : à n'utiliser **que** si le libellé dit déjà le problème (« En retard »).
-
-**Cloche de notifications (R-01)** :
-
-```html
-<a class="cloche" href="/notifications">Notifications
-  <span class="cloche-compteur">3<span class="visuellement-cache"> non lues</span></span>
-</a>
-```
-
-L'icône de cloche est dessinée par le CSS ; le compteur n'est affiché que s'il y a des non lues.
-
-## 11. Accessibilité — contrastes calculés (WCAG 2.1, seuil AA : 4,5:1 texte, 3:1 éléments graphiques)
+## 14. Contrastes calculés (WCAG 2.1 — AA : 4,5:1 texte, 3:1 éléments graphiques)
 
 | Paire | Clair | Sombre |
 |---|---|---|
-| Texte sur papier | 14,8:1 | 15,2:1 |
-| Texte sur surface | 16,4:1 | 13,9:1 |
-| Texte secondaire sur papier | 5,3:1 | 7,4:1 |
-| Texte secondaire sur surface | 5,8:1 | 6,8:1 |
-| Lien / accent sur papier | 7,1:1 | 10,3:1 |
-| Texte du bouton principal | 7,8:1 | 10,3:1 |
-| Texte du bouton danger | 6,5:1 | 7,9:1 |
-| Badge / flash succès | 6,8:1 | 9,1:1 |
-| Badge / alerte attention | 7,0:1 | 8,8:1 |
-| Badge / flash danger | 7,3:1 | 8,0:1 |
-| Badge brouillon / info | 8,1:1 | 8,8:1 |
-| Bordure des champs sur surface (≥ 3:1) | 3,8:1 | 3,4:1 |
+| Texte / fond | 15,49 | 14,68 |
+| Texte atténué / fond · / panneau · / survol | 5,96 · 6,61 · 5,66 | 6,91 · 6,35 · 5,85 |
+| Lien / fond · / panneau | 5,33 · 5,91 | 9,22 · 8,48 |
+| Bouton principal | 17,18 | 9,22 |
+| Bouton danger plein | 7,37 | 8,85 |
+| Colonne : texte · atténué · page courante | 11,77 · 6,44 · 9,88 | 12,82 · 6,43 · 11,17 |
+| Laiton / colonne (icône active, 3:1) | 7,87 | 9,83 |
+| Erreur / fond erreur · / panneau | 6,46 · 7,37 | 7,93 · 8,14 |
+| Succès · attention · info · neutre (texte / fond) | 5,94 · 6,04 · 7,29 · 8,05 | 8,55 · 9,02 · 8,75 · 9,12 |
+| Bordure des champs / panneau (3:1) | 3,65 | 3,55 |
 
-Autres règles appliquées : focus clavier visible partout (`:focus-visible`, contour 2 px), cibles ≥ 44 px (boutons, liens de menu et de pagination, cases), `prefers-reduced-motion` respecté (animations coupées), styles d'impression (menus et boutons masqués).
-
-## 12. Suggestions pour les vues
-
-Le CSS couvre les vues actuelles sans modification. Ces ajouts amélioreraient le rendu ou la cohérence (à faire par le propriétaire du fichier) :
+## 15. Suggestions pour les vues (à faire par le propriétaire du fichier)
 
 | Fichier | Propriétaire | Suggestion |
 |---|---|---|
-| `app/views/erreurs/403.php`, `404.php`, `500.php` | Ayman | ces pages sont autonomes et **ne chargent pas** `app.css` : ajouter `<meta name="viewport" content="width=device-width, initial-scale=1">` et `<link rel="stylesheet" href="/assets/css/app.css">` dans le `<head>`, et `class="principal"` sur le `<main>`. (La page 500 affichée par Tracy en production n'a pas besoin de plus : le lien suffit.) |
-| `app/views/auth/inscription.php` | Ayman | les messages d'erreur utilisent `champ-erreur`, ceux de Tahina `erreur-champ`, et l'aide `champ-aide` / `aide` : les deux noms sont stylés, mais choisir un seul nom de chaque à l'avenir (`erreur-champ` et `aide`, majoritaires). |
-| `app/views/auth/inscription.php`, `connexion.php` | Ayman | ajouter `form-anti-double` sur le `<form>` : indicateur de chargement et anti double envoi gratuits (comme les formulaires de Tahina). |
-| `app/views/livres/_resultats.php` | Tahina | le badge « brouillon » est dans la cellule titre : OK. Pour un emprunt en retard (E-02, E-03), utiliser `badge badge-retard`. |
-| `app/views/admin/utilisateurs/liste.php` et `fiche.php` | Tahina | afficher le rôle dans un badge : `<span class="badge badge-role">…</span>`. |
-| `app/views/test_formulaire.php` | Ayman | vue de test de l'étape I-07 restée dans le dépôt : à supprimer. |
-| `app/views/partials/flash.php` | Ayman | les icônes ✔ ✖ ℹ sont des caractères texte ; le CSS force leur affichage en texte (`font-variant-emoji: text`), mais certains systèmes anciens peuvent encore les montrer en emoji. Rien à faire pour l'instant. |
+| `public/assets/js/tableau-de-bord.js` | Tahina | **prioritaire** (toujours à faire après UI-02) : les barres sont dans le bleu clair par défaut de Chart.js, qui jure avec le laiton. Lire les jetons avec `getComputedStyle(document.documentElement).getPropertyValue('--c-graphique').trim()` (barres), `--c-graphique-grille` (`grid.color`, `border.color`), `--c-graphique-texte` (`ticks.color`) en créant le graphique ; garder les graphiques dans un tableau et, sur `MutationObserver` (`attributeFilter: ['data-theme']` sur `<html>`) et sur `matchMedia('(prefers-color-scheme: dark)')` `change`, réaffecter ces couleurs puis `graphique.update()` ; `Chart.defaults.font.family = "'Hanken Grotesk', system-ui, sans-serif"`. Correctif testé dans une copie (rendu laiton en sombre, bronze en clair, bascule en direct). |
+| `app/views/erreurs/403.php`, `404.php`, `500.php` | Ayman | **fait en UI-02** : `theme.js`, `meta color-scheme` et polices comme `layout.php`. |
+| `app/views/dashboard/utilisateur.php`, `admin/utilisateurs/fiche.php`, `emprunts/admin_liste.php` | Tahina / Ayman | un même statut n'a pas la même étiquette partout : « En cours » est `badge-succes` (vert) dans le tableau de bord et la fiche utilisateur, `badge-neutre` dans « Mes emprunts » et la liste admin ; « Rendu » est `badge-neutre` ici, `badge-succes` là. Proposition : en cours = `badge-neutre`, en retard = `badge-retard`, rendu = `badge-succes`, partout. |
+| `app/views/dashboard/admin.php`, `utilisateur.php` | Tahina | les `<span aria-hidden="true">⚠</span>` des alertes peuvent être retirés (l'icône est dessinée par le CSS). |
+| `app/views/admin/utilisateurs/liste.php`, `fiche.php` | Tahina | afficher le rôle dans `<span class="badge badge-role">`. |
+| `app/views/dashboard/admin.php` (période) | Tahina | envelopper chaque paire libellé + champ dans un `<span>` pour que « Du » / « Au » ne se séparent pas de leur champ sur mobile. |
