@@ -13,6 +13,7 @@ use app\services\Policy;
 use app\controllers\AuthController;
 use app\controllers\CategorieController;
 use app\controllers\EmpruntController;
+use app\controllers\ProfilController;
 
 /* use — Tahina */
 use app\controllers\AccueilController;
@@ -48,6 +49,15 @@ $router->get('/reinitialiser/@jeton:[a-f0-9]+', [AuthController::class, 'formula
 $router->post('/reinitialiser/@jeton:[a-f0-9]+', [AuthController::class, 'reinitialiser']);
 
 /* ===== Profil & paramètres — Ayman ===== */
+$router->group('', function (Router $router) {
+    $router->get('/profil', [ProfilController::class, 'profil']);
+    $router->post('/profil', [ProfilController::class, 'modifierInfos']);
+    $router->post('/profil/mot-de-passe', [ProfilController::class, 'changerMotDePasse']);
+    $router->post('/profil/email', [ProfilController::class, 'demanderChangementEmail']);
+    $router->get('/parametres', [ProfilController::class, 'parametres']);
+    $router->post('/parametres', [ProfilController::class, 'enregistrerParametres']);
+}, [new ConnecteMiddleware($app)]);
+$router->get('/profil/email/confirmer/@jeton:[a-f0-9]+', [ProfilController::class, 'confirmerChangementEmail']); // public : lien de l'e-mail
 
 /* ===== Livres (catalogue, fiche, formulaire, suppression) — Tahina ===== */
 // Public : catalogue, recherche instantanée (fragment HTML), fiche

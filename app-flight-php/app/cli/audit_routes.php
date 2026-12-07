@@ -95,6 +95,8 @@ $cas = [
     ['GET', '/admin/utilisateurs/1', 'connexion', 'interdit', 'interdit', 'ok'],
     ['GET', '/admin/corbeille', 'connexion', 'interdit', 'interdit', 'ok'],
     ['GET', '/mes-emprunts', 'connexion', 'ok', 'ok', 'ok'],
+    ['GET', '/profil', 'connexion', 'ok', 'ok', 'ok'],
+    ['GET', '/parametres', 'connexion', 'ok', 'ok', 'ok'],
     ['GET', '/admin/emprunts', 'connexion', 'interdit', 'interdit', 'ok'],
     ['GET', '/admin/emprunts?statut=en_retard&q=biblio', 'connexion', 'interdit', 'interdit', 'ok'],
     ['GET', '/admin/categories', 'connexion', 'interdit', 'interdit', 'ok'],
@@ -114,12 +116,16 @@ $cas = [
     ['POST', "/admin/categories/$i", 'connexion', 'interdit', 'interdit', 'introuvable'],
     ['POST', "/admin/categories/$i/supprimer", 'connexion', 'interdit', 'interdit', 'introuvable'],
     ['POST', '/verifier-email/renvoyer', 'connexion', 'accueil', 'accueil', 'accueil'],
+    ['POST', '/profil', 'connexion', 'redirige', 'redirige', 'redirige'],
+    ['POST', '/profil/mot-de-passe', 'connexion', 'redirige', 'redirige', 'redirige'],
+    ['POST', '/profil/email', 'connexion', 'redirige', 'redirige', 'redirige'],
+    ['POST', '/parametres', 'connexion', 'redirige', 'redirige', 'redirige'],
     // toujours en dernier : déconnecte le profil
     ['POST', '/deconnexion', 'connexion', 'accueil', 'accueil', 'accueil'],
 ];
 
 // Routes prévues mais pas encore écrites : signalées, pas testées
-$aVenir = ['/profil', '/parametres', '/notifications', '/admin/journal'];
+$aVenir = ['/notifications', '/admin/journal'];
 
 // --- Petit client HTTP (une session = un fichier de cookies) ------------------------
 function appeler(string $methode, string $url, string $cookies, array $donnees = []): array

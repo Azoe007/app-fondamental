@@ -331,7 +331,9 @@ Les POST visent l'id 999999 : 404 signifie « autorisé par les middlewares, pui
 | POST | `/verifier-email/renvoyer`, `/deconnexion` | 🔒 | ↪ | ↪ | ↪ | ✔ script |
 | POST | n'importe quelle route, **sans jeton CSRF** | ⛔ | ⛔ | ⛔ | ⛔ | ✔ script |
 | GET | `/mes-emprunts` (E-02) | 🔒 | ✅ | ✅ | ✅ | ✔ script |
-| GET/POST | `/profil`, `/parametres` (P-01…P-04) | 🔒 | ✅ | ✅ | ✅ | à venir |
+| GET | `/profil`, `/parametres` | 🔒 | ✅ | ✅ | ✅ | ✔ script |
+| POST | `/profil`, `/profil/mot-de-passe`, `/profil/email`, `/parametres` (formulaire vide → erreurs) | 🔒 | ↩ | ↩ | ↩ | ✔ script |
+| GET | `/profil/email/confirmer/@jeton` | lien valide seulement (testé P-03) | | | | ✔ P-03 |
 | GET | `/notifications` (R-01) | 🔒 | ✅ | ✅ | ✅ | à venir |
 | GET | `/admin/emprunts` (+ `?statut=`, `?q=`) | 🔒 | ⛔ | ⛔ | ✅ | ✔ script |
 | POST | `/admin/emprunts/@id/retour` | 🔒 | ⛔ | ⛔ | 404 | ✔ script |

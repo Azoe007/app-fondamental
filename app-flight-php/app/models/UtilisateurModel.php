@@ -87,4 +87,36 @@ class UtilisateurModel
             'id' => $id,
         ]);
     }
+
+    /** Prénom et nom (P-01). Le rôle et l'e-mail ne passent JAMAIS par ici. */
+    public function modifierInfos(int $id, string $prenom, string $nom): void
+    {
+        $requete = $this->db->prepare('UPDATE utilisateur SET prenom = :prenom, nom = :nom, maj_le = :maj WHERE id = :id');
+        $requete->execute(['prenom' => $prenom, 'nom' => $nom, 'maj' => gmdate('Y-m-d H:i:s'), 'id' => $id]);
+    }
+
+    /** Nouvelle adresse, déjà vérifiée par le clic sur le lien (P-03). */
+    public function changerEmail(int $id, string $email): void
+    {
+        $maintenant = gmdate('Y-m-d H:i:s');
+        $requete = $this->db->prepare(
+            'UPDATE utilisateur SET email = :email, email_verifie_le = :maintenant, maj_le = :maintenant WHERE id = :id'
+        );
+        $requete->execute(['email' => $email, 'maintenant' => $maintenant, 'id' => $id]);
+    }
+
+    /** Préférences (P-04), stockées en base : conservées à la déconnexion et sur tous les appareils. */
+    public function modifierParametres(int $id, string $langue, int $parPage, bool $notifEmail): void
+    {
+        $requete = $this->db->prepare(
+            'UPDATE utilisateur SET langue = :langue, par_page = :par_page, notif_email = :notif, maj_le = :maj WHERE id = :id'
+        );
+        $requete->execute([
+            'langue' => $langue,
+            'par_page' => $parPage,
+            'notif' => $notifEmail ? 1 : 0,
+            'maj' => gmdate('Y-m-d H:i:s'),
+            'id' => $id,
+        ]);
+    }
 }

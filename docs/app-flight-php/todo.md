@@ -76,10 +76,10 @@ on ne touche qu'à **ses** fichiers ([contrats.md §3](contrats.md#3-qui-possèd
 | E-02 | Mes emprunts | E-01, **I-11** | 2,2 h (1,5–3,5) | faible | 2 · 4 | 🟦 | | en cours + historique paginé, uniquement les siens |
 | E-03 | Emprunts (admin) : liste, retours, retards | I-12, **I-11**, **I-08** | 3,8 h (2,5–6) | moyen | 4 · 8 | 🟦 | | même total que le tableau de bord (2 retards) ; `?statut=`, `?q=` des liens de Tahina |
 | C-01 | Catégories (admin) | I-09, **I-08** | 2,6 h (1,5–4) | faible | 6 · 7 | 🟦 | | suppression refusée si des livres y sont (corbeille comprise) ; doublons refusés sans tenir compte de la casse |
-| P-01 | Informations personnelles | A-02, I-09 | 1,6 h (1–2,5) | faible | 9 | ⬜ | | |
-| P-02 | Changement de mot de passe | P-01 | 1,7 h (1–3) | faible | 9 | ⬜ | | |
-| P-03 | Changement d'e-mail | P-02, A-04 | 2,2 h (1,5–4) | moyen | 9 | ⬜ | | |
-| P-04 | Paramètres : langue, éléments par page, notifications | P-01 | 3,2 h (2–5) | moyen | 9 | ⬜ | | |
+| P-01 | Informations personnelles | A-02, I-09 | 1,6 h (1–2,5) | faible | 9 | 🟦 | | `role=admin` / `email=` ajoutés à la main ignorés |
+| P-02 | Changement de mot de passe | P-01 | 1,7 h (1–3) | faible | 9 | 🟦 | | ancien obligatoire ; autres appareils déconnectés, on reste connecté ici |
+| P-03 | Changement d'e-mail | P-02, A-04 | 2,2 h (1,5–4) | moyen | 9 | 🟦 | | lien à la nouvelle adresse, info à l'ancienne ; adresse inchangée avant le clic |
+| P-04 | Paramètres : langue, éléments par page, notifications | P-01 | 3,2 h (2–5) | moyen | 9 | 🟦 | | en base, effet immédiat (catalogue, Mes emprunts, langue) |
 | R-01 | Notifications in-app (vrai `Notifier`) | P-04, A-04, I-12 | 4,8 h (3–8) | élevé | 10 | ⬜ | | |
 
 ### File Tahina — Catalogue & pilotage
@@ -382,29 +382,29 @@ Fichiers ~4 · Lignes ~150 · Risque faible
 
 #### P-01 · Informations personnelles — 1,6 h
 Fichiers ~3 · Lignes ~80 · Risque faible
-- [ ] `/profil` : nom, prénom modifiables ; e-mail et rôle en lecture seule ; `Validator::filtrer(['nom','prenom'])`
+- [x] `/profil` : nom, prénom modifiables ; e-mail et rôle en lecture seule ; `Validator::filtrer(['nom','prenom'])`
 
 **Fini quand** : envoyer `role=admin` à la main ne change rien.
 **Pièges** : rôle modifiable depuis le profil.
 
 #### P-02 · Changement de mot de passe — 1,7 h
 Fichiers 2 · Lignes ~70 · Risque faible
-- [ ] Ancien mot de passe **obligatoire** ; mêmes règles qu'à l'inscription ; `session_version + 1` puis régénérer sa propre session ; `Notifier`
+- [x] Ancien mot de passe **obligatoire** ; mêmes règles qu'à l'inscription ; `session_version + 1` puis régénérer sa propre session ; `Notifier`
 
 **Fini quand** : avec un mauvais ancien mot de passe, rien ne change.
 **Pièges** : mot de passe changé sans vérifier l'ancien.
 
 #### P-03 · Changement d'e-mail — 2,2 h
 Fichiers ~3 · Lignes ~100 · Risque moyen
-- [ ] Nouvel e-mail + mot de passe actuel → jeton `changement_email` envoyé à la **nouvelle** adresse ; information envoyée à l'**ancienne**
-- [ ] L'e-mail ne change qu'au clic sur le lien
+- [x] Nouvel e-mail + mot de passe actuel → jeton `changement_email` envoyé à la **nouvelle** adresse ; information envoyée à l'**ancienne**
+- [x] L'e-mail ne change qu'au clic sur le lien
 
 **Pièges** : e-mail modifié sans vérification.
 
 #### P-04 · Paramètres — 3,2 h
 Fichiers ~4 · Lignes ~150 · Risque moyen : appliquer la langue partout, rechargement en session
-- [ ] `/parametres` : langue, éléments par page (10/20/50), notifications e-mail ; **une seule page**, lien vers `/profil`
-- [ ] Stockés en base, chargés en session à la connexion ; `t()` utilise la langue de l'utilisateur
+- [x] `/parametres` : langue, éléments par page (10/20/50), notifications e-mail ; **une seule page**, lien vers `/profil`
+- [x] Stockés en base, chargés en session à la connexion ; `t()` utilise la langue de l'utilisateur
 
 **Fini quand** : préférences conservées après déconnexion ou changement de navigateur.
 **Pièges** : préférences perdues à la déconnexion, paramètres éparpillés.
