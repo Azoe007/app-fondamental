@@ -63,6 +63,7 @@ $app->set('csp_nonce', $nonce);
  **********************************************/
 return [
 	'mode' => 'dev',
+	'langue' => 'fr', // 'fr' or 'en'
 
 	// Utilisateur « faux » renvoyé par le bouchon Auth (I-10), tant que la connexion n'existe pas.
 	// Changer 'role' (lecteur / auteur / admin) pour tester chaque rôle, ou mettre null pour un visiteur.

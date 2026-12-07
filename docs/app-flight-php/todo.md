@@ -324,7 +324,7 @@ Fichiers 2 · Lignes ~70 · Risque faible
 
 #### A-04 · Mailer (dev) + vérification de l'e-mail — 4,2 h
 Fichiers ~6 · Lignes ~220 · Risque élevé : jetons (génération, hash, expiration), premier service d'envoi
-- [ ] `app/services/Mailer.php` : `envoyer()` écrit un `.html` dans `app/log/mails/` en dev ; clé `'url'` dans `config_sample.php` pour les liens
+- [ ] `app/services/Mailer.php` : `envoyer()` avec **PHPMailer** via le **SMTP de Gmail** (choix de l'équipe) ; identifiants (adresse + mot de passe d'application) **seulement dans `config.php`** ; clé `'url'` dans `config_sample.php` pour les liens. Pour tester sans fausses adresses : alias `prenom+test@gmail.com`
 - [ ] `JetonModel` réutilisable (A-05, P-03) : `bin2hex(random_bytes(32))` dans le lien, **seul le hash** `sha256` en base, `expire_le`, `utilise_le`
 - [ ] `GET /verifier-email/@token` (24 h, usage unique) ; lien expiré → message + « Renvoyer le lien » ; bandeau tant que non vérifié
 

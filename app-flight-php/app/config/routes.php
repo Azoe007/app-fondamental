@@ -29,6 +29,27 @@ $router->get('/', function () {
 });
 
 /* ===== Authentification — Ayman ===== */
+// TEST I-12 (à supprimer)
+$router->get('/test-emprunts', function () use ($app) {
+    $emprunts = new \app\models\EmpruntModel($app->db());
+    foreach ([
+        'tous' => [],
+        'en_cours' => ['statut' => 'en_cours'],
+        'en_retard' => ['statut' => 'en_retard'],
+        'rendu' => ['statut' => 'rendu'],
+        'lecteur 4' => ['utilisateur_id' => 4],
+        'q=Fara' => ['q' => 'Fara'],
+        'ce mois-ci' => ['du' => gmdate('Y-m-01')],
+    ] as $nom => $filtres) {
+        echo "$nom : " . $emprunts->compter($filtres) . '<br>';
+    }
+    $p = \app\services\Paginator::depuisRequete($emprunts->compter([]), 10);
+    foreach ($emprunts->filtrer([], $p) as $e) {
+        echo e($e['emprunte_le'] . ' — ' . $e['livre_titre'] . ' — ' . $e['emprunteur'] . ' — ' . $e['statut']) . '<br>';
+    }
+    Flight::render('partials/pagination', ['paginator' => $p]);
+});
+
 
 /* ===== Profil & paramètres — Ayman ===== */
 
