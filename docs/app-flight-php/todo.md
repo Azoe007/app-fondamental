@@ -53,14 +53,14 @@ on ne touche qu'à **ses** fichiers ([contrats.md §3](contrats.md#3-qui-possèd
 | I-10 🔑 | Contrats : Auth (bouchon), middlewares, Policy, Notifier (bouchon) | Ayman | I-02 | 2,1 h (1–3,5) | moyen | 🟦 | | poussé (5ffb5c9) |
 | I-07 🔑 | Session, Flash, CSRF, ancienne saisie | Ayman | I-02 | 3,3 h (2–6) | moyen | 🟦 | | poussé (289024e) ; session via le plugin `flightphp/session` (44323fc) |
 | I-09 🔑 | Validateur | Ayman | I-02 | 2,8 h (1,5–5) | moyen | 🟦 | | poussé (46ec1c0) ; tests : `php app/cli/test_validator.php` |
-| I-06 🔑 | Pages 403 / 404 / 500, `abort()` | Ayman | I-02 | 1,7 h (1–3) | faible | 🟦 | | poussé (a9aaa37) ; vues dans `app/views/erreur/` |
+| I-06 🔑 | Pages 403 / 404 / 500, `abort()` | Ayman | I-02 | 1,7 h (1–3) | faible | 🟦 | | poussé (a9aaa37) ; vues dans `app/views/erreurs/` |
 | I-12 🔑 | Requêtes d'emprunts partagées (`EmpruntModel`) | Ayman | **I-03** | 2,1 h (1–3,5) | moyen | 🟦 | | poussé (c3e15eb) ; seed : 2 en retard ✔ |
 | I-03 🔑 | Schéma (`init.sql`) + données de test (`seed.php`) | Tahina | **I-02** | 5,3 h (3–9) | élevé | 🟦 | | poussé (62f139f) ; `php database/reset.php` (comptes : mot de passe `Biblio123!`) |
 | I-04 | Réinitialisation de la base (`reset.php`) | Tahina | I-03 | 1,1 h (0,5–2) | faible | 🟦 | | poussé (cf52b2b) ; `--livres=N` et `--vide` acceptés |
 | I-05 🔑 | Layout, `e()`, `t()`, `render_page()` | Tahina | **I-02** | 2,2 h (1,5–4) | faible | 🟦 | | poussé (04b4d73) ; Ayman : ajouter `'langue' => 'fr'` dans `config_sample.php` |
 | I-08 🔑 | Service Journal | Tahina | I-03 | 1,6 h (1–2,5) | faible | 🟦 | | poussé (272a3c6) |
 | I-11 🔑 | Pagination | Tahina | I-05 | 2,1 h (1–3,5) | moyen | 🟦 | | poussé (6fe02e9) ; `url_avec()` dans `helpers/vue.php` pour garder les paramètres |
-| UI-01 | Design : CSS de base + guide des classes | Claude | **I-05**, **I-07** | — | — | ⬜ | | |
+| UI-01 | Design : CSS de base + guide des classes | Claude | **I-05**, **I-07** | — | — | 🟨 | | v1 commitée (c7adea7) ; 3ᵉ passe en cours : header ordonné, élégance, bascule clair / sombre (`theme.js`) |
 
 ### File Ayman — Comptes & emprunts
 
@@ -69,10 +69,10 @@ on ne touche qu'à **ses** fichiers ([contrats.md §3](contrats.md#3-qui-possèd
 | A-01 | Inscription | **I-03**, I-07, I-09 | 2,6 h (1,5–4) | faible | 1 · 6 | 🟦 | | poussé (a1ee956) |
 | A-02 | Connexion, déconnexion, session (vraie `Auth`) | A-01, I-10 | 3,3 h (2–6) | moyen | 1 | 🟦 | | poussé (ff1fb53) ; `dev_user` retiré, comptes du seed `Biblio123!` |
 | A-03 | Limite de tentatives | A-02 | 1,7 h (1–3) | faible | 1 | 🟦 | | 5 échecs / 15 min par e-mail ou IP |
-| A-04 | Mailer (dev) + vérification de l'e-mail | A-01 | 4,2 h (2,5–7) | élevé | 1 | ⬜ | | |
-| A-05 | Mot de passe oublié | A-03, A-04 | 3,2 h (2–5) | moyen | 1 | ⬜ | | |
+| A-04 | Mailer (dev) + vérification de l'e-mail | A-01 | 4,2 h (2,5–7) | élevé | 1 | 🟦 | | commité dans c7adea7 (avec UI-01) ; PHPMailer + SMTP Gmail testé ; `JetonModel` réutilisable (A-05, P-03) ; bandeau ajouté dans `layout.php` |
+| A-05 | Mot de passe oublié | A-03, A-04 | 3,2 h (2–5) | moyen | 1 | 🟦 | | testé avec le vrai Gmail ; `estValide` / `consommer`, `session_version + 1` (déconnexion partout) |
 | Z-01 | Middlewares finalisés + protection de toutes les routes | A-02 | 2,2 h (1–4) | moyen | 2 | ⬜ | | |
-| E-01 | Emprunter un livre | I-10, I-12, **I-08** | 3,3 h (2–6) | moyen | 2 · 6 | ⬜ | | |
+| E-01 | Emprunter un livre | I-10, I-12, **I-08** | 3,3 h (2–6) | moyen | 2 · 6 | 🟦 | | transaction, limite de 3, double clic bloqué côté serveur, 404 ; notification à l'auteur |
 | E-02 | Mes emprunts | E-01, **I-11** | 2,2 h (1,5–3,5) | faible | 2 · 4 | ⬜ | | ⇄ |
 | E-03 | Emprunts (admin) : liste, retours, retards | I-12, **I-11**, **I-08** | 3,8 h (2,5–6) | moyen | 4 · 8 | ⬜ | | |
 | C-01 | Catégories (admin) | I-09, **I-08** | 2,6 h (1,5–4) | faible | 6 · 7 | ⬜ | | ⇄ |
@@ -232,9 +232,9 @@ Fichiers 1–2 · Lignes ~180 · Risque moyen : beaucoup de règles et de cas li
 
 #### I-06 🔑 · Pages d'erreur + `abort()` — *Ayman* · 1,7 h
 Fichiers ~4 · Lignes ~80 · Risque faible
-- [x] `$app->map('notFound', …)` → `views/erreur/404.php` (liens accueil et catalogue), code 404
+- [x] `$app->map('notFound', …)` → `views/erreurs/404.php` (liens accueil et catalogue), code 404
 - [x] `abort(403|404)` dans `helpers/formulaire.php` ; vue 403 « Accès refusé »
-- [x] Erreur 500 : en dev, Tracy montre le détail ; en prod, `Debugger::$errorTemplate` pointe vers `views/erreur/500.php` (message générique), le détail part dans `app/log/`
+- [x] Erreur 500 : en dev, Tracy montre le détail ; en prod, `Debugger::$errorTemplate` pointe vers `views/erreurs/500.php` (message générique), le détail part dans `app/log/`
 - [x] Clé `'mode' => 'dev'|'prod'` dans `config_sample.php`, utilisée par `Debugger::enable(...)` dans `services.php` pour tester le mode prod en local
 
 **Fini quand** : `/nimporte-quoi` → 404 propre ; une exception volontaire en mode prod → page 500 propre + détail dans `app/log/`.
@@ -324,17 +324,17 @@ Fichiers 2 · Lignes ~70 · Risque faible
 
 #### A-04 · Mailer (dev) + vérification de l'e-mail — 4,2 h
 Fichiers ~6 · Lignes ~220 · Risque élevé : jetons (génération, hash, expiration), premier service d'envoi
-- [ ] `app/services/Mailer.php` : `envoyer()` avec **PHPMailer** via le **SMTP de Gmail** (choix de l'équipe) ; identifiants (adresse + mot de passe d'application) **seulement dans `config.php`** ; clé `'url'` dans `config_sample.php` pour les liens. Pour tester sans fausses adresses : alias `prenom+test@gmail.com`
-- [ ] `JetonModel` réutilisable (A-05, P-03) : `bin2hex(random_bytes(32))` dans le lien, **seul le hash** `sha256` en base, `expire_le`, `utilise_le`
-- [ ] `GET /verifier-email/@token` (24 h, usage unique) ; lien expiré → message + « Renvoyer le lien » ; bandeau tant que non vérifié
+- [x] `app/services/Mailer.php` : `envoyer()` avec **PHPMailer** via le **SMTP de Gmail** (choix de l'équipe) ; identifiants (adresse + mot de passe d'application) **seulement dans `config.php`** ; clé `'url'` dans `config_sample.php` pour les liens. Pour tester sans fausses adresses : alias `prenom+test@gmail.com`
+- [x] `JetonModel` réutilisable (A-05, P-03) : `bin2hex(random_bytes(32))` dans le lien, **seul le hash** `sha256` en base, `expire_le`, `utilise_le`
+- [x] `GET /verifier-email/@token` (24 h, usage unique) ; lien expiré → message + « Renvoyer le lien » ; bandeau tant que non vérifié
 
 **Fini quand** : le lien du fichier e-mail valide le compte une seule fois.
 **Pièges** : jeton sans expiration.
 
 #### A-05 · Mot de passe oublié — 3,2 h
 Fichiers ~4 · Lignes ~160 · Risque moyen
-- [ ] Demande : **toujours** « Si un compte existe, un e-mail a été envoyé » ; limitée par A-03
-- [ ] Jeton `reset_mdp` 1 h, usage unique, anciens jetons invalidés ; nouveau mot de passe → `session_version + 1`
+- [x] Demande : **toujours** « Si un compte existe, un e-mail a été envoyé » ; limitée par A-03
+- [x] Jeton `reset_mdp` 1 h, usage unique, anciens jetons invalidés ; nouveau mot de passe → `session_version + 1`
 
 **Fini quand** : parcours complet OK, lien inutilisable après usage ou après 1 h.
 **Pièges** : erreur trop précise, jeton sans expiration.
@@ -349,9 +349,9 @@ Fichiers ~3 + relecture de **tout** `routes.php` · Lignes ~100 · Risque moyen 
 
 #### E-01 · Emprunter un livre — 3,3 h
 Fichiers ~3 · Lignes ~130 · Risque moyen : transaction, double clic, règles cumulées
-- [ ] `POST /livres/@id/emprunter` → `EmpruntController` (le formulaire est déjà dans la fiche de Tahina, selon le contrat)
-- [ ] Dans **une transaction** : `Policy::peutEmprunter`, exemplaire disponible, < 3 en cours ; `retour_prevu_le = +14 j`
-- [ ] `Journal::log('emprunter')`, `Notifier::envoyer()` à l'auteur du livre, flash avec la date de retour
+- [x] `POST /livres/@id/emprunter` → `EmpruntController` (le formulaire est déjà dans la fiche de Tahina, selon le contrat)
+- [x] Dans **une transaction** : `Policy::peutEmprunter`, exemplaire disponible, < 3 en cours ; `retour_prevu_le = +14 j`
+- [x] `Journal::log('emprunter')`, `Notifier::envoyer()` à l'auteur du livre, flash avec la date de retour
 
 **Fini quand** : deux clics rapides = un emprunt ; les limites tiennent même en forgeant la requête.
 **Pièges** : contrôle uniquement côté interface, double envoi.

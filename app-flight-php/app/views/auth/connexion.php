@@ -3,7 +3,7 @@
  * Formulaire de connexion (A-02). Rendu dans le layout par render_page().
  */
 ?>
-<form method="post" action="/connexion" class="formulaire">
+<form method="post" action="/connexion" class="formulaire form-anti-double">
     <?= csrf_field() ?>
 
     <div class="champ">

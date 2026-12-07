@@ -14,7 +14,7 @@
     </div>
 <?php endif; ?>
 
-<form method="post" action="/inscription" class="formulaire" novalidate>
+<form method="post" action="/inscription" class="formulaire form-anti-double" novalidate>
     <?= csrf_field() ?>
 
     <div class="champ">

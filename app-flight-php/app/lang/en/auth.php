@@ -45,4 +45,19 @@ return [
     'verification.mail_bouton' => 'Confirm my address',
     'verification.mail_lien' => 'If the button does not work, copy this link into your browser:',
     'verification.mail_ignorer' => 'If you did not sign up, simply ignore this email.',
+
+    'oubli.titre' => 'Forgot password',
+    'oubli.intro' => 'Enter the email address of your account: we will send you a link to choose a new password.',
+    'oubli.bouton' => 'Send the link',
+    'oubli.envoye' => 'If an account exists with this address, an email has just been sent to it. The link is valid for 1 hour.',
+    'oubli.sujet' => 'Choose a new password — Library',
+    'oubli.mail_texte' => 'You asked to change your password. Click the button below: this link is valid for :minutes minutes and works only once.',
+    'oubli.mail_bouton' => 'Choose a new password',
+    'oubli.mail_ignorer' => 'If you did not ask for this, ignore this email: your current password remains valid.',
+
+    'reinitialisation.titre' => 'New password',
+    'reinitialisation.bouton' => 'Save the new password',
+    'reinitialisation.invalide' => 'This link is invalid or has expired. Please make a new request.',
+    'reinitialisation.succes' => 'Your password has been changed. You can sign in.',
+    'reinitialisation.notification' => 'Your password has been changed. If this was not you, contact the library.',
 ];

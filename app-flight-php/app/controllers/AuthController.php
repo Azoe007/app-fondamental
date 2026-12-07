@@ -11,6 +11,7 @@ use app\services\Auth;
 use app\services\Flash;
 use app\services\Journal;
 use app\services\Mailer;
+use app\services\Notifier;
 use app\services\Validator;
 use Flight;
 use flight\Engine;
@@ -28,6 +29,8 @@ class AuthController
     private const DUREE_VERIFICATION = 24 * 3600;
     /** Au plus 3 liens de vérification par quart d'heure (contre l'envoi massif d'e-mails). */
     private const MAX_RENVOIS = 3;
+    /** Validité du lien « mot de passe oublié » : 1 h. */
+    private const DUREE_REINITIALISATION = 3600;
 
     public function __construct(private Engine $app)
     {
@@ -126,6 +129,96 @@ class AuthController
             Flash::erreur(t('auth.verification.echec_envoi'));
         }
         $this->app->redirect('/');
+    }
+
+    // GET /mot-de-passe-oublie
+    public function formulaireOubli(): void
+    {
+        if (Auth::check()) {
+            $this->app->redirect('/');
+            return;
+        }
+
+        $titre = t('auth.oubli.titre');
+        render_page('auth/mot_de_passe_oublie', [], $titre, [t('auth.connexion.titre') => '/connexion', $titre => null]);
+    }
+
+    // POST /mot-de-passe-oublie
+    public function demanderReinitialisation(): void
+    {
+        $email = trim((string) ($this->app->request()->data->email ?? ''));
+        $erreurs = Validator::valider(['email' => $email], ['email' => 'requis|email'], ['email' => t('auth.champ.email')]);
+        if ($erreurs !== []) {
+            avec_erreurs($erreurs, ['email' => $email]);
+            $this->app->redirect('/mot-de-passe-oublie');
+            return;
+        }
+
+        $utilisateur = $this->utilisateurs->trouverParEmail($email);
+        // On n'envoie rien si le compte n'existe pas, est désactivé, ou a déjà demandé 3 liens en 15 min…
+        if ($utilisateur !== null
+            && (int) $utilisateur['actif'] === 1
+            && $this->jetons->compterRecents((int) $utilisateur['id'], 'reset_mdp', 15) < self::MAX_RENVOIS) {
+            $jeton = $this->jetons->creer((int) $utilisateur['id'], 'reset_mdp', self::DUREE_REINITIALISATION);
+            $lien = rtrim(Flight::get('config')['url'], '/') . '/reinitialiser/' . $jeton;
+            $html = $this->app->view()->fetch('emails/reinitialisation', [
+                'prenom' => $utilisateur['prenom'],
+                'lien' => $lien,
+                'minutes' => self::DUREE_REINITIALISATION / 60,
+            ]);
+            Mailer::envoyer($utilisateur['email'], t('auth.oubli.sujet'), $html);
+        }
+
+        // … mais on affiche TOUJOURS le même message : impossible de savoir si l'e-mail est inscrit.
+        Flash::info(t('auth.oubli.envoye'));
+        $this->app->redirect('/connexion');
+    }
+
+    // GET /reinitialiser/@jeton : formulaire du nouveau mot de passe (le jeton n'est pas encore consommé)
+    public function formulaireReinitialisation(string $jeton): void
+    {
+        if (!$this->jetons->estValide($jeton, 'reset_mdp')) {
+            Flash::erreur(t('auth.reinitialisation.invalide'));
+            $this->app->redirect('/mot-de-passe-oublie');
+            return;
+        }
+
+        $titre = t('auth.reinitialisation.titre');
+        render_page('auth/reinitialiser', ['jeton' => $jeton], $titre, [$titre => null]);
+    }
+
+    // POST /reinitialiser/@jeton
+    public function reinitialiser(string $jeton): void
+    {
+        $saisie = $this->app->request()->data->getData();
+        $erreurs = Validator::valider($saisie, ['mot_de_passe' => 'requis|min:8|max:72|confirme'], [
+            'mot_de_passe' => t('auth.champ.mot_de_passe'),
+        ]);
+        if ($erreurs !== []) {
+            avec_erreurs($erreurs, []);
+            $this->app->redirect('/reinitialiser/' . $jeton);
+            return;
+        }
+
+        // Consommé seulement maintenant : le lien ne servira plus jamais
+        $ligne = $this->jetons->consommer($jeton, 'reset_mdp');
+        if ($ligne === null) {
+            Flash::erreur(t('auth.reinitialisation.invalide'));
+            $this->app->redirect('/mot-de-passe-oublie');
+            return;
+        }
+
+        $id = (int) $ligne['utilisateur_id'];
+        $this->utilisateurs->changerMotDePasse($id, $saisie['mot_de_passe']);
+        $utilisateur = $this->utilisateurs->trouverParId($id);
+        if ($utilisateur !== null) {
+            $this->tentatives->effacer($utilisateur['email']); // il peut se reconnecter tout de suite
+        }
+        Journal::log('reinitialiser_mdp', 'utilisateur', $id);
+        Notifier::envoyer($id, t('auth.reinitialisation.notification'));
+
+        Flash::succes(t('auth.reinitialisation.succes'));
+        $this->app->redirect('/connexion');
     }
 
     /**

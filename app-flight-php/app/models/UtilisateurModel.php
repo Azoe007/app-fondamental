@@ -69,4 +69,22 @@ class UtilisateurModel
         );
         $requete->execute(['maintenant' => $maintenant, 'id' => $id]);
     }
+
+    /**
+     * Nouveau mot de passe (hashé) + session_version augmentée : toutes les sessions ouvertes
+     * de ce compte deviennent invalides (vérifié par Auth) — « déconnecter partout » (A-05, P-02).
+     */
+    public function changerMotDePasse(int $id, string $motDePasse): void
+    {
+        $requete = $this->db->prepare(
+            'UPDATE utilisateur
+             SET mot_de_passe_hash = :hash, session_version = session_version + 1, maj_le = :maintenant
+             WHERE id = :id'
+        );
+        $requete->execute([
+            'hash' => password_hash($motDePasse, PASSWORD_DEFAULT),
+            'maintenant' => gmdate('Y-m-d H:i:s'),
+            'id' => $id,
+        ]);
+    }
 }

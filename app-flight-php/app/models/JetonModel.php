@@ -50,6 +50,21 @@ class JetonModel
     }
 
     /**
+     * Le jeton est-il utilisable (bon type, pas utilisé, pas expiré) ? Ne le consomme pas :
+     * sert à afficher un formulaire avant que l'utilisateur ne l'envoie (A-05).
+     */
+    public function estValide(string $jeton, string $type): bool
+    {
+        $requete = $this->db->prepare(
+            'SELECT COUNT(*) FROM jeton
+             WHERE token_hash = :hash AND type = :type AND utilise_le IS NULL AND expire_le > :maintenant'
+        );
+        $requete->execute(['hash' => hash('sha256', $jeton), 'type' => $type, 'maintenant' => gmdate('Y-m-d H:i:s')]);
+
+        return (int) $requete->fetchColumn() === 1;
+    }
+
+    /**
      * Utilise un jeton : s'il est du bon type, pas encore utilisé et pas expiré, il est marqué utilisé
      * et sa ligne est renvoyée (utilisateur_id, donnee…). Sinon null.
      */

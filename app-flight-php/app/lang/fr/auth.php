@@ -45,4 +45,19 @@ return [
     'verification.mail_bouton' => 'Confirmer mon adresse',
     'verification.mail_lien' => 'Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :',
     'verification.mail_ignorer' => 'Si vous n\'êtes pas à l\'origine de cette inscription, ignorez simplement cet e-mail.',
+
+    'oubli.titre' => 'Mot de passe oublié',
+    'oubli.intro' => 'Indiquez l\'adresse e-mail de votre compte : nous vous enverrons un lien pour choisir un nouveau mot de passe.',
+    'oubli.bouton' => 'Envoyer le lien',
+    'oubli.envoye' => 'Si un compte existe avec cette adresse, un e-mail vient de lui être envoyé. Le lien est valable 1 heure.',
+    'oubli.sujet' => 'Choisir un nouveau mot de passe — Bibliothèque',
+    'oubli.mail_texte' => 'Vous avez demandé à changer votre mot de passe. Cliquez sur le bouton ci-dessous : ce lien est valable :minutes minutes et ne fonctionne qu\'une seule fois.',
+    'oubli.mail_bouton' => 'Choisir un nouveau mot de passe',
+    'oubli.mail_ignorer' => 'Si vous n\'avez rien demandé, ignorez cet e-mail : votre mot de passe actuel reste valable.',
+
+    'reinitialisation.titre' => 'Nouveau mot de passe',
+    'reinitialisation.bouton' => 'Enregistrer le nouveau mot de passe',
+    'reinitialisation.invalide' => 'Ce lien n\'est pas valide ou a expiré. Faites une nouvelle demande.',
+    'reinitialisation.succes' => 'Votre mot de passe a été changé. Vous pouvez vous connecter.',
+    'reinitialisation.notification' => 'Votre mot de passe a été modifié. Si ce n\'est pas vous, contactez la bibliothèque.',
 ];

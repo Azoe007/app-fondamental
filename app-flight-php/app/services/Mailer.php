@@ -66,7 +66,8 @@ class Mailer
         if (!is_dir($dossier) && !mkdir($dossier, 0775, true)) {
             return false;
         }
-        $nom = gmdate('Ymd-His') . '-' . preg_replace('/[^a-z0-9]+/i', '_', $destinataire) . '.html';
+        // suffixe aléatoire : deux e-mails à la même adresse dans la même seconde ne s'écrasent pas
+        $nom = gmdate('Ymd-His') . '-' . preg_replace('/[^a-z0-9]+/i', '_', $destinataire) . '-' . bin2hex(random_bytes(3)) . '.html';
         $entete = '<!-- À : ' . htmlspecialchars($destinataire) . ' | Sujet : ' . htmlspecialchars($sujet) . " -->\n";
 
         return file_put_contents($dossier . '/' . $nom, $entete . $html) !== false;

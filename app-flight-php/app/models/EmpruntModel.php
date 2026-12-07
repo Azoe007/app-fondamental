@@ -110,6 +110,26 @@ class EmpruntModel {
 
 
     /**
+     * Enregistre un emprunt (E-01) et renvoie son id. Les vérifications (Policy, disponibilité, limite)
+     * sont faites AVANT par le contrôleur, dans la même transaction.
+     */
+    public function creer(int $livreId, int $utilisateurId, string $emprunteLe, string $retourPrevuLe): int
+    {
+        $requete = $this->db->prepare(
+            'INSERT INTO emprunt (livre_id, utilisateur_id, emprunte_le, retour_prevu_le)
+             VALUES (:livre, :utilisateur, :emprunte, :retour)'
+        );
+        $requete->execute([
+            'livre' => $livreId,
+            'utilisateur' => $utilisateurId,
+            'emprunte' => $emprunteLe,
+            'retour' => $retourPrevuLe,
+        ]);
+
+        return (int) $this->db->lastInsertId();
+    }
+
+    /**
      * Date et heure actuelles au format de la base (UTC).
      */
     private static function maintenant(): string

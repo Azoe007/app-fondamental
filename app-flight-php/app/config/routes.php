@@ -11,6 +11,7 @@ use app\services\Auth;
 use app\services\Notifier;
 use app\services\Policy;
 use app\controllers\AuthController;
+use app\controllers\EmpruntController;
 
 /* use — Tahina */
 use app\controllers\AccueilController;
@@ -40,6 +41,10 @@ $router->post('/connexion', [AuthController::class, 'connecter']);
 $router->post('/deconnexion', [AuthController::class, 'deconnecter'])->addMiddleware(new ConnecteMiddleware($app));
 $router->get('/verifier-email/@jeton:[a-f0-9]+', [AuthController::class, 'verifierEmail']); // public : lien de l'e-mail
 $router->post('/verifier-email/renvoyer', [AuthController::class, 'renvoyerVerification'])->addMiddleware(new ConnecteMiddleware($app));
+$router->get('/mot-de-passe-oublie', [AuthController::class, 'formulaireOubli']);
+$router->post('/mot-de-passe-oublie', [AuthController::class, 'demanderReinitialisation']);
+$router->get('/reinitialiser/@jeton:[a-f0-9]+', [AuthController::class, 'formulaireReinitialisation']);
+$router->post('/reinitialiser/@jeton:[a-f0-9]+', [AuthController::class, 'reinitialiser']);
 
 /* ===== Profil & paramètres — Ayman ===== */
 
@@ -61,6 +66,7 @@ $router->group('/livres', function (Router $router) {
 $router->get('/livres/@id:[0-9]+', [LivreController::class, 'fiche']);
 
 /* ===== Emprunts — Ayman ===== */
+$router->post('/livres/@id:[0-9]+/emprunter', [EmpruntController::class, 'emprunter'])->addMiddleware(new ConnecteMiddleware($app));
 
 /* ===== Notifications — Ayman ===== */
 
