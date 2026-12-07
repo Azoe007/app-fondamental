@@ -33,7 +33,9 @@ $router->get('/', function () {
 // public
 $router->get('/inscription', [AuthController::class, 'formulaireInscription']);
 $router->post('/inscription', [AuthController::class, 'inscrire']);
-
+$router->get('/connexion', [AuthController::class, 'formulaireConnexion']);
+$router->post('/connexion', [AuthController::class, 'connecter']);
+$router->post('/deconnexion', [AuthController::class, 'deconnecter'])->addMiddleware(new ConnecteMiddleware($app));
 
 /* ===== Profil & paramètres — Ayman ===== */
 

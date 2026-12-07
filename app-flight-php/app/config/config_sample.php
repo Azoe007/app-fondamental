@@ -63,11 +63,11 @@ $app->set('csp_nonce', $nonce);
  **********************************************/
 return [
 	'mode' => 'dev',
-	'langue' => 'en', // 'fr' or 'en'
+	'langue' => 'fr', // 'fr' or 'en'
 
 	// Utilisateur « faux » renvoyé par le bouchon Auth (I-10), tant que la connexion n'existe pas.
 	// Changer 'role' (lecteur / auteur / admin) pour tester chaque rôle, ou mettre null pour un visiteur.
-	'dev_user' => null,  //['id' => 1, 'prenom' => 'Ayman', 'role' => 'admin', 'email_verifie_le' => '2024-01-01 12:00:00'],
+	//'dev_user' => null,  //['id' => 1, 'prenom' => 'Ayman', 'role' => 'admin', 'email_verifie_le' => '2024-01-01 12:00:00'],
 
 	// Durées de session en secondes (utilisées en A-02) : 30 min d'inactivité, 8 h maximum
 	'session' => [

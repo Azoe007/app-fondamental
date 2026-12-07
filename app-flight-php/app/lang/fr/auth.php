@@ -18,4 +18,13 @@ return [
     'inscription.deja_compte' => 'Déjà un compte ?',
 
     'connexion.titre' => 'Se connecter',
+    'connexion.bouton' => 'Se connecter',
+    'connexion.echec' => 'E-mail ou mot de passe incorrect.',
+    'connexion.succes' => 'Bonjour :prenom, vous êtes connecté.',
+    'connexion.oubli' => 'Mot de passe oublié ?',
+    'connexion.pas_de_compte' => 'Pas encore de compte ?',
+
+    'deconnexion.succes' => 'Vous êtes déconnecté.',
+    'session_expiree' => 'Votre session a expiré, reconnectez-vous.',
+
 ];
