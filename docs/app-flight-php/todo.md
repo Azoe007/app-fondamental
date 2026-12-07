@@ -54,7 +54,7 @@ on ne touche qu'à **ses** fichiers ([contrats.md §3](contrats.md#3-qui-possèd
 | I-07 🔑 | Session, Flash, CSRF, ancienne saisie | Ayman | I-02 | 3,3 h (2–6) | moyen | 🟦 | | poussé (289024e) ; session via le plugin `flightphp/session` (44323fc) |
 | I-09 🔑 | Validateur | Ayman | I-02 | 2,8 h (1,5–5) | moyen | 🟦 | | poussé (46ec1c0) ; tests : `php app/cli/test_validator.php` |
 | I-06 🔑 | Pages 403 / 404 / 500, `abort()` | Ayman | I-02 | 1,7 h (1–3) | faible | 🟦 | | poussé (a9aaa37) ; vues dans `app/views/erreur/` |
-| I-12 🔑 | Requêtes d'emprunts partagées (`EmpruntModel`) | Ayman | **I-03** | 2,1 h (1–3,5) | moyen | ⬜ | | |
+| I-12 🔑 | Requêtes d'emprunts partagées (`EmpruntModel`) | Ayman | **I-03** | 2,1 h (1–3,5) | moyen | 🟦 | | poussé (c3e15eb) ; seed : 2 en retard ✔ |
 | I-03 🔑 | Schéma (`init.sql`) + données de test (`seed.php`) | Tahina | **I-02** | 5,3 h (3–9) | élevé | 🟦 | | poussé (62f139f) ; `php database/reset.php` (comptes : mot de passe `Biblio123!`) |
 | I-04 | Réinitialisation de la base (`reset.php`) | Tahina | I-03 | 1,1 h (0,5–2) | faible | 🟦 | | poussé (cf52b2b) ; `--livres=N` et `--vide` acceptés |
 | I-05 🔑 | Layout, `e()`, `t()`, `render_page()` | Tahina | **I-02** | 2,2 h (1,5–4) | faible | 🟦 | | poussé (04b4d73) ; Ayman : ajouter `'langue' => 'fr'` dans `config_sample.php` |
@@ -66,9 +66,9 @@ on ne touche qu'à **ses** fichiers ([contrats.md §3](contrats.md#3-qui-possèd
 
 | ID | Tâche | Dépend de | Estim. (O–P) | Risque | Besoins | Statut | Réel | Notes |
 |---|---|---|---|---|---|---|---|---|
-| A-01 | Inscription | **I-03**, I-07, I-09 | 2,6 h (1,5–4) | faible | 1 · 6 | ⬜ | | |
-| A-02 | Connexion, déconnexion, session (vraie `Auth`) | A-01, I-10 | 3,3 h (2–6) | moyen | 1 | ⬜ | | |
-| A-03 | Limite de tentatives | A-02 | 1,7 h (1–3) | faible | 1 | ⬜ | | |
+| A-01 | Inscription | **I-03**, I-07, I-09 | 2,6 h (1,5–4) | faible | 1 · 6 | 🟦 | | poussé (a1ee956) |
+| A-02 | Connexion, déconnexion, session (vraie `Auth`) | A-01, I-10 | 3,3 h (2–6) | moyen | 1 | 🟦 | | poussé (ff1fb53) ; `dev_user` retiré, comptes du seed `Biblio123!` |
+| A-03 | Limite de tentatives | A-02 | 1,7 h (1–3) | faible | 1 | 🟦 | | 5 échecs / 15 min par e-mail ou IP |
 | A-04 | Mailer (dev) + vérification de l'e-mail | A-01 | 4,2 h (2,5–7) | élevé | 1 | ⬜ | | |
 | A-05 | Mot de passe oublié | A-03, A-04 | 3,2 h (2–5) | moyen | 1 | ⬜ | | |
 | Z-01 | Middlewares finalisés + protection de toutes les routes | A-02 | 2,2 h (1–4) | moyen | 2 | ⬜ | | |
@@ -242,9 +242,9 @@ Fichiers ~4 · Lignes ~80 · Risque faible
 
 #### I-12 🔑 · Requêtes d'emprunts partagées — *Ayman* · 2,1 h
 Fichiers 1 · Lignes ~120 · Risque moyen : dates en SQLite, combinaisons de filtres
-- [ ] `app/models/EmpruntModel.php` : `filtrer($filtres, $paginator)` et `compter($filtres)` avec les filtres de [contrats.md](contrats.md) ; **une seule fonction** construit le `WHERE`, utilisée par les deux
-- [ ] `en_retard` = `rendu_le IS NULL AND retour_prevu_le < now`
-- [ ] Testées sur les données du seed (qui contient des retards)
+- [x] `app/models/EmpruntModel.php` : `filtrer($filtres, $paginator)` et `compter($filtres)` avec les filtres de [contrats.md](contrats.md) ; **une seule fonction** construit le `WHERE`, utilisée par les deux
+- [x] `en_retard` = `rendu_le IS NULL AND retour_prevu_le < now`
+- [x] Testées sur les données du seed (qui contient des retards)
 
 **Fini quand** : `compter(['statut' => 'en_retard'])` = le nombre de retards du seed.
 **Pièges** : totaux différents de ceux des listes (c'est **la** source unique).
@@ -295,29 +295,29 @@ Routes de cette file : dans **les sections Ayman** de `app/config/routes.php`.
 
 #### A-01 · Inscription — 2,6 h
 Fichiers ~4 · Lignes ~150 · Risque faible
-- [ ] `GET/POST /inscription` → `AuthController` ; `UtilisateurModel` ; vue `auth/inscription.php`
-- [ ] Champs : nom, prénom, e-mail, mot de passe, confirmation (rien de plus)
-- [ ] `Validator` : requis, email, unique, `min:8`, confirme ; `Validator::filtrer` (aucun `role` lu)
-- [ ] `password_hash($mdp, PASSWORD_DEFAULT)` ; rôle forcé à `lecteur`
-- [ ] Succès → redirection + flash ; erreur → saisie conservée (sauf mots de passe)
+- [x] `GET/POST /inscription` → `AuthController` ; `UtilisateurModel` ; vue `auth/inscription.php`
+- [x] Champs : nom, prénom, e-mail, mot de passe, confirmation (rien de plus)
+- [x] `Validator` : requis, email, unique, `min:8`, confirme ; `Validator::filtrer` (aucun `role` lu)
+- [x] `password_hash($mdp, PASSWORD_DEFAULT)` ; rôle forcé à `lecteur`
+- [x] Succès → redirection + flash ; erreur → saisie conservée (sauf mots de passe)
 
 **Fini quand** : compte créé avec hash, erreurs par champ.
 **Pièges** : mot de passe en clair, rôle envoyé par le client, validation côté client seulement.
 
 #### A-02 · Connexion, déconnexion, session — 3,3 h
 Fichiers ~4 · Lignes ~170 · Risque moyen : régénération de session, redirection vers la page demandée
-- [ ] Vraie `Auth` : remplace le bouchon **sans changer les signatures** ; recharge l'utilisateur en base à chaque requête
-- [ ] `password_verify()` ; `$app->session()->regenerate(true)` ; message unique « E-mail ou mot de passe incorrect » (aussi pour un compte désactivé)
-- [ ] Expiration : 30 min d'inactivité **et** 8 h max ; colonne `session_version` pour pouvoir invalider toutes les sessions d'un compte
-- [ ] `POST /deconnexion` avec CSRF ; retour sur la page demandée (si URL interne)
+- [x] Vraie `Auth` : remplace le bouchon **sans changer les signatures** ; recharge l'utilisateur en base à chaque requête
+- [x] `password_verify()` ; `$app->session()->regenerate(true)` ; message unique « E-mail ou mot de passe incorrect » (aussi pour un compte désactivé)
+- [x] Expiration : 30 min d'inactivité **et** 8 h max ; colonne `session_version` pour pouvoir invalider toutes les sessions d'un compte
+- [x] `POST /deconnexion` avec CSRF ; retour sur la page demandée (si URL interne)
 
 **Fini quand** : connexion / déconnexion OK, session inactive expirée.
 **Pièges** : jeton sans expiration, erreur trop précise.
 
 #### A-03 · Limite de tentatives — 1,7 h
 Fichiers 2 · Lignes ~70 · Risque faible
-- [ ] Échec → ligne `tentative_connexion` ; ≥ 5 échecs en 15 min (e-mail **ou** IP) → refus « Trop de tentatives, réessayez dans X min »
-- [ ] Méthode réutilisable par A-05 ; succès → purge
+- [x] Échec → ligne `tentative_connexion` ; ≥ 5 échecs en 15 min (e-mail **ou** IP) → refus « Trop de tentatives, réessayez dans X min »
+- [x] Méthode réutilisable par A-05 ; succès → purge
 
 **Fini quand** : le 6ᵉ essai est bloqué, déblocage après 15 min.
 **Pièges** : aucune limite de tentatives.

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace app\controllers;
 
+use app\models\TentativeConnexionModel;
 use app\models\UtilisateurModel;
 use app\services\Auth;
 use app\services\Flash;
@@ -18,10 +19,12 @@ use flight\Engine;
 class AuthController
 {
     private UtilisateurModel $utilisateurs;
+    private TentativeConnexionModel $tentatives;
 
     public function __construct(private Engine $app)
     {
         $this->utilisateurs = new UtilisateurModel($app->db());
+        $this->tentatives = new TentativeConnexionModel($app->db());
     }
 
     // GET /inscription
@@ -94,6 +97,18 @@ class AuthController
         $email = trim((string) ($saisie['email'] ?? ''));
         $motDePasse = (string) ($saisie['mot_de_passe'] ?? '');
 
+        $ip = $this->app->request()->ip;
+
+        // A-03 : trop d'échecs récents → on refuse AVANT même de vérifier le mot de passe.
+        // Même message que l'e-mail existe ou non.
+        $minutes = $this->tentatives->minutesDeBlocage($email, $ip);
+        if ($minutes > 0) {
+            avec_erreurs([], ['email' => $email]);
+            Flash::erreur(t('auth.connexion.trop_de_tentatives', ['minutes' => $minutes]));
+            $this->app->redirect('/connexion');
+            return;
+        }
+
         $utilisateur = $email === '' ? null : $this->utilisateurs->trouverParEmail($email);
 
         // On vérifie TOUJOURS un mot de passe, même si le compte n'existe pas :
@@ -102,12 +117,14 @@ class AuthController
         $motDePasseOk = password_verify($motDePasse, $hash);
 
         if ($utilisateur === null || !$motDePasseOk || (int) $utilisateur['actif'] !== 1) {
+            $this->tentatives->ajouter($email, $ip);
             avec_erreurs([], ['email' => $email]);
             Flash::erreur(t('auth.connexion.echec')); // message unique : jamais « e-mail inconnu »
             $this->app->redirect('/connexion');
             return;
         }
 
+        $this->tentatives->effacer($email);
         Auth::connecter($utilisateur);
         Flash::succes(t('auth.connexion.succes', ['prenom' => $utilisateur['prenom']]));
         $this->app->redirect($this->pageApresConnexion());

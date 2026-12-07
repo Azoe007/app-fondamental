@@ -20,6 +20,7 @@ return [
     'connexion.titre' => 'Sign in',
     'connexion.bouton' => 'Sign in',
     'connexion.echec' => 'Incorrect email or password.',
+    'connexion.trop_de_tentatives' => 'Too many sign-in attempts. Try again in :minutes min.',
     'connexion.succes' => 'Hello :prenom, you are signed in.',
     'connexion.oubli' => 'Forgot your password?',
     'connexion.pas_de_compte' => 'No account yet?',

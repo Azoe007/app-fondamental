@@ -20,6 +20,7 @@ return [
     'connexion.titre' => 'Se connecter',
     'connexion.bouton' => 'Se connecter',
     'connexion.echec' => 'E-mail ou mot de passe incorrect.',
+    'connexion.trop_de_tentatives' => 'Trop de tentatives de connexion. Réessayez dans :minutes min.',
     'connexion.succes' => 'Bonjour :prenom, vous êtes connecté.',
     'connexion.oubli' => 'Mot de passe oublié ?',
     'connexion.pas_de_compte' => 'Pas encore de compte ?',
