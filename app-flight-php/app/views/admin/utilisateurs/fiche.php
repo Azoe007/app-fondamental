@@ -1,9 +1,11 @@
 <?php
 /**
- * Fiche d'un utilisateur (U-01) : infos, rôle, activation, livres (si auteur), historique du compte.
- * Les emprunts de l'utilisateur s'ajouteront ici avec EmpruntModel (I-12, Ayman).
+ * Fiche d'un utilisateur (U-01) : infos, rôle, activation, emprunts, livres (si auteur), historique du compte.
  *
  * @var array $utilisateur
+ * @var array $emprunts    10 derniers emprunts (EmpruntModel::filtrer, avec 'statut' calculé)
+ * @var int   $nbEmprunts  total des emprunts
+ * @var int   $nbEnCours   emprunts non rendus (retards compris)
  * @var array $livres      10 derniers livres (auteur / admin)
  * @var int   $nbLivres
  * @var array $historique  Journal::pour('utilisateur', id)
@@ -65,6 +67,45 @@ $actif = (int) $utilisateur['actif'] === 1;
                 <button type="submit" class="bouton"><?= e(t('admin.utilisateurs.reactiver')) ?></button>
             <?php endif; ?>
         </form>
+    <?php endif; ?>
+</section>
+
+<section aria-labelledby="titre-emprunts">
+    <h2 id="titre-emprunts"><?= e(t('admin.utilisateurs.emprunts', ['n' => $nbEmprunts])) ?></h2>
+    <?php if ($emprunts === []): ?>
+        <?php Flight::render('partials/etat_vide', ['titre' => t('admin.utilisateurs.aucun_emprunt'), 'texte' => '']); ?>
+    <?php else: ?>
+        <p><?= e(t('admin.utilisateurs.emprunts_en_cours', ['n' => $nbEnCours])) ?></p>
+        <table class="tableau tableau-cartes">
+            <caption class="visuellement-cache"><?= e(t('admin.utilisateurs.emprunts_legende')) ?></caption>
+            <thead>
+                <tr>
+                    <th scope="col"><?= e(t('livres.col.titre')) ?></th>
+                    <th scope="col"><?= e(t('admin.emprunt.emprunte_le')) ?></th>
+                    <th scope="col"><?= e(t('admin.emprunt.retour_prevu_le')) ?></th>
+                    <th scope="col"><?= e(t('admin.emprunt.rendu_le')) ?></th>
+                    <th scope="col"><?= e(t('admin.emprunt.statut')) ?></th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($emprunts as $emprunt): ?>
+                    <tr>
+                        <td data-label="<?= e(t('livres.col.titre')) ?>"><a href="/livres/<?= (int) $emprunt['livre_id'] ?>"><?= e($emprunt['livre_titre']) ?></a></td>
+                        <td data-label="<?= e(t('admin.emprunt.emprunte_le')) ?>"><?= e(date_courte($emprunt['emprunte_le'])) ?></td>
+                        <td data-label="<?= e(t('admin.emprunt.retour_prevu_le')) ?>"><?= e(date_courte($emprunt['retour_prevu_le'])) ?></td>
+                        <td data-label="<?= e(t('admin.emprunt.rendu_le')) ?>"><?= e(date_courte($emprunt['rendu_le'])) ?></td>
+                        <td data-label="<?= e(t('admin.emprunt.statut')) ?>">
+                            <span class="badge <?= $emprunt['statut'] === 'en_retard' ? 'badge-attention' : ($emprunt['statut'] === 'rendu' ? 'badge-neutre' : 'badge-succes') ?>">
+                                <?= e(t('admin.emprunt.statut_' . $emprunt['statut'])) ?>
+                            </span>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+        <?php if ($nbEmprunts > count($emprunts)): ?>
+            <p><a href="/admin/emprunts?<?= e(http_build_query(['q' => $utilisateur['email']])) ?>"><?= e(t('admin.utilisateurs.tous_ses_emprunts')) ?></a></p>
+        <?php endif; ?>
     <?php endif; ?>
 </section>
 

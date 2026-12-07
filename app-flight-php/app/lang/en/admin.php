@@ -37,6 +37,20 @@ return [
     'utilisateurs.flash_reactive' => ':nom\'s account was enabled.',
     'utilisateurs.notif_role' => 'Your role is now: :role.',
 
+    'utilisateurs.emprunts' => 'Loans (:n)',
+    'utilisateurs.emprunts_legende' => 'Latest loans of this user',
+    'utilisateurs.emprunts_en_cours' => 'Currently borrowed: :n',
+    'utilisateurs.aucun_emprunt' => 'No loans.',
+    'utilisateurs.tous_ses_emprunts' => 'See all their loans',
+
+    'emprunt.emprunte_le' => 'Borrowed on',
+    'emprunt.retour_prevu_le' => 'Due on',
+    'emprunt.rendu_le' => 'Returned on',
+    'emprunt.statut' => 'Status',
+    'emprunt.statut_en_cours' => 'On loan',
+    'emprunt.statut_en_retard' => 'Overdue',
+    'emprunt.statut_rendu' => 'Returned',
+
     'action.changer_role' => 'Role changed from :avant to :apres',
     'action.desactiver' => 'Account disabled',
     'action.reactiver' => 'Account enabled',

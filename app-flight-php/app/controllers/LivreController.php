@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace app\controllers;
 
+use app\models\EmpruntModel;
 use app\models\LivreModel;
 use app\services\Auth;
 use app\services\Flash;
@@ -136,9 +137,11 @@ class LivreController
             unset($ligne);
         }
 
-        // Nombre d'emprunts en cours du lecteur : fourni par EmpruntModel (I-12, Ayman) quand il sera livré.
-        // En attendant 0 : la limite de 3 est de toute façon revérifiée par E-01 au moment d'emprunter.
-        $peutEmprunter = Policy::peutEmprunter($livre, 0);
+        // Emprunts en cours du lecteur (retards compris) : même source que « Mes emprunts » (I-12)
+        $enCours = Auth::check()
+            ? (new EmpruntModel($this->app->db()))->compter(['utilisateur_id' => Auth::id(), 'statut' => 'en_cours'])
+            : 0;
+        $peutEmprunter = Policy::peutEmprunter($livre, $enCours);
 
         render_page('livres/fiche', [
             'livre' => $livre,
