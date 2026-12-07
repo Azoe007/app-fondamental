@@ -28,5 +28,21 @@ return [
     'deconnexion.succes' => 'You are signed out.',
     'session_expiree' => 'Your session has expired, please sign in again.',
 
+    'inscription.succes_verif' => 'Welcome :prenom! A confirmation email has been sent to :email.',
+    'inscription.echec_envoi' => 'The confirmation email could not be sent. Sign in, then use “Resend the link”.',
 
+    'verification.sujet' => 'Confirm your email address — Library',
+    'verification.bandeau' => 'Confirm your address :email to be able to borrow books (check your spam folder).',
+    'verification.renvoyer' => 'Resend the link',
+    'verification.renvoye' => 'A new confirmation link has been sent to :email.',
+    'verification.deja' => 'Your email address is already confirmed.',
+    'verification.trop' => 'Too many requests: please try again in a few minutes.',
+    'verification.echec_envoi' => 'The email could not be sent. Please try again later.',
+    'verification.invalide' => 'This link is invalid or has expired. Sign in to request a new one.',
+    'verification.succes' => 'Thank you, your email address is confirmed.',
+    'verification.mail_bonjour' => 'Hello :prenom,',
+    'verification.mail_texte' => 'To confirm your email address, click the button below. This link is valid for :heures hours and works only once.',
+    'verification.mail_bouton' => 'Confirm my address',
+    'verification.mail_lien' => 'If the button does not work, copy this link into your browser:',
+    'verification.mail_ignorer' => 'If you did not sign up, simply ignore this email.',
 ];

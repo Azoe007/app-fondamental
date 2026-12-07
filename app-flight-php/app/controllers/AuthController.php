@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace app\controllers;
 
+use app\models\JetonModel;
 use app\models\TentativeConnexionModel;
 use app\models\UtilisateurModel;
 use app\services\Auth;
 use app\services\Flash;
 use app\services\Journal;
+use app\services\Mailer;
 use app\services\Validator;
 use Flight;
 use flight\Engine;
@@ -20,11 +22,18 @@ class AuthController
 {
     private UtilisateurModel $utilisateurs;
     private TentativeConnexionModel $tentatives;
+    private JetonModel $jetons;
+
+    /** Validité du lien de vérification d'e-mail : 24 h. */
+    private const DUREE_VERIFICATION = 24 * 3600;
+    /** Au plus 3 liens de vérification par quart d'heure (contre l'envoi massif d'e-mails). */
+    private const MAX_RENVOIS = 3;
 
     public function __construct(private Engine $app)
     {
         $this->utilisateurs = new UtilisateurModel($app->db());
         $this->tentatives = new TentativeConnexionModel($app->db());
+        $this->jetons = new JetonModel($app->db());
     }
 
     // GET /inscription
@@ -75,8 +84,64 @@ class AuthController
         );
         Journal::log('creer', 'utilisateur', $id, ['source' => 'inscription']);
 
-        Flash::succes(t('auth.inscription.succes', ['prenom' => trim($donnees['prenom'])]));
+        // A-04 : lien de vérification envoyé par e-mail
+        $prenom = trim($donnees['prenom']);
+        $email = trim($donnees['email']);
+        if ($this->envoyerLienVerification($id, $prenom, $email)) {
+            Flash::succes(t('auth.inscription.succes_verif', ['prenom' => $prenom, 'email' => $email]));
+        } else {
+            Flash::succes(t('auth.inscription.succes', ['prenom' => $prenom]));
+            Flash::erreur(t('auth.inscription.echec_envoi'));
+        }
         $this->app->redirect('/connexion');
+    }
+
+    // GET /verifier-email/@jeton : clic sur le lien reçu par e-mail
+    public function verifierEmail(string $jeton): void
+    {
+        $ligne = $this->jetons->consommer($jeton, 'verif_email');
+        if ($ligne === null) {
+            Flash::erreur(t('auth.verification.invalide'));
+            $this->app->redirect(Auth::check() ? '/' : '/connexion');
+            return;
+        }
+
+        $this->utilisateurs->marquerEmailVerifie((int) $ligne['utilisateur_id']);
+        Journal::log('verifier_email', 'utilisateur', (int) $ligne['utilisateur_id']);
+        Flash::succes(t('auth.verification.succes'));
+        $this->app->redirect(Auth::check() ? '/' : '/connexion');
+    }
+
+    // POST /verifier-email/renvoyer : bouton « Renvoyer le lien » du bandeau (utilisateur connecté)
+    public function renvoyerVerification(): void
+    {
+        $utilisateur = Auth::user();
+        if ($utilisateur['email_verifie_le'] !== null) {
+            Flash::info(t('auth.verification.deja'));
+        } elseif ($this->jetons->compterRecents((int) $utilisateur['id'], 'verif_email', 15) >= self::MAX_RENVOIS) {
+            Flash::erreur(t('auth.verification.trop'));
+        } elseif ($this->envoyerLienVerification((int) $utilisateur['id'], $utilisateur['prenom'], $utilisateur['email'])) {
+            Flash::succes(t('auth.verification.renvoye', ['email' => $utilisateur['email']]));
+        } else {
+            Flash::erreur(t('auth.verification.echec_envoi'));
+        }
+        $this->app->redirect('/');
+    }
+
+    /**
+     * Crée un jeton de vérification et envoie le lien par e-mail. false si l'envoi a échoué.
+     */
+    private function envoyerLienVerification(int $id, string $prenom, string $email): bool
+    {
+        $jeton = $this->jetons->creer($id, 'verif_email', self::DUREE_VERIFICATION);
+        $lien = rtrim(Flight::get('config')['url'], '/') . '/verifier-email/' . $jeton;
+        $html = $this->app->view()->fetch('emails/verification', [
+            'prenom' => $prenom,
+            'lien' => $lien,
+            'heures' => self::DUREE_VERIFICATION / 3600,
+        ]);
+
+        return Mailer::envoyer($email, t('auth.verification.sujet'), $html);
     }
 
     // GET /connexion

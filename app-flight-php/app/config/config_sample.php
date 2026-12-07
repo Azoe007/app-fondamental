@@ -65,14 +65,29 @@ return [
 	'mode' => 'dev',
 	'langue' => 'fr', // 'fr' or 'en'
 
-	// Utilisateur « faux » renvoyé par le bouchon Auth (I-10), tant que la connexion n'existe pas.
-	// Changer 'role' (lecteur / auteur / admin) pour tester chaque rôle, ou mettre null pour un visiteur.
-	//'dev_user' => null,  //['id' => 1, 'prenom' => 'Ayman', 'role' => 'admin', 'email_verifie_le' => '2024-01-01 12:00:00'],
-
 	// Durées de session en secondes (utilisées en A-02) : 30 min d'inactivité, 8 h maximum
 	'session' => [
 		'inactivite' => 1800,
 		'duree_max' => 28800,
+	],
+
+	// Adresse de l'application : sert à construire les liens envoyés par e-mail
+	'url' => 'http://localhost:8000',
+
+	// Envoi des e-mails (A-04), avec PHPMailer
+	//   'transport' => 'fichier' : aucun envoi, chaque e-mail est écrit dans app/log/mails/
+	//   'transport' => 'smtp'    : vrai envoi. Gmail : smtp.gmail.com, port 587, 'tls',
+	//                              utilisateur = votre adresse Gmail, mot de passe = mot de passe D'APPLICATION (16 caractères)
+	// Ne JAMAIS écrire le vrai mot de passe ici : seulement dans votre config.php (ignoré par Git).
+	'mail' => [
+		'transport' => 'fichier',
+		'hote' => 'smtp.gmail.com',
+		'port' => 587,
+		'securite' => 'tls',
+		'utilisateur' => '',
+		'mot_de_passe' => '',
+		'expediteur' => '',          // vide = l'adresse 'utilisateur'
+		'nom_expediteur' => 'Bibliothèque',
 	],
 
 	/**************************************

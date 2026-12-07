@@ -4,7 +4,8 @@
     "flightphp/core": "^3.19",
     "tracy/tracy": "^2.12",
     "flightphp/tracy-extensions": "^0.3.0",
-    "flightphp/session": "^0.3.1"
+    "flightphp/session": "^0.3.1",
+    "phpmailer/phpmailer": "^7.5"
   },
   "autoload": {
     "classmap": [

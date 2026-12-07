@@ -37,6 +37,8 @@ $router->post('/inscription', [AuthController::class, 'inscrire']);
 $router->get('/connexion', [AuthController::class, 'formulaireConnexion']);
 $router->post('/connexion', [AuthController::class, 'connecter']);
 $router->post('/deconnexion', [AuthController::class, 'deconnecter'])->addMiddleware(new ConnecteMiddleware($app));
+$router->get('/verifier-email/@jeton:[a-f0-9]+', [AuthController::class, 'verifierEmail']); // public : lien de l'e-mail
+$router->post('/verifier-email/renvoyer', [AuthController::class, 'renvoyerVerification'])->addMiddleware(new ConnecteMiddleware($app));
 
 /* ===== Profil & paramètres — Ayman ===== */
 

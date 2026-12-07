@@ -26,6 +26,7 @@
 
     <main id="contenu" class="principal" tabindex="-1">
         <?php Flight::render('partials/fil_ariane', ['filAriane' => $filAriane]); ?>
+        <?php Flight::render('partials/bandeau_verification'); ?>
         <?php Flight::render('partials/flash'); ?>
 
         <h1><?= e($titre) ?></h1>

@@ -28,4 +28,21 @@ return [
     'deconnexion.succes' => 'Vous êtes déconnecté.',
     'session_expiree' => 'Votre session a expiré, reconnectez-vous.',
 
+    'inscription.succes_verif' => 'Bienvenue :prenom ! Un e-mail de confirmation a été envoyé à :email.',
+    'inscription.echec_envoi' => 'L\'e-mail de confirmation n\'a pas pu être envoyé. Connectez-vous puis utilisez « Renvoyer le lien ».',
+
+    'verification.sujet' => 'Confirmez votre adresse e-mail — Bibliothèque',
+    'verification.bandeau' => 'Confirmez votre adresse :email pour pouvoir emprunter (pensez à regarder vos courriers indésirables).',
+    'verification.renvoyer' => 'Renvoyer le lien',
+    'verification.renvoye' => 'Un nouveau lien de confirmation a été envoyé à :email.',
+    'verification.deja' => 'Votre adresse e-mail est déjà confirmée.',
+    'verification.trop' => 'Trop de demandes : réessayez dans quelques minutes.',
+    'verification.echec_envoi' => 'L\'e-mail n\'a pas pu être envoyé. Réessayez plus tard.',
+    'verification.invalide' => 'Ce lien n\'est pas valide ou a expiré. Connectez-vous pour en demander un nouveau.',
+    'verification.succes' => 'Merci, votre adresse e-mail est confirmée.',
+    'verification.mail_bonjour' => 'Bonjour :prenom,',
+    'verification.mail_texte' => 'Pour confirmer votre adresse e-mail, cliquez sur le bouton ci-dessous. Ce lien est valable :heures heures et ne fonctionne qu\'une seule fois.',
+    'verification.mail_bouton' => 'Confirmer mon adresse',
+    'verification.mail_lien' => 'Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :',
+    'verification.mail_ignorer' => 'Si vous n\'êtes pas à l\'origine de cette inscription, ignorez simplement cet e-mail.',
 ];

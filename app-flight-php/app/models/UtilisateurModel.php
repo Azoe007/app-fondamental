@@ -56,4 +56,17 @@ class UtilisateurModel
 
         return $requete->fetch() ?: null;
     }
+
+    /**
+     * Marque l'adresse e-mail comme vérifiée (A-04). Sans effet si elle l'est déjà.
+     */
+    public function marquerEmailVerifie(int $id): void
+    {
+        $maintenant = gmdate('Y-m-d H:i:s');
+        $requete = $this->db->prepare(
+            'UPDATE utilisateur SET email_verifie_le = :maintenant, maj_le = :maintenant
+             WHERE id = :id AND email_verifie_le IS NULL'
+        );
+        $requete->execute(['maintenant' => $maintenant, 'id' => $id]);
+    }
 }
