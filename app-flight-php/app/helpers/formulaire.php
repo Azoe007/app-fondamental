@@ -50,6 +50,14 @@ function erreur(string $champ): ?string
 }
 
 /**
+ * Toutes les erreurs du formulaire précédent (pour le récapitulatif en haut du formulaire).
+ */
+function erreurs(): array
+{
+    return formulaire_precedent()['erreurs'];
+}
+
+/**
  * Lit une seule fois les erreurs et la saisie gardées en session, puis les efface.
  */
 function formulaire_precedent(): array
