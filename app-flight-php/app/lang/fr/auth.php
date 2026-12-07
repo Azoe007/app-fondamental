@@ -30,6 +30,11 @@ return [
 
     'inscription.succes_verif' => 'Bienvenue :prenom ! Un e-mail de confirmation a été envoyé à :email.',
     'inscription.echec_envoi' => 'L\'e-mail de confirmation n\'a pas pu être envoyé. Connectez-vous puis utilisez « Renvoyer le lien ».',
+    'inscription.existant_sujet' => 'Tentative d\'inscription avec votre adresse — Bibliothèque',
+    'inscription.existant_texte' => 'Quelqu\'un vient d\'essayer de créer un compte avec votre adresse e-mail, mais vous en avez déjà un. Aucun nouveau compte n\'a été créé.',
+    'inscription.existant_connexion' => 'Me connecter',
+    'inscription.existant_oubli' => 'Mot de passe oublié ? Choisissez-en un nouveau :',
+    'inscription.existant_ignorer' => 'Si ce n\'était pas vous, ignorez cet e-mail : votre compte n\'a pas été modifié.',
 
     'verification.sujet' => 'Confirmez votre adresse e-mail — Bibliothèque',
     'verification.bandeau' => 'Confirmez votre adresse :email pour pouvoir emprunter (pensez à regarder vos courriers indésirables).',

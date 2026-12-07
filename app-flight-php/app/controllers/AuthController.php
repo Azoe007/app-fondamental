@@ -62,7 +62,8 @@ class AuthController
         $erreurs = Validator::valider($saisie, [
             'prenom' => 'requis|max:100',
             'nom' => 'requis|max:100',
-            'email' => 'requis|email|max:190|unique:utilisateur,email',
+            // pas de règle « unique » : dire « adresse déjà utilisée » révélerait qu'un compte existe (voir plus bas)
+            'email' => 'requis|email|max:190',
             'mot_de_passe' => 'requis|min:8|max:72|confirme',
         ], [
             'prenom' => t('auth.champ.prenom'),
@@ -79,6 +80,26 @@ class AuthController
         }
 
         $donnees = Validator::filtrer($saisie, ['prenom', 'nom', 'email']);
+        $prenom = trim($donnees['prenom']);
+        $email = trim($donnees['email']);
+
+        // Adresse déjà inscrite : même réponse qu'une inscription réussie (on ne révèle pas que le compte existe).
+        // Le titulaire de l'adresse est prévenu par e-mail et peut se connecter ou changer son mot de passe.
+        $existant = $this->utilisateurs->trouverParEmailMemeSupprime($email);
+        if ($existant !== null) {
+            if ($existant['supprime_le'] === null && (int) $existant['actif'] === 1) {
+                $html = $this->app->view()->fetch('emails/compte_existant', [
+                    'prenom' => $existant['prenom'],
+                    'lienConnexion' => rtrim(Flight::get('config')['url'], '/') . '/connexion',
+                    'lienOubli' => rtrim(Flight::get('config')['url'], '/') . '/mot-de-passe-oublie',
+                ]);
+                Mailer::envoyer($email, t('auth.inscription.existant_sujet'), $html);
+            }
+            Flash::succes(t('auth.inscription.succes_verif', ['prenom' => $prenom, 'email' => $email]));
+            $this->app->redirect('/connexion');
+            return;
+        }
+
         $id = $this->utilisateurs->creer(
             trim($donnees['prenom']),
             trim($donnees['nom']),
@@ -88,8 +109,6 @@ class AuthController
         Journal::log('creer', 'utilisateur', $id, ['source' => 'inscription']);
 
         // A-04 : lien de vérification envoyé par e-mail
-        $prenom = trim($donnees['prenom']);
-        $email = trim($donnees['email']);
         if ($this->envoyerLienVerification($id, $prenom, $email)) {
             Flash::succes(t('auth.inscription.succes_verif', ['prenom' => $prenom, 'email' => $email]));
         } else {

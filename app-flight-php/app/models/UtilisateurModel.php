@@ -47,6 +47,17 @@ class UtilisateurModel
     }
 
     /**
+     * Compte ayant cet e-mail, même supprimé (l'adresse reste prise : index unique), ou null.
+     */
+    public function trouverParEmailMemeSupprime(string $email): ?array
+    {
+        $requete = $this->db->prepare('SELECT * FROM utilisateur WHERE email = :email');
+        $requete->execute(['email' => $email]);
+
+        return $requete->fetch() ?: null;
+    }
+
+    /**
      * Compte non supprimé ayant cet id, ou null.
      */
     public function trouverParId(int $id): ?array

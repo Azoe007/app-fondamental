@@ -30,6 +30,11 @@ return [
 
     'inscription.succes_verif' => 'Welcome :prenom! A confirmation email has been sent to :email.',
     'inscription.echec_envoi' => 'The confirmation email could not be sent. Sign in, then use “Resend the link”.',
+    'inscription.existant_sujet' => 'Sign-up attempt with your address — Library',
+    'inscription.existant_texte' => 'Someone just tried to create an account with your email address, but you already have one. No new account was created.',
+    'inscription.existant_connexion' => 'Sign in',
+    'inscription.existant_oubli' => 'Forgot your password? Choose a new one:',
+    'inscription.existant_ignorer' => 'If this was not you, ignore this email: your account has not been changed.',
 
     'verification.sujet' => 'Confirm your email address — Library',
     'verification.bandeau' => 'Confirm your address :email to be able to borrow books (check your spam folder).',
