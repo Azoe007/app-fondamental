@@ -104,20 +104,20 @@ Chaque vérification devient disponible **dès que les tâches du besoin sont �
 
 | ID | Tâche | Qui | Dépend de | Estim. | Statut | Réel | Notes |
 |---|---|---|---|---|---|---|---|
-| V-B1 | Vérifier besoin 1 · Authentification | Tahina | A-01…A-05 | 0,8 h | ⬜ | | |
-| V-B2 | Vérifier besoin 2 · Autorisation | Tahina | Z-01, E-02 | 0,8 h | ⬜ | | |
-| V-B9 | Vérifier besoin 9 · Profil et paramètres | Tahina | P-01…P-04 | 0,8 h | ⬜ | | |
-| V-B10 | Vérifier besoin 10 · Retour utilisateur | Tahina | R-01, L-02 | 0,8 h | ⬜ | | |
-| V-SEC | Vérifier la sécurité transverse | Tahina | file Ayman terminée | 0,9 h | ⬜ | | |
-| V-B3 | Vérifier besoin 3 · Navigation | Ayman | N-01 | 0,8 h | ⬜ | | |
-| V-B4 | Vérifier besoin 4 · Liste | Ayman | L-01, L-02, U-01 | 0,8 h | ⬜ | | |
-| V-B5 | Vérifier besoin 5 · Détail | Ayman | D-01 | 0,8 h | ⬜ | | |
-| V-B6 | Vérifier besoin 6 · Formulaire | Ayman | F-01 | 0,8 h | ⬜ | | |
-| V-B7 | Vérifier besoin 7 · Suppression | Ayman | S-01, S-02 | 0,8 h | ⬜ | | |
-| V-B8 | Vérifier besoin 8 · Tableau de bord | Ayman | T-02, T-03 | 0,7 h | ⬜ | | |
-| V-01a | Audit des routes de la file Tahina | Ayman | file Tahina terminée | 3,2 h (2–5) | ⬜ | | |
-| V-01t | Audit des routes de la file Ayman | Tahina | file Ayman terminée | 3,2 h (2–5) | ⬜ | | |
-| V-02 | Test avec 100 000 livres | Tahina | L-02, D-01, T-02 | 2,4 h (1,5–5) | ⬜ | | |
+| V-B1 | Vérifier besoin 1 · Authentification | Tahina | A-01…A-05 | 0,8 h | ✅ | | 07/12 ; FIX-01, FIX-05 |
+| V-B2 | Vérifier besoin 2 · Autorisation | Tahina | Z-01, E-02 | 0,8 h | ✅ | | 07/12 |
+| V-B9 | Vérifier besoin 9 · Profil et paramètres | Tahina | P-01…P-04 | 0,8 h | ✅ | | 07/12 ; FIX-03 |
+| V-B10 | Vérifier besoin 10 · Retour utilisateur | Tahina | R-01, L-02 | 0,8 h | ✅ | | 07/12 ; 1 case à voir au navigateur (V-03) |
+| V-SEC | Vérifier la sécurité transverse | Tahina | file Ayman terminée | 0,9 h | ✅ | | 07/12 ; 8/8 |
+| V-B3 | Vérifier besoin 3 · Navigation | Ayman | N-01 | 0,8 h | ✅ | | 07/12 |
+| V-B4 | Vérifier besoin 4 · Liste | Ayman | L-01, L-02, U-01 | 0,8 h | ✅ | | 07/12 ; 2 cases à voir au navigateur (V-03) |
+| V-B5 | Vérifier besoin 5 · Détail | Ayman | D-01 | 0,8 h | ✅ | | 07/12 |
+| V-B6 | Vérifier besoin 6 · Formulaire | Ayman | F-01 | 0,8 h | ✅ | | 07/12 ; FIX-04 |
+| V-B7 | Vérifier besoin 7 · Suppression | Ayman | S-01, S-02 | 0,8 h | ✅ | | 07/12 |
+| V-B8 | Vérifier besoin 8 · Tableau de bord | Ayman | T-02, T-03 | 0,7 h | ✅ | | 07/12 ; rendu des graphiques à voir au navigateur (V-03) |
+| V-01a | Audit des routes de la file Tahina | Ayman | file Tahina terminée | 3,2 h (2–5) | ✅ | | 07/12 ; script + parcours de tous les liens : aucune 404 ; FIX-02 |
+| V-01t | Audit des routes de la file Ayman | Tahina | file Ayman terminée | 3,2 h (2–5) | ✅ | | 07/12 ; script conforme sur toutes les routes |
+| V-02 | Test avec 100 000 livres | Tahina | L-02, D-01, T-02 | 2,4 h (1,5–5) | ✅ | | 07/12 ; tout < 0,4 s (catalogue 0,06 s, page 2 500 0,39 s, recherche 0,2 s, tableau de bord 0,05 s) ; aucun index à ajouter |
 | UI-02 | Design : passe finale sur toutes les pages | Claude | les deux files terminées | — | ⬜ | | |
 | V-03 | Test accessibilité & responsive | Tahina | UI-02 | 2,0 h (1–3) | ⬜ | | |
 | V-05 | README d'installation + comptes de test | Ayman | file Ayman terminée | 1,1 h (0,5–2) | ⬜ | | |
@@ -129,7 +129,11 @@ Toute anomalie trouvée en vérification → une ligne ici. On l'estime aussi, e
 
 | ID | Problème | Trouvé dans | Qui | Estim. | Statut | Réel |
 |---|---|---|---|---|---|---|
-| FIX-01 | | | | | ⬜ | |
+| FIX-01 | `app/config/config.php` local obsolète : pas de `mail`, `url`, `langue`, et `dev_user` encore présent → tout envoi d'e-mail plante. Chacun recopie les sections manquantes depuis `config_sample.php` (fichier hors Git). Tahina : fait | V-B1 | Les deux | 0,2 h | 🟨 | |
+| FIX-02 | `app/cli/audit_routes.php` utilise `mb_str_pad()` (PHP 8.3+) alors que le projet vise PHP 8.2 : erreur fatale. Remplacé par une petite fonction `colonne()` — corrigé en local, à commiter | V-01a / V-01t | Ayman | 0,2 h | 🟨 | |
+| FIX-03 | Pages 403 / 404 / 500 écrites en dur en français : restaient en français avec la langue `en`. Textes FR / EN dans chaque page, langue lue sans risque (français si la base est en panne) — corrigé en local, à commiter | V-B9 | Ayman | 0,5 h | 🟨 | |
+| FIX-04 | Double envoi du formulaire livre bloqué seulement par le JavaScript : deux POST identiques créaient deux livres. Côté serveur, un envoi identique dans les 30 s renvoie vers le livre déjà créé — corrigé en local, à commiter | V-B6 | Tahina | 0,5 h | 🟨 | |
+| FIX-05 | L'inscription répondait « adresse déjà utilisée » : révèle qu'un compte existe. Même réponse qu'une inscription réussie, et le titulaire reçoit un e-mail (`emails/compte_existant.php`) — corrigé en local, à commiter | V-B1 | Ayman | 0,8 h | 🟨 | |
 
 ---
 
