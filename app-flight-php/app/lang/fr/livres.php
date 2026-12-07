@@ -80,6 +80,7 @@ return [
     'erreur.exemplaires_empruntes' => 'Le nombre d\'exemplaires ne peut pas être inférieur aux :n exemplaire(s) actuellement emprunté(s).',
 
     'flash.cree' => 'Le livre « :titre » a été créé.',
+    'flash.deja_cree' => 'Le livre « :titre » venait déjà d\'être créé : il n\'a pas été ajouté une seconde fois.',
     'flash.modifie' => 'Le livre « :titre » a été modifié.',
     'flash.aucune_modification' => 'Aucune modification à enregistrer.',
     'flash.supprime' => 'Le livre « :titre » a été placé dans la corbeille.',

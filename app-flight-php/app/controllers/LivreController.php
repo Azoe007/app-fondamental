@@ -23,6 +23,10 @@ class LivreController
     private const SESSION_RETOUR = 'catalogue_retour';
     /** Clé de session : dernier livre mis à la corbeille par cet utilisateur (bouton « Annuler »). */
     private const SESSION_ANNULATION = 'suppression_annulable';
+    /** Clé de session : empreinte du dernier livre créé, pour ignorer un second envoi identique (double clic). */
+    private const SESSION_DERNIERE_CREATION = 'derniere_creation_livre';
+    /** Pendant ce délai (secondes), un envoi identique au précédent n'est pas recréé. */
+    private const DELAI_DOUBLE_ENVOI = 30;
 
     private LivreModel $livres;
 
@@ -192,7 +196,22 @@ class LivreController
         }
 
         $donnees = $this->donneesAEnregistrer($saisie);
+
+        // Double envoi (double clic, JavaScript désactivé, renvoi du navigateur) : même saisie juste après
+        // une création → on ne recrée pas le livre, on renvoie vers celui déjà créé.
+        $session = $this->app->session();
+        $empreinte = hash('sha256', json_encode($donnees, JSON_THROW_ON_ERROR));
+        $derniere = $session->get(self::SESSION_DERNIERE_CREATION);
+        if (is_array($derniere) && $derniere['empreinte'] === $empreinte
+            && time() - $derniere['le'] < self::DELAI_DOUBLE_ENVOI
+            && $this->livres->trouver((int) $derniere['id']) !== null) {
+            Flash::info(t('livres.flash.deja_cree', ['titre' => $donnees['titre']]));
+            $this->app->redirect('/livres/' . (int) $derniere['id']);
+            return;
+        }
+
         $id = $this->livres->creer($donnees);
+        $session->set(self::SESSION_DERNIERE_CREATION, ['empreinte' => $empreinte, 'id' => $id, 'le' => time()]);
         Journal::log('creer', 'livre', $id, ['titre' => $donnees['titre'], 'statut' => $donnees['statut']]);
         Flash::succes(t('livres.flash.cree', ['titre' => $donnees['titre']]));
         $this->app->redirect('/livres/' . $id);

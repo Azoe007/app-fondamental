@@ -80,6 +80,7 @@ return [
     'erreur.exemplaires_empruntes' => 'The number of copies cannot be lower than the :n copy(ies) currently borrowed.',
 
     'flash.cree' => 'The book “:titre” was created.',
+    'flash.deja_cree' => 'The book “:titre” had just been created: it was not added a second time.',
     'flash.modifie' => 'The book “:titre” was updated.',
     'flash.aucune_modification' => 'Nothing to save.',
     'flash.supprime' => 'The book “:titre” was moved to the trash.',
