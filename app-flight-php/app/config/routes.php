@@ -20,6 +20,7 @@ use app\controllers\ProfilController;
 use app\controllers\AccueilController;
 use app\controllers\CorbeilleController;
 use app\controllers\DashboardController;
+use app\controllers\JournalController;
 use app\controllers\LivreController;
 use app\controllers\UtilisateurAdminController;
 
@@ -115,4 +116,6 @@ $router->group('/admin', function (Router $router) {
     $router->post('/corbeille/@id:[0-9]+/restaurer', [CorbeilleController::class, 'restaurer']);
     $router->get('/corbeille/@id:[0-9]+/supprimer', [CorbeilleController::class, 'confirmer']);
     $router->post('/corbeille/@id:[0-9]+/supprimer', [CorbeilleController::class, 'supprimer']);
+
+    $router->get('/journal', [JournalController::class, 'liste']);
 }, [new ConnecteMiddleware($app), new RoleMiddleware($app, ['admin'])]);

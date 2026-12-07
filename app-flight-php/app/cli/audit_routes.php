@@ -94,6 +94,8 @@ $cas = [
     ['GET', '/admin/utilisateurs', 'connexion', 'interdit', 'interdit', 'ok'],
     ['GET', '/admin/utilisateurs/1', 'connexion', 'interdit', 'interdit', 'ok'],
     ['GET', '/admin/corbeille', 'connexion', 'interdit', 'interdit', 'ok'],
+    ['GET', '/admin/journal', 'connexion', 'interdit', 'interdit', 'ok'],
+    ['GET', '/admin/journal?entite=livre&q=biblio', 'connexion', 'interdit', 'interdit', 'ok'],
     ['GET', '/mes-emprunts', 'connexion', 'ok', 'ok', 'ok'],
     ['GET', '/profil', 'connexion', 'ok', 'ok', 'ok'],
     ['GET', '/parametres', 'connexion', 'ok', 'ok', 'ok'],
@@ -132,9 +134,6 @@ function colonne(string $texte, int $largeur): string
 {
     return $texte . str_repeat(' ', max(0, $largeur - mb_strlen($texte)));
 }
-
-// Routes prévues mais pas encore écrites : signalées, pas testées
-$aVenir = ['/admin/journal'];
 
 // --- Petit client HTTP (une session = un fichier de cookies) ------------------------
 function appeler(string $methode, string $url, string $cookies, array $donnees = []): array
@@ -240,7 +239,6 @@ $csrfOk = $code === 403;
 $erreurs += $csrfOk ? 0 : 1;
 printf("\nPOST sans jeton CSRF (admin) : %s (HTTP %d)\n", $csrfOk ? '✔ refusé' : '✖ ACCEPTÉ', $code);
 
-echo "\nPrévues, pas encore écrites (non testées) : ", implode(', ', $aVenir), "\n";
 echo $erreurs === 0 ? "\n✔ Toutes les routes sont conformes.\n" : "\n✖ $erreurs écart(s) à corriger.\n";
 
 foreach ($sessions as $fichier) {

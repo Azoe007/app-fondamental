@@ -1,6 +1,6 @@
 <?php
 
-// Administration : utilisateurs, corbeille — Tahina
+// Administration : utilisateurs, corbeille, journal — Tahina
 return [
     'col_actions' => 'Actions',
     'inconnu' => 'inconnu',
@@ -73,4 +73,38 @@ return [
     'corbeille.refus_historique' => 'Suppression définitive impossible : ce livre a :n emprunt(s) dans son historique.',
     'corbeille.flash_restaure' => 'Le livre « :titre » a été restauré.',
     'corbeille.flash_supprime' => 'Le livre « :titre » a été supprimé définitivement.',
+
+    'journal.titre' => 'Journal',
+    'journal.intro' => 'Toutes les actions d\'écriture importantes : qui a fait quoi, et quand. Les lignes ne sont jamais modifiées ni effacées.',
+    'journal.filtre_q' => 'Fait par (nom ou e-mail)',
+    'journal.col_date' => 'Date',
+    'journal.col_qui' => 'Fait par',
+    'journal.col_action' => 'Action',
+    'journal.col_element' => 'Élément',
+    'journal.col_details' => 'Détails',
+    'journal.element' => ':entite n° :id',
+    'journal.nom_element' => '« :nom »',
+    'journal.systeme' => 'Système',
+    'journal.champs' => 'champs : :champs',
+    'journal.annulation' => 'annulation d\'une suppression',
+    'journal.vide' => 'Aucune action ne correspond.',
+    'journal.vide_texte' => 'Les créations, modifications, suppressions et emprunts apparaîtront ici.',
+    'journal.entite.livre' => 'Livre',
+    'journal.entite.categorie' => 'Catégorie',
+    'journal.entite.utilisateur' => 'Utilisateur',
+    'journal.action.creer' => 'Création',
+    'journal.action.modifier' => 'Modification',
+    'journal.action.supprimer' => 'Suppression',
+    'journal.action.restaurer' => 'Restauration',
+    'journal.action.supprimer_definitivement' => 'Suppression définitive',
+    'journal.action.emprunter' => 'Emprunt',
+    'journal.action.rendre' => 'Retour',
+    'journal.action.changer_role' => 'Changement de rôle',
+    'journal.action.desactiver' => 'Désactivation du compte',
+    'journal.action.reactiver' => 'Réactivation du compte',
+    'journal.action.changer_mdp' => 'Changement de mot de passe',
+    'journal.action.reinitialiser_mdp' => 'Réinitialisation du mot de passe',
+    'journal.action.changer_email' => 'Changement d\'e-mail',
+    'journal.action.verifier_email' => 'Vérification de l\'e-mail',
+    'journal.action.modifier_parametres' => 'Modification des paramètres',
 ];

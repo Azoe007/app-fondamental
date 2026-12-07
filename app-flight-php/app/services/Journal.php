@@ -14,6 +14,9 @@ use Flight;
  */
 class Journal
 {
+    /** Entités proposées dans le filtre de /admin/journal. */
+    public const ENTITES = ['livre', 'categorie', 'utilisateur'];
+
     /**
      * Enregistre une action de l'utilisateur connecté (Auth::id(), null si visiteur).
      *
@@ -63,5 +66,78 @@ class Journal
         }
 
         return $lignes;
+    }
+
+    /**
+     * Nombre de lignes du journal pour ces filtres (même WHERE que lister()).
+     *
+     * @param array $filtres entite, action, q (nom ou e-mail de l'auteur de l'action)
+     */
+    public static function compter(array $filtres): int
+    {
+        [$where, $parametres] = self::conditions($filtres);
+        $requete = Flight::db()->prepare(
+            "SELECT COUNT(*) FROM journal j LEFT JOIN utilisateur u ON u.id = j.utilisateur_id $where"
+        );
+        $requete->execute($parametres);
+
+        return (int) $requete->fetchColumn();
+    }
+
+    /**
+     * Une page du journal, de la plus récente à la plus ancienne (mêmes colonnes que pour()).
+     */
+    public static function lister(array $filtres, int $limite, int $offset): array
+    {
+        [$where, $parametres] = self::conditions($filtres);
+        $requete = Flight::db()->prepare(
+            "SELECT j.id, j.action, j.entite, j.entite_id, j.details, j.cree_le, j.utilisateur_id,
+                    CASE WHEN u.id IS NULL THEN NULL ELSE u.prenom || ' ' || u.nom END AS utilisateur
+             FROM journal j
+             LEFT JOIN utilisateur u ON u.id = j.utilisateur_id
+             $where
+             ORDER BY j.id DESC
+             LIMIT :limite OFFSET :offset"
+        );
+        foreach ($parametres as $cle => $valeur) {
+            $requete->bindValue($cle, $valeur);
+        }
+        $requete->bindValue('limite', max(1, $limite), \PDO::PARAM_INT);
+        $requete->bindValue('offset', max(0, $offset), \PDO::PARAM_INT);
+        $requete->execute();
+
+        $lignes = $requete->fetchAll();
+        foreach ($lignes as &$ligne) {
+            $ligne['details'] = $ligne['details'] === null ? [] : (json_decode($ligne['details'], true) ?: []);
+        }
+
+        return $lignes;
+    }
+
+    /** Actions présentes dans le journal (pour le filtre), par ordre alphabétique. */
+    public static function actions(): array
+    {
+        return Flight::db()->query('SELECT DISTINCT action FROM journal ORDER BY action')->fetchAll(\PDO::FETCH_COLUMN);
+    }
+
+    /** WHERE commun à compter() et lister(). Les valeurs passent toujours par des paramètres. */
+    private static function conditions(array $filtres): array
+    {
+        $conditions = [];
+        $parametres = [];
+        if (($filtres['entite'] ?? null) !== null) {
+            $conditions[] = 'j.entite = :entite';
+            $parametres['entite'] = $filtres['entite'];
+        }
+        if (($filtres['action'] ?? null) !== null) {
+            $conditions[] = 'j.action = :action';
+            $parametres['action'] = $filtres['action'];
+        }
+        if (($filtres['q'] ?? '') !== '') {
+            $conditions[] = "(u.prenom || ' ' || u.nom LIKE :q OR u.email LIKE :q)";
+            $parametres['q'] = '%' . $filtres['q'] . '%';
+        }
+
+        return [$conditions === [] ? '' : 'WHERE ' . implode(' AND ', $conditions), $parametres];
     }
 }
