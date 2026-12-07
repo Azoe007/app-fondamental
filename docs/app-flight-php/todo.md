@@ -80,7 +80,7 @@ on ne touche qu'à **ses** fichiers ([contrats.md §3](contrats.md#3-qui-possèd
 | P-02 | Changement de mot de passe | P-01 | 1,7 h (1–3) | faible | 9 | 🟦 | | ancien obligatoire ; autres appareils déconnectés, on reste connecté ici |
 | P-03 | Changement d'e-mail | P-02, A-04 | 2,2 h (1,5–4) | moyen | 9 | 🟦 | | lien à la nouvelle adresse, info à l'ancienne ; adresse inchangée avant le clic |
 | P-04 | Paramètres : langue, éléments par page, notifications | P-01 | 3,2 h (2–5) | moyen | 9 | 🟦 | | en base, effet immédiat (catalogue, Mes emprunts, langue) |
-| R-01 | Notifications in-app (vrai `Notifier`) | P-04, A-04, I-12 | 4,8 h (3–8) | élevé | 10 | ⬜ | | |
+| R-01 | Notifications in-app (vrai `Notifier`) | P-04, A-04, I-12 | 4,8 h (3–8) | élevé | 10 | 🟦 | | compteur dans le menu, e-mail si activé, rappels J-2 et retards par `php app/cli/rappels.php` (sans doublon) |
 
 ### File Tahina — Catalogue & pilotage
 

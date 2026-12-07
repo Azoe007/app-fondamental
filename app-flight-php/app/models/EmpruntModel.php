@@ -159,6 +159,25 @@ class EmpruntModel {
     }
 
     /**
+     * Emprunts non rendus dont le retour est prévu avant $limite (R-01, script des rappels).
+     * Chaque ligne : id, utilisateur_id, retour_prevu_le, livre_titre, langue (celle du lecteur).
+     */
+    public function nonRendusAvant(string $limite): array
+    {
+        $requete = $this->db->prepare(
+            "SELECT e.id, e.utilisateur_id, e.retour_prevu_le, l.titre AS livre_titre, u.langue
+             FROM emprunt e
+             JOIN livre l ON l.id = e.livre_id
+             JOIN utilisateur u ON u.id = e.utilisateur_id
+             WHERE e.rendu_le IS NULL AND e.retour_prevu_le < :limite
+             ORDER BY e.retour_prevu_le"
+        );
+        $requete->execute(['limite' => $limite]);
+
+        return $requete->fetchAll();
+    }
+
+    /**
      * Date et heure actuelles au format de la base (UTC).
      */
     private static function maintenant(): string

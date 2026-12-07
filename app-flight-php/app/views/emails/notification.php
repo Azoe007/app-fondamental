@@ -1,0 +1,27 @@
+<?php
+/**
+ * Notification envoyée par e-mail (R-01), si l'utilisateur l'a activé dans ses paramètres.
+ * Les messageries ignorent les feuilles de style externes : les styles sont donc écrits dans les balises (seule exception
+ * à la règle « pas de CSS dans les vues »).
+ *
+ * @var string $prenom
+ * @var string $message
+ * @var string $lien
+ */
+?>
+<!DOCTYPE html>
+<html lang="<?= e(langue_courante()) ?>">
+<body style="margin:0;padding:24px;background:#F3F4F1;font-family:Arial,Helvetica,sans-serif;color:#1A2120;">
+    <div style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:8px;padding:24px;">
+        <p style="font-size:18px;font-weight:bold;margin-top:0;"><?= e(t('commun.app_nom')) ?></p>
+        <p><?= e(t('auth.verification.mail_bonjour', ['prenom' => $prenom])) ?></p>
+        <p><?= e($message) ?></p>
+        <p style="text-align:center;margin:28px 0;">
+            <a href="<?= e($lien) ?>" style="background:#1F5C4D;color:#ffffff;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:bold;">
+                <?= e(t('notifications.mail_bouton')) ?>
+            </a>
+        </p>
+        <p style="font-size:13px;color:#5C6863;"><?= e(t('notifications.mail_desactiver')) ?></p>
+    </div>
+</body>
+</html>

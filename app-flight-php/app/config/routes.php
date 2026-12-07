@@ -13,6 +13,7 @@ use app\services\Policy;
 use app\controllers\AuthController;
 use app\controllers\CategorieController;
 use app\controllers\EmpruntController;
+use app\controllers\NotificationController;
 use app\controllers\ProfilController;
 
 /* use — Tahina */
@@ -81,6 +82,11 @@ $router->post('/livres/@id:[0-9]+/emprunter', [EmpruntController::class, 'emprun
 $router->get('/mes-emprunts', [EmpruntController::class, 'mesEmprunts'])->addMiddleware(new ConnecteMiddleware($app));
 
 /* ===== Notifications — Ayman ===== */
+$router->group('/notifications', function (Router $router) {
+    $router->get('', [NotificationController::class, 'liste']);
+    $router->post('/tout-lu', [NotificationController::class, 'toutMarquerLu']);
+    $router->post('/@id:[0-9]+/lu', [NotificationController::class, 'marquerLue']);
+}, [new ConnecteMiddleware($app)]);
 
 /* ===== Tableau de bord — Tahina ===== */
 $router->get('/tableau-de-bord', [DashboardController::class, 'index'])->addMiddleware(new ConnecteMiddleware($app));

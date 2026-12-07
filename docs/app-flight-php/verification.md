@@ -334,7 +334,8 @@ Les POST visent l'id 999999 : 404 signifie « autorisé par les middlewares, pui
 | GET | `/profil`, `/parametres` | 🔒 | ✅ | ✅ | ✅ | ✔ script |
 | POST | `/profil`, `/profil/mot-de-passe`, `/profil/email`, `/parametres` (formulaire vide → erreurs) | 🔒 | ↩ | ↩ | ↩ | ✔ script |
 | GET | `/profil/email/confirmer/@jeton` | lien valide seulement (testé P-03) | | | | ✔ P-03 |
-| GET | `/notifications` (R-01) | 🔒 | ✅ | ✅ | ✅ | à venir |
+| GET | `/notifications` (R-01) | 🔒 | ✅ | ✅ | ✅ | ✔ script |
+| POST | `/notifications/@id/lu` (celle d'un autre → 404), `/notifications/tout-lu` | 🔒 | 404 / ↪ | 404 / ↪ | 404 / ↪ | ✔ script |
 | GET | `/admin/emprunts` (+ `?statut=`, `?q=`) | 🔒 | ⛔ | ⛔ | ✅ | ✔ script |
 | POST | `/admin/emprunts/@id/retour` | 🔒 | ⛔ | ⛔ | 404 | ✔ script |
 | GET | `/admin/categories`, `/admin/categories/@id/modifier`, `/supprimer` | 🔒 | ⛔ | ⛔ | ✅ | ✔ script |
