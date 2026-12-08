@@ -35,3 +35,15 @@ window.addEventListener('pageshow', function () {
         });
     });
 });
+
+
+(function () {
+    var recapitulatif = document.querySelector('.recapitulatif-erreurs');
+    if (!recapitulatif) {
+        return;
+    }
+    if (!recapitulatif.hasAttribute('tabindex')) {
+        recapitulatif.setAttribute('tabindex', '-1');
+    }
+    recapitulatif.focus();
+})();

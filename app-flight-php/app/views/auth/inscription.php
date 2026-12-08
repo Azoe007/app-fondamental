@@ -4,7 +4,7 @@
  */
 ?>
 <?php if (erreurs() !== []): ?>
-    <div class="recapitulatif-erreurs" role="alert">
+    <div class="recapitulatif-erreurs" role="alert" tabindex="-1">
         <p><?= e(t('auth.inscription.recapitulatif')) ?></p>
         <ul>
             <?php foreach (erreurs() as $champ => $message): ?>
