@@ -1,11 +1,15 @@
 /*
- * Graphiques du tableau de bord admin (T-02) avec Chart.js (chargé depuis le CDN).
+ * Graphiques du tableau de bord admin (T-02) avec Chart.js, servi en local (assets/js/vendor/) : marche hors ligne.
  * Chaque <canvas data-graphique='{"libelle", "etiquettes", "valeurs", "horizontal"}'> devient un graphique en barres.
  * Le tableau de données placé juste après reste dans la page : si Chart.js ne se charge pas, il suffit.
  * Les couleurs viennent des variables CSS --c-graphique-* (app.css) et suivent le thème clair / sombre.
  */
 document.addEventListener('DOMContentLoaded', function () {
     if (typeof Chart === 'undefined') {
+        // Chart.js absent : on retire les zones de dessin vides, le tableau de données reste affiché
+        document.querySelectorAll('canvas[data-graphique]').forEach(function (canvas) {
+            canvas.hidden = true;
+        });
         return;
     }
 

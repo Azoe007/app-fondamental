@@ -37,9 +37,10 @@ Sous Debian / Ubuntu : `sudo apt install php-cli php-sqlite3 php-mbstring compos
 | `tracy/tracy` ^2.12 et `flightphp/tracy-extensions` | la barre de débogage et les pages d'erreur détaillées en mode `dev` |
 | `phpmailer/phpmailer` ^7.5 | l'envoi des e-mails (vérification d'adresse, mot de passe oublié, notifications) |
 
-Côté navigateur, [Chart.js](https://www.chartjs.org/) 4.4 est chargé depuis un CDN pour les graphiques
-du tableau de bord : il faut une connexion Internet pour les voir. Sans elle, le tableau de données sous
-chaque graphique reste lisible.
+Côté navigateur, [Chart.js](https://www.chartjs.org/) 4.4.1 (licence MIT) est fourni dans le dépôt
+(`public/assets/js/vendor/chart.umd.min.js`) : les graphiques du tableau de bord marchent sans connexion
+Internet. Les polices (Newsreader, Hanken Grotesk) viennent de Google Fonts : hors ligne, le navigateur
+utilise une police de remplacement.
 
 ## 3. Installation et lancement
 
@@ -122,4 +123,4 @@ Mettre `'mode' => 'prod'` pour une démonstration : les erreurs affichent alors 
 | `could not find driver` | l'extension `pdo_sqlite` manque : l'installer (`php-sqlite3`) |
 | Erreur à l'envoi d'un e-mail | `config.php` trop ancien : recopier les sections `mail`, `url` et `langue` depuis `config_sample.php` |
 | « Impossible de supprimer data.sqlite » | arrêter le serveur PHP, puis relancer `php database/reset.php` |
-| Graphiques absents sur le tableau de bord | pas de connexion Internet (Chart.js vient d'un CDN) : le tableau de données reste affiché |
+| Graphiques absents sur le tableau de bord | JavaScript désactivé ou `public/assets/js/vendor/chart.umd.min.js` manquant : le tableau de données s'affiche à la place |

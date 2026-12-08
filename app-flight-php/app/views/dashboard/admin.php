@@ -127,5 +127,5 @@ $sourceAgregats = t('dashboard.source', [
     </div>
 </section>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+<script src="/assets/js/vendor/chart.umd.min.js" defer></script>
 <script src="/assets/js/tableau-de-bord.js" defer></script>
