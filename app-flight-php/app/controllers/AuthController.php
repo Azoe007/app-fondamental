@@ -280,6 +280,7 @@ class AuthController
         // Même message que l'e-mail existe ou non.
         $minutes = $this->tentatives->minutesDeBlocage($email, $ip);
         if ($minutes > 0) {
+            $this->journaliserEchec('connexion_bloquee', $email, $ip, 'trop_de_tentatives');
             avec_erreurs([], ['email' => $email]);
             Flash::erreur(t('auth.connexion.trop_de_tentatives', ['minutes' => $minutes]));
             $this->app->redirect('/connexion');
@@ -295,6 +296,8 @@ class AuthController
 
         if ($utilisateur === null || !$motDePasseOk || (int) $utilisateur['actif'] !== 1) {
             $this->tentatives->ajouter($email, $ip);
+            $raison = $utilisateur === null ? 'compte_inconnu' : (!$motDePasseOk ? 'mot_de_passe' : 'compte_desactive');
+            $this->journaliserEchec('connexion_echouee', $email, $ip, $raison);
             avec_erreurs([], ['email' => $email]);
             Flash::erreur(t('auth.connexion.echec')); // message unique : jamais « e-mail inconnu »
             $this->app->redirect('/connexion');
@@ -305,6 +308,20 @@ class AuthController
         Auth::connecter($utilisateur);
         Flash::succes(t('auth.connexion.succes', ['prenom' => $utilisateur['prenom']]));
         $this->app->redirect($this->pageApresConnexion());
+    }
+
+    /**
+     * Connexion échouée ou bloquée → journal (niveau 3). Rattachée au compte quand l'e-mail existe.
+     * On ne garde JAMAIS le mot de passe tapé, ni l'e-mail tapé s'il ne correspond à aucun compte
+     * (une faute de frappe peut contenir un mot de passe) : seulement la raison et l'adresse IP.
+     */
+    private function journaliserEchec(string $action, string $email, string $ip, string $raison): void
+    {
+        $compte = $email === '' ? null : $this->utilisateurs->trouverParEmail($email);
+        Journal::log($action, 'utilisateur', $compte === null ? null : (int) $compte['id'], [
+            'raison' => $raison,
+            'ip' => $ip,
+        ]);
     }
 
     // POST /deconnexion

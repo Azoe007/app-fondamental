@@ -15,16 +15,17 @@ use Flight;
 class Journal
 {
     /** Entités proposées dans le filtre de /admin/journal. */
-    public const ENTITES = ['livre', 'categorie', 'utilisateur'];
+    public const ENTITES = ['livre', 'categorie', 'utilisateur', 'demande'];
 
     /**
      * Enregistre une action de l'utilisateur connecté (Auth::id(), null si visiteur).
      *
      * @param string $action  creer / modifier / supprimer / restaurer / emprunter / rendre…
      * @param string $entite  nom de la table concernée : livre, categorie, utilisateur, emprunt…
+     * @param ?int   $id      null si l'élément n'existe pas (ex. connexion échouée avec un e-mail inconnu)
      * @param array  $details informations utiles (stockées en JSON) ; jamais de mot de passe ni de jeton
      */
-    public static function log(string $action, string $entite, int $id, array $details = []): void
+    public static function log(string $action, string $entite, ?int $id, array $details = []): void
     {
         $requete = Flight::db()->prepare(
             'INSERT INTO journal (utilisateur_id, action, entite, entite_id, details, cree_le)
@@ -71,7 +72,7 @@ class Journal
     /**
      * Nombre de lignes du journal pour ces filtres (même WHERE que lister()).
      *
-     * @param array $filtres entite, action, q (nom ou e-mail de l'auteur de l'action)
+     * @param array $filtres entite, action, q (nom ou e-mail de l'auteur de l'action), du et au (AAAA-MM-JJ)
      */
     public static function compter(array $filtres): int
     {
@@ -136,6 +137,15 @@ class Journal
         if (($filtres['q'] ?? '') !== '') {
             $conditions[] = "(u.prenom || ' ' || u.nom LIKE :q OR u.email LIKE :q)";
             $parametres['q'] = '%' . $filtres['q'] . '%';
+        }
+        // Période : dates stockées en UTC « AAAA-MM-JJ HH:MM:SS », journée entière incluse
+        if (($filtres['du'] ?? null) !== null) {
+            $conditions[] = 'j.cree_le >= :du';
+            $parametres['du'] = $filtres['du'] . ' 00:00:00';
+        }
+        if (($filtres['au'] ?? null) !== null) {
+            $conditions[] = 'j.cree_le <= :au';
+            $parametres['au'] = $filtres['au'] . ' 23:59:59';
         }
 
         return [$conditions === [] ? '' : 'WHERE ' . implode(' AND ', $conditions), $parametres];

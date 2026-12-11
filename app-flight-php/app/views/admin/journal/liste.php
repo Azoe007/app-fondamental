@@ -4,22 +4,27 @@
  *
  * @var array                   $lignes   lignes de Journal::lister()
  * @var \app\services\Paginator $paginator
- * @var array                   $filtres  entite, action, q
+ * @var array                   $filtres  entite, action, q, du, au
  * @var string[]                $actions  actions présentes dans le journal
  */
 
 use app\services\Journal;
 
-$filtreActif = $filtres['entite'] !== null || $filtres['action'] !== null || $filtres['q'] !== '';
+$filtreActif = $filtres['entite'] !== null || $filtres['action'] !== null || $filtres['q'] !== ''
+    || $filtres['du'] !== null || $filtres['au'] !== null;
 
 /** Lien vers l'élément concerné (null si la page n'existe plus ou n'existe pas). */
 $lienElement = function (array $ligne): ?string {
+    if ($ligne['entite_id'] === null) {
+        return null;
+    }
     $id = (int) $ligne['entite_id'];
 
     return match ($ligne['entite']) {
         'livre' => $ligne['action'] === 'supprimer_definitivement' ? null : "/livres/$id",
         'utilisateur' => "/admin/utilisateurs/$id",
         'categorie' => $ligne['action'] === 'supprimer' ? null : "/admin/categories/$id/modifier",
+        'demande' => "/demandes/$id",
         default => null,
     };
 };
@@ -35,6 +40,18 @@ $texteDetails = function (array $details): string {
     }
     if (!empty($details['annulation'])) {
         $morceaux[] = t('admin.journal.annulation');
+    }
+    if (isset($details['raison']) && is_string($details['raison'])) {
+        $morceaux[] = t('admin.journal.raison.' . $details['raison']);
+    }
+    if (isset($details['ip']) && is_string($details['ip'])) {
+        $morceaux[] = t('admin.journal.ip', ['ip' => $details['ip']]);
+    }
+    if (isset($details['de'], $details['vers']) && is_string($details['de']) && is_string($details['vers'])) {
+        $morceaux[] = t('demandes.statut.' . $details['de']) . ' → ' . t('demandes.statut.' . $details['vers']);
+    }
+    if (!empty($details['livres']) && is_int($details['livres'])) {
+        $morceaux[] = t('admin.journal.nb_livres', ['n' => $details['livres']]);
     }
 
     return implode(' · ', $morceaux);
@@ -64,6 +81,14 @@ $texteDetails = function (array $details): string {
                 <option value="<?= e($action) ?>"<?= $filtres['action'] === $action ? ' selected' : '' ?>><?= e(t('admin.journal.action.' . $action)) ?></option>
             <?php endforeach; ?>
         </select>
+    </div>
+    <div class="champ">
+        <label for="du"><?= e(t('admin.journal.filtre_du')) ?></label>
+        <input type="date" id="du" name="du" value="<?= e($filtres['du'] ?? '') ?>">
+    </div>
+    <div class="champ">
+        <label for="au"><?= e(t('admin.journal.filtre_au')) ?></label>
+        <input type="date" id="au" name="au" value="<?= e($filtres['au'] ?? '') ?>">
     </div>
     <div class="actions">
         <button type="submit" class="bouton"><?= e(t('livres.filtre.rechercher')) ?></button>
@@ -95,10 +120,12 @@ $texteDetails = function (array $details): string {
             <tbody>
                 <?php foreach ($lignes as $ligne): ?>
                     <?php
-                    $nomElement = t('admin.journal.element', [
-                        'entite' => t('admin.journal.entite.' . $ligne['entite']),
-                        'id' => (int) $ligne['entite_id'],
-                    ]);
+                    $nomElement = $ligne['entite_id'] === null
+                        ? t('admin.journal.element_sans_id', ['entite' => t('admin.journal.entite.' . $ligne['entite'])])
+                        : t('admin.journal.element', [
+                            'entite' => t('admin.journal.entite.' . $ligne['entite']),
+                            'id' => (int) $ligne['entite_id'],
+                        ]);
                     $titreElement = $ligne['details']['titre'] ?? $ligne['details']['nom'] ?? null;
                     $lien = $lienElement($ligne);
                     ?>
