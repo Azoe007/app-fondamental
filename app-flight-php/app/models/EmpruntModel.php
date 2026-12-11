@@ -160,15 +160,18 @@ class EmpruntModel {
 
     /**
      * Emprunts non rendus dont le retour est prévu avant $limite (R-01, script des rappels).
-     * Chaque ligne : id, utilisateur_id, retour_prevu_le, livre_titre, langue (celle du lecteur).
+     * Chaque ligne : id, utilisateur_id, livre_id, retour_prevu_le, livre_titre, emprunteur, langue (celle du lecteur).
+     * Sert aux rappels (app/cli/rappels.php) et à l'alerte des retards du tableau de bord.
      */
     public function nonRendusAvant(string $limite): array
     {
         $requete = $this->db->prepare(
-            "SELECT e.id, e.utilisateur_id, e.retour_prevu_le, l.titre AS livre_titre, u.langue
+            "SELECT e.id, e.utilisateur_id, e.livre_id, e.retour_prevu_le, l.titre AS livre_titre,
+                    u.prenom || ' ' || u.nom AS emprunteur, COALESCE(p.langue, 'fr') AS langue
              FROM emprunt e
              JOIN livre l ON l.id = e.livre_id
              JOIN utilisateur u ON u.id = e.utilisateur_id
+             LEFT JOIN preference_utilisateur p ON p.utilisateur_id = e.utilisateur_id
              WHERE e.rendu_le IS NULL AND e.retour_prevu_le < :limite
              ORDER BY e.retour_prevu_le"
         );

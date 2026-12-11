@@ -6,6 +6,7 @@
  *
  * @var array $chiffres  Stats::chiffresCles()
  * @var array $retards   Stats::retardsAnciens()
+ * @var array $stockBas  Stats::stockBas()
  * @var array $agregats  Stats::agregats() : par_mois, categories, calcule_le
  * @var array $periode   ['du' => 'AAAA-MM-JJ', 'au' => 'AAAA-MM-JJ']
  */
@@ -67,6 +68,21 @@ $sourceAgregats = t('dashboard.source', [
             <?php endforeach; ?>
         </ul>
         <p><a href="/admin/emprunts?statut=en_retard"><?= e(t('dashboard.admin.voir_retards')) ?></a></p>
+    </section>
+<?php endif; ?>
+
+<?php if ($stockBas['nombre'] > 0): ?>
+    <section class="alerte alerte-attention" aria-labelledby="titre-stock-bas">
+        <h2 id="titre-stock-bas"><span aria-hidden="true">⚠</span> <?= e(t('dashboard.admin.alerte_stock', ['n' => $stockBas['nombre']])) ?></h2>
+        <ul>
+            <?php foreach ($stockBas['exemples'] as $livre): ?>
+                <li>
+                    <a href="/livres/<?= (int) $livre['id'] ?>"><?= e($livre['titre']) ?></a>
+                    — <?= e(t('dashboard.admin.exemplaires', ['n' => (int) $livre['nb_exemplaires']])) ?>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+        <p><a href="/livres?statut=publie&amp;dispo=0"><?= e(t('dashboard.admin.voir_stock')) ?></a></p>
     </section>
 <?php endif; ?>
 

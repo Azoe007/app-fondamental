@@ -17,6 +17,7 @@ use PDO;
  *   categorie  id de catégorie
  *   auteur     id de l'auteur
  *   dispo      true = seulement les livres avec au moins un exemplaire disponible
+ *   epuise     true = seulement les livres dont aucun exemplaire n'est disponible (stock bas)
  *   statut     'publie' / 'brouillon' (pris en compte seulement si le lecteur a le droit de voir les brouillons)
  *   lecteur    ['role' => ?string, 'id' => ?int] : qui regarde. Absent = visiteur (livres publiés seulement).
  */
@@ -89,6 +90,9 @@ class LivreModel
 
         if (!empty($filtres['dispo'])) {
             $where[] = 'l.nb_exemplaires > ' . self::SQL_INDISPONIBLES;
+        }
+        if (!empty($filtres['epuise'])) {
+            $where[] = 'l.nb_exemplaires <= ' . self::SQL_INDISPONIBLES;
         }
 
         return [implode(' AND ', $where), $params];

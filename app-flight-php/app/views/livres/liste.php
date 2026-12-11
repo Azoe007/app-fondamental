@@ -16,7 +16,7 @@
 use app\services\Auth;
 
 $filtreActif = $filtres['q'] !== '' || $filtres['categorie'] !== null || $filtres['auteur'] !== null
-    || $filtres['dispo'] || isset($filtres['statut']);
+    || $filtres['dispo'] || $filtres['epuise'] || isset($filtres['statut']);
 ?>
 <?php if ($annulation !== null): ?>
     <form method="post" action="/livres/<?= (int) $annulation['id'] ?>/annuler-suppression" class="annulation">
@@ -57,9 +57,13 @@ $filtreActif = $filtres['q'] !== '' || $filtres['categorie'] !== null || $filtre
         </div>
     <?php endif; ?>
 
-    <div class="champ champ-case">
-        <input type="checkbox" id="dispo" name="dispo" value="1"<?= $filtres['dispo'] ? ' checked' : '' ?>>
-        <label for="dispo"><?= e(t('livres.filtre.dispo')) ?></label>
+    <div class="champ">
+        <label for="dispo"><?= e(t('livres.col.disponibilite')) ?></label>
+        <select id="dispo" name="dispo">
+            <option value=""><?= e(t('livres.filtre.tous')) ?></option>
+            <option value="1"<?= $filtres['dispo'] ? ' selected' : '' ?>><?= e(t('livres.filtre.dispo')) ?></option>
+            <option value="0"<?= $filtres['epuise'] ? ' selected' : '' ?>><?= e(t('livres.filtre.epuises')) ?></option>
+        </select>
     </div>
 
     <?php if ($filtres['auteur'] !== null): ?>

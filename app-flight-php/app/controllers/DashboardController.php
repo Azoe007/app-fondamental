@@ -29,6 +29,7 @@ class DashboardController
             render_page('dashboard/admin', [
                 'chiffres' => $stats->chiffresCles(),
                 'retards' => $stats->retardsAnciens(),
+                'stockBas' => $stats->stockBas(),
                 'agregats' => $stats->agregats($periode['du'], $periode['au']),
                 'periode' => $periode,
             ], $titre, [$titre => null]);

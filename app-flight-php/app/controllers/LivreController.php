@@ -39,7 +39,7 @@ class LivreController
     // Catalogue
     // =========================================================================
 
-    /** GET /livres?q=&categorie=&auteur=&dispo=&statut=&tri=&ordre=&page= */
+    /** GET /livres?q=&categorie=&auteur=&dispo=(1 disponibles | 0 épuisés)&statut=&tri=&ordre=&page= */
     public function catalogue(): void
     {
         $donnees = $this->resultats();
@@ -97,6 +97,7 @@ class LivreController
             'categorie' => $entier($query->categorie),
             'auteur' => $entier($query->auteur),
             'dispo' => $query->dispo === '1',
+            'epuise' => $query->dispo === '0', // aucun exemplaire sur l'étagère (alerte du tableau de bord)
             'lecteur' => ['role' => Auth::role(), 'id' => Auth::id()],
         ];
         // Le filtre de statut n'a de sens que pour ceux qui voient des brouillons

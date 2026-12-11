@@ -12,6 +12,7 @@ return [
     'filtre.tous' => 'Tous',
     'filtre.statut' => 'Statut',
     'filtre.dispo' => 'Disponibles uniquement',
+    'filtre.epuises' => 'Aucun exemplaire disponible',
     'filtre.rechercher' => 'Rechercher',
     'filtre.reinitialiser' => 'Réinitialiser',
 

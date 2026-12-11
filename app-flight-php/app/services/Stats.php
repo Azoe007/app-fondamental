@@ -91,20 +91,38 @@ class Stats
 
     /**
      * Retards de plus de 7 jours (alerte du tableau de bord admin) : les plus anciens d'abord.
-     * EmpruntModel ne filtre pas sur l'ancienneté du retard : on reprend ses lignes « en_retard »
-     * et on ne garde que celles dont la date prévue est dépassée de plus de 7 jours.
+     * Calculé par la base (EmpruntModel::nonRendusAvant : non rendus dont le retour prévu est avant le seuil).
      *
      * @return array{nombre: int, exemples: array}
      */
     public function retardsAnciens(int $nbExemples = 5): array
     {
-        $total = $this->emprunts->compter(['statut' => 'en_retard']);
-        $lignes = $this->emprunts->filtrer(['statut' => 'en_retard'], new Paginator($total, max(1, $total), 1));
-        $seuil = gmdate('Y-m-d H:i:s', time() - self::JOURS_ALERTE_RETARD * 86400);
-        $anciens = array_values(array_filter($lignes, fn (array $e) => $e['retour_prevu_le'] < $seuil));
-        usort($anciens, fn (array $a, array $b) => strcmp($a['retour_prevu_le'], $b['retour_prevu_le']));
+        $anciens = $this->emprunts->nonRendusAvant(gmdate('Y-m-d H:i:s', time() - self::JOURS_ALERTE_RETARD * 86400));
 
         return ['nombre' => count($anciens), 'exemples' => array_slice($anciens, 0, $nbExemples)];
+    }
+
+    /** Filtres du catalogue pour l'alerte de stock bas : /livres?statut=publie&dispo=0 vu par l'admin. */
+    public static function filtresStockBas(): array
+    {
+        return ['statut' => 'publie', 'epuise' => true, 'lecteur' => ['role' => 'admin', 'id' => null]];
+    }
+
+    /**
+     * Alerte de stock bas : livres publiés dont AUCUN exemplaire n'est sur l'étagère
+     * (tous empruntés ou mis de côté pour une demande). Seuil fixe : 0 disponible.
+     * Compté par la base avec le WHERE du catalogue : le lien de l'alerte affiche exactement ces livres.
+     *
+     * @return array{nombre: int, exemples: array}
+     */
+    public function stockBas(int $nbExemples = 5): array
+    {
+        $filtres = self::filtresStockBas();
+
+        return [
+            'nombre' => $this->livres->compter($filtres),
+            'exemples' => $this->livres->filtrer($filtres, 'titre', 'asc', $nbExemples, 0),
+        ];
     }
 
     /**
