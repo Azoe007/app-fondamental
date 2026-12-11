@@ -100,6 +100,8 @@ $app->register('db', $pdoClass, [ $dsn, null, null ], function (PDO $db) use ($n
 	$db->exec('PRAGMA foreign_keys = ON');
 	if ($nouvelleBase) {
 		$db->exec(file_get_contents($config['database']['init_file']));
+		// Base neuve : on applique aussi les migrations (une base existante se met à jour avec php database/migrate.php)
+		\app\services\Migrations::appliquer($db, dirname($config['database']['init_file']) . DIRECTORY_SEPARATOR . 'migrations');
 	}
 });
 

@@ -29,12 +29,10 @@ foreach ([$fichier, $fichier . '-journal', $fichier . '-wal', $fichier . '-shm']
 echo "Ancienne base supprimée.\n";
 
 // 2. Recréer le schéma (base_ouvrir exécute init.sql), puis les migrations dans l'ordre des noms
+// (même mécanisme que php database/migrate.php : chaque migration est notée dans la table `migration`)
 $db = base_ouvrir();
-$migrations = glob(__DIR__ . DIRECTORY_SEPARATOR . 'migrations' . DIRECTORY_SEPARATOR . '*.sql') ?: [];
-sort($migrations);
-foreach ($migrations as $migration) {
-    $db->exec(file_get_contents($migration));
-    echo 'Migration appliquée : ' . basename($migration) . "\n";
+foreach (\app\services\Migrations::appliquer($db, __DIR__ . DIRECTORY_SEPARATOR . 'migrations') as $migration) {
+    echo "Migration appliquée : $migration\n";
 }
 $db = null; // ferme la connexion avant le seed
 
