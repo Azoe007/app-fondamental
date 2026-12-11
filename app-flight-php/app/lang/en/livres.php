@@ -37,7 +37,6 @@ return [
     'fiche.retour' => 'Back to the list',
     'fiche.brouillon' => 'This book is a draft: only its author and the administrator can see it.',
     'fiche.dans_corbeille' => 'This book has been in the trash since :date.',
-    'fiche.emprunter' => 'Borrow',
     'fiche.modifier' => 'Edit',
     'fiche.supprimer' => 'Delete',
     'fiche.historique' => 'History',
@@ -70,14 +69,14 @@ return [
     'form.section_exemplaires' => 'Copies',
     'form.aide_isbn' => '10 or 13 digits, dashes allowed (e.g. 978-2-07-036822-8).',
     'form.aide_statut' => 'A draft is only visible to you and the administrator.',
-    'form.aide_empruntes' => ':n copy(ies) currently borrowed: you cannot go below that.',
+    'form.aide_empruntes' => ':n copy(ies) currently borrowed or set aside for a request: you cannot go below that.',
     'form.choisir' => '— Choose —',
     'form.enregistrer' => 'Save',
     'form.envoi' => 'Saving…',
     'form.annuler' => 'Cancel',
 
     'erreur.auteur_invalide' => 'The selected author must be an author or administrator account.',
-    'erreur.exemplaires_empruntes' => 'The number of copies cannot be lower than the :n copy(ies) currently borrowed.',
+    'erreur.exemplaires_empruntes' => 'The number of copies cannot be lower than the :n copy(ies) currently borrowed or set aside for a request.',
 
     'flash.cree' => 'The book “:titre” was created.',
     'flash.deja_cree' => 'The book “:titre” had just been created: it was not added a second time.',
@@ -92,6 +91,6 @@ return [
     'suppression.consequence_corbeille' => 'It will stay in the trash: the administrator can restore it as it was.',
     'suppression.consequence_historique' => 'Its history (creation, edits, loans) is kept.',
     'suppression.confirmer' => 'Yes, delete this book',
-    'suppression.refus_emprunts' => 'Cannot delete: :n copy(ies) are still borrowed. Wait until they are returned.',
+    'suppression.refus_emprunts' => 'Cannot delete: :n copy(ies) are still borrowed or set aside for a request. Wait until they are returned or the request is cancelled.',
     'suppression.retour' => 'Back to the book',
 ];

@@ -43,6 +43,8 @@ Règles d'autorisation (vérifiées **côté serveur**, jamais seulement en masq
 ```
 utilisateur ─┬─< livre (auteur_id)          categorie ─< livre
              ├─< emprunt >── livre
+             ├─< demande ─< demande_ligne >── livre   (demande_ligne ── emprunt, au retrait)
+             │      └─< demande_historique (changements de statut)
              ├─< notification
              ├─< jeton (vérif e-mail, reset mot de passe)
              └─< journal (qui a fait quoi)
@@ -55,6 +57,9 @@ tentative_connexion (anti force brute)
 | `categorie` | id, nom (unique) |
 | `livre` | id, titre, isbn (unique), resume, annee, nb_exemplaires, categorie_id, auteur_id, statut (`brouillon`/`publie`), cree_le, maj_le, supprime_le |
 | `emprunt` | id, livre_id, utilisateur_id, emprunte_le, retour_prevu_le, rendu_le |
+| `demande` | id, utilisateur_id, statut (`panier`/`envoyee`/`prete`/`retiree`/`annulee`), envoyee_le, cree_le, maj_le — un seul `panier` par lecteur |
+| `demande_ligne` | id, demande_id, livre_id, emprunt_id (rempli au retrait), ajoute_le — un livre une seule fois par demande |
+| `demande_historique` | id, demande_id, ancien_statut, nouveau_statut, utilisateur_id, motif, cree_le |
 | `jeton` | id, utilisateur_id, type (`verif_email`/`reset_mdp`/`changement_email`), token_hash, donnee (ex : nouvel e-mail), expire_le, utilise_le |
 | `notification` | id, utilisateur_id, message, lien, lu_le, cree_le |
 | `journal` | id, utilisateur_id, action (`creer`/`modifier`/`supprimer`/`restaurer`/`emprunter`…), entite, entite_id, details (JSON), cree_le |
@@ -65,8 +70,9 @@ clés étrangères activées (`PRAGMA foreign_keys = ON` en SQLite).
 
 ## 4. Règles métier
 
-1. Un livre a `nb_exemplaires` ; **disponibles = nb_exemplaires − emprunts non rendus**.
-2. Un lecteur peut avoir **3 emprunts en cours** maximum, et doit avoir **vérifié son e-mail**.
+1. Un livre a `nb_exemplaires` ; **disponibles = nb_exemplaires − emprunts non rendus − exemplaires mis de côté** (demandes envoyées ou prêtes).
+2. Un lecteur peut engager **5 livres** au maximum (emprunts en cours + demandes envoyées ou prêtes + sélection), et doit avoir **vérifié son e-mail**.
+   On emprunte par une **demande** (panier) : sélection → envoyée → prête à l'accueil → retirée (un emprunt par livre), ou annulée. Chaque changement de statut est historisé.
 3. Durée d'un emprunt : **14 jours**. Au-delà, l'emprunt est **en retard** (alerte tableau de bord + notification).
 4. Seuls les livres `publie` et non supprimés sont visibles du public ; un `brouillon` n'est visible que de son auteur et de l'admin.
 5. **Suppression d'un livre** = logique (corbeille). Refusée s'il a des emprunts en cours.

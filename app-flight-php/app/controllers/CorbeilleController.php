@@ -77,6 +77,13 @@ class CorbeilleController
                 $this->app->redirect('/admin/corbeille');
                 return;
             }
+            $nbDemandes = $this->livres->nombreDemandes((int) $livre['id']);
+            if ($nbDemandes > 0) {
+                $db->rollBack();
+                Flash::erreur(t('admin.corbeille.refus_demandes', ['n' => $nbDemandes]));
+                $this->app->redirect('/admin/corbeille');
+                return;
+            }
             $this->livres->supprimerDefinitivement((int) $livre['id']);
             // Le journal n'a pas de clé étrangère vers livre : l'historique est conservé
             Journal::log('supprimer_definitivement', 'livre', (int) $livre['id'], [

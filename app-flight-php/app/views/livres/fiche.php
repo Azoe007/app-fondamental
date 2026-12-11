@@ -6,6 +6,7 @@
  * @var array       $historique     lignes de Journal::pour()
  * @var bool        $voitHistorique admin ou auteur du livre
  * @var true|string $peutEmprunter  true, ou la raison du refus
+ * @var bool        $dansPanier     déjà dans la sélection du lecteur
  * @var string      $urlRetour      catalogue avec les filtres d'origine
  */
 
@@ -63,10 +64,12 @@ $disponibles = (int) $livre['disponibles'];
 
 <?php if ($livre['supprime_le'] === null): ?>
     <div class="actions">
-        <?php if ($peutEmprunter === true): ?>
-            <form method="post" action="/livres/<?= (int) $livre['id'] ?>/emprunter" class="form-anti-double">
+        <?php if ($dansPanier): ?>
+            <p class="aide"><?= e(t('demandes.panier.dans_selection')) ?> <a href="/panier"><?= e(t('demandes.panier.voir')) ?></a></p>
+        <?php elseif ($peutEmprunter === true): ?>
+            <form method="post" action="/panier/ajouter/<?= (int) $livre['id'] ?>" class="form-anti-double">
                 <?= csrf_field() ?>
-                <button type="submit" class="bouton"><?= e(t('livres.fiche.emprunter')) ?></button>
+                <button type="submit" class="bouton"><?= e(t('demandes.panier.ajouter')) ?></button>
             </form>
         <?php elseif ($livre['statut'] === 'publie'): ?>
             <p class="aide">

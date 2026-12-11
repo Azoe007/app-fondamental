@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace app\controllers;
 
-use app\models\EmpruntModel;
+use app\models\DemandeModel;
 use app\models\LivreModel;
 use app\services\Auth;
 use app\services\Flash;
@@ -141,17 +141,17 @@ class LivreController
             unset($ligne);
         }
 
-        // Emprunts en cours du lecteur (retards compris) : même source que « Mes emprunts » (I-12)
-        $enCours = Auth::check()
-            ? (new EmpruntModel($this->app->db()))->compter(['utilisateur_id' => Auth::id(), 'statut' => 'en_cours'])
-            : 0;
-        $peutEmprunter = Policy::peutEmprunter($livre, $enCours);
+        // Livres déjà engagés par le lecteur (emprunts en cours, demandes, sélection) : même calcul que le panier
+        $engages = Auth::check() ? DemandeController::livresEngages((int) Auth::id()) : 0;
+        $peutEmprunter = Policy::peutEmprunter($livre, $engages);
+        $dansPanier = Auth::check() && (new DemandeModel($this->app->db()))->estDansPanier((int) Auth::id(), (int) $livre['id']);
 
         render_page('livres/fiche', [
             'livre' => $livre,
             'historique' => $historique,
             'voitHistorique' => $voitHistorique,
             'peutEmprunter' => $peutEmprunter,
+            'dansPanier' => $dansPanier,
             'urlRetour' => $this->urlRetourListe(),
         ], $livre['titre'], [
             t('livres.catalogue.titre') => $this->urlRetourListe(),

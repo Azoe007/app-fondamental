@@ -54,7 +54,13 @@ $livrePublie = $un("SELECT id FROM livre WHERE statut = 'publie' AND supprime_le
 $livreAuteur = $un('SELECT id FROM livre WHERE auteur_id = :a AND supprime_le IS NULL LIMIT 1', ['a' => $idAuteur]);
 $livreAutre = $un("SELECT id FROM livre WHERE auteur_id != :a AND statut = 'publie' AND supprime_le IS NULL LIMIT 1", ['a' => $idAuteur]);
 $brouillonAutre = $un("SELECT id FROM livre WHERE auteur_id != :a AND statut = 'brouillon' AND supprime_le IS NULL LIMIT 1", ['a' => $idAuteur]);
-foreach (compact('livrePublie', 'livreAuteur', 'livreAutre', 'brouillonAutre') as $nom => $id) {
+// Demande d'un AUTRE lecteur que celui de l'audit : il ne doit pas pouvoir l'ouvrir.
+// Déjà retirée ou annulée : l'admin qui tente de l'annuler est refusé, l'audit ne modifie rien.
+$demandeAutre = $un(
+    "SELECT id FROM demande WHERE utilisateur_id != :l AND statut IN ('retiree', 'annulee') ORDER BY id LIMIT 1",
+    ['l' => (int) $comptes['lecteur']['id']]
+);
+foreach (compact('livrePublie', 'livreAuteur', 'livreAutre', 'brouillonAutre', 'demandeAutre') as $nom => $id) {
     if ($id === false) {
         fwrite(STDERR, "Donnée de test manquante ($nom) : lancez php database/reset.php\n");
         exit(1);
@@ -96,6 +102,13 @@ $cas = [
     ['GET', '/admin/corbeille', 'connexion', 'interdit', 'interdit', 'ok'],
     ['GET', '/admin/journal', 'connexion', 'interdit', 'interdit', 'ok'],
     ['GET', '/admin/journal?entite=livre&q=biblio', 'connexion', 'interdit', 'interdit', 'ok'],
+    ['GET', '/admin/journal?action=connexion_echouee&du=2026-01-01&au=2026-12-31', 'connexion', 'interdit', 'interdit', 'ok'],
+    ['GET', '/panier', 'connexion', 'ok', 'ok', 'ok'],
+    ['GET', '/mes-demandes', 'connexion', 'ok', 'ok', 'ok'],
+    ['GET', "/demandes/$demandeAutre", 'connexion', 'introuvable', 'introuvable', 'ok'],
+    ['GET', "/demandes/$i", 'connexion', 'introuvable', 'introuvable', 'introuvable'],
+    ['GET', '/admin/demandes', 'connexion', 'interdit', 'interdit', 'ok'],
+    ['GET', '/admin/demandes?statut=envoyee&q=biblio&du=2026-01-01&tri=lecteur&ordre=asc', 'connexion', 'interdit', 'interdit', 'ok'],
     ['GET', '/mes-emprunts', 'connexion', 'ok', 'ok', 'ok'],
     ['GET', '/profil', 'connexion', 'ok', 'ok', 'ok'],
     ['GET', '/parametres', 'connexion', 'ok', 'ok', 'ok'],
@@ -106,7 +119,13 @@ $cas = [
     ['GET', '/admin/categories/1/modifier', 'connexion', 'interdit', 'interdit', 'ok'],
     ['GET', '/admin/categories/1/supprimer', 'connexion', 'interdit', 'interdit', 'ok'],
     ['GET', "/admin/categories/$i/modifier", 'connexion', 'interdit', 'interdit', 'introuvable'],
-    ['POST', "/livres/$i/emprunter", 'connexion', 'introuvable', 'introuvable', 'introuvable'],
+    ['POST', "/panier/ajouter/$i", 'connexion', 'introuvable', 'introuvable', 'introuvable'],
+    ['POST', "/panier/lignes/$i/retirer", 'connexion', 'introuvable', 'introuvable', 'introuvable'],
+    ['POST', '/panier/envoyer', 'connexion', 'redirige', 'redirige', 'redirige'],
+    ['POST', "/demandes/$i/annuler", 'connexion', 'introuvable', 'introuvable', 'introuvable'],
+    ['POST', "/demandes/$demandeAutre/annuler", 'connexion', 'introuvable', 'introuvable', 'redirige'],
+    ['POST', "/admin/demandes/$i/preparer", 'connexion', 'interdit', 'interdit', 'introuvable'],
+    ['POST', "/admin/demandes/$i/remettre", 'connexion', 'interdit', 'interdit', 'introuvable'],
     ['POST', '/livres', 'connexion', 'interdit', 'redirige', 'redirige'],
     ['POST', "/livres/$i", 'connexion', 'interdit', 'introuvable', 'introuvable'],
     ['POST', "/livres/$i/supprimer", 'connexion', 'interdit', 'introuvable', 'introuvable'],

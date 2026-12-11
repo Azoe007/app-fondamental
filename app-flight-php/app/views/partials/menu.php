@@ -34,13 +34,28 @@ $liens = [];
 foreach (array_keys($zones) as $zone) {
     $liens[$zone] = array_filter($entrees, fn (array $entree) => $entree['zone'] === $zone);
 }
+
+/** Un lien du menu, avec son compteur (notifications non lues, livres de la sélection) s'il y en a un. */
+$lien = function (array $entree) use ($urlActive): string {
+    $nombre = isset($entree['compteur']) && Auth::check() ? (int) call_user_func($entree['compteur']) : 0;
+    $html = '<a href="' . e($entree['url']) . '"'
+        . ($entree['url'] === $urlActive ? ' aria-current="page"' : '')
+        . (isset($entree['compteur']) ? ' class="cloche"' : '') . '>'
+        . e(t($entree['libelle']));
+    if ($nombre > 0) {
+        $html .= ' <span class="cloche-compteur">' . $nombre
+            . '<span class="visuellement-cache"> ' . e(t($entree['libelle'] . '_compteur')) . '</span></span>';
+    }
+
+    return $html . '</a>';
+};
 ?>
 <?php if ($liens['principal'] !== []): ?>
     <nav class="nav-groupe nav-principale" aria-label="<?= e($zones['principal']) ?>">
         <ul>
             <?php foreach ($liens['principal'] as $entree): ?>
                 <li>
-                    <a href="<?= e($entree['url']) ?>"<?= $entree['url'] === $urlActive ? ' aria-current="page"' : '' ?>><?= e(t($entree['libelle'])) ?></a>
+                    <?= $lien($entree) ?>
                 </li>
             <?php endforeach; ?>
         </ul>
@@ -53,7 +68,7 @@ foreach (array_keys($zones) as $zone) {
         <ul>
             <?php foreach ($liens['admin'] as $entree): ?>
                 <li>
-                    <a href="<?= e($entree['url']) ?>"<?= $entree['url'] === $urlActive ? ' aria-current="page"' : '' ?>><?= e(t($entree['libelle'])) ?></a>
+                    <?= $lien($entree) ?>
                 </li>
             <?php endforeach; ?>
         </ul>
@@ -71,10 +86,9 @@ foreach (array_keys($zones) as $zone) {
                 ])) ?>
             </p>
             <ul>
-                <?php $nonLues = \app\services\Notifier::nonLues(); ?>
                 <?php foreach ($liens['compte'] as $entree): ?>
                     <li>
-                        <a href="<?= e($entree['url']) ?>"<?= $entree['url'] === $urlActive ? ' aria-current="page"' : '' ?><?= $entree['url'] === '/notifications' ? ' class="cloche"' : '' ?>><?= e(t($entree['libelle'])) ?><?php if ($entree['url'] === '/notifications' && $nonLues > 0): ?> <span class="cloche-compteur"><?= $nonLues ?><span class="visuellement-cache"> <?= e(t('notifications.non_lues')) ?></span></span><?php endif; ?></a>
+                        <?= $lien($entree) ?>
                     </li>
                 <?php endforeach; ?>
             </ul>
@@ -88,7 +102,7 @@ foreach (array_keys($zones) as $zone) {
             <ul>
                 <?php foreach ($liens['compte'] as $entree): ?>
                     <li>
-                        <a href="<?= e($entree['url']) ?>"<?= $entree['url'] === $urlActive ? ' aria-current="page"' : '' ?>><?= e(t($entree['libelle'])) ?></a>
+                        <?= $lien($entree) ?>
                     </li>
                 <?php endforeach; ?>
             </ul>

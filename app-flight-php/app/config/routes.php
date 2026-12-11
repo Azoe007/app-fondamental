@@ -12,6 +12,7 @@ use app\services\Notifier;
 use app\services\Policy;
 use app\controllers\AuthController;
 use app\controllers\CategorieController;
+use app\controllers\DemandeController;
 use app\controllers\EmpruntController;
 use app\controllers\NotificationController;
 use app\controllers\ProfilController;
@@ -79,8 +80,18 @@ $router->group('/livres', function (Router $router) {
 $router->get('/livres/@id:[0-9]+', [LivreController::class, 'fiche']);
 
 /* ===== Emprunts — Ayman ===== */
-$router->post('/livres/@id:[0-9]+/emprunter', [EmpruntController::class, 'emprunter'])->addMiddleware(new ConnecteMiddleware($app));
 $router->get('/mes-emprunts', [EmpruntController::class, 'mesEmprunts'])->addMiddleware(new ConnecteMiddleware($app));
+
+/* ===== Demandes d'emprunt (sélection / panier) — Ayman ===== */
+$router->group('', function (Router $router) {
+    $router->get('/panier', [DemandeController::class, 'panier']);
+    $router->post('/panier/ajouter/@id:[0-9]+', [DemandeController::class, 'ajouter']);
+    $router->post('/panier/lignes/@id:[0-9]+/retirer', [DemandeController::class, 'retirer']);
+    $router->post('/panier/envoyer', [DemandeController::class, 'envoyer']);
+    $router->get('/mes-demandes', [DemandeController::class, 'mesDemandes']);
+    $router->get('/demandes/@id:[0-9]+', [DemandeController::class, 'fiche']);
+    $router->post('/demandes/@id:[0-9]+/annuler', [DemandeController::class, 'annuler']);
+}, [new ConnecteMiddleware($app)]);
 
 /* ===== Notifications — Ayman ===== */
 $router->group('/notifications', function (Router $router) {
@@ -94,6 +105,9 @@ $router->get('/tableau-de-bord', [DashboardController::class, 'index'])->addMidd
 
 /* ===== Administration : catégories, emprunts — Ayman ===== */
 $router->group('/admin', function (Router $router) {
+    $router->get('/demandes', [DemandeController::class, 'listeAdmin']);
+    $router->post('/demandes/@id:[0-9]+/preparer', [DemandeController::class, 'preparer']);
+    $router->post('/demandes/@id:[0-9]+/remettre', [DemandeController::class, 'remettre']);
     $router->get('/emprunts', [EmpruntController::class, 'listeAdmin']);
     $router->post('/emprunts/@id:[0-9]+/retour', [EmpruntController::class, 'rendre']);
 

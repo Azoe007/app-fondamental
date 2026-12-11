@@ -82,7 +82,8 @@ corbeille) et des emprunts rendus, en cours et en retard.
 
 | Commande | Effet |
 |---|---|
-| `php database/reset.php` | supprime la base et la recrée : schéma (`database/init.sql`) + données de démo (`database/seed.php`) |
+| `php database/reset.php` | supprime la base et la recrée : schéma (`database/init.sql`) + migrations (`database/migrations/*.sql`) + données de démo (`database/seed.php`) |
+| `php database/migrate.php` | met à jour une base **existante** sans perdre ses données : applique les migrations pas encore passées (`--statut` pour voir lesquelles) |
 | `php database/reset.php --vide` | base neuve, sans aucune donnée |
 | `php database/reset.php --livres=100000` | base de démo avec 100 000 livres (test de performance) |
 

@@ -37,7 +37,6 @@ return [
     'fiche.retour' => 'Retour à la liste',
     'fiche.brouillon' => 'Ce livre est un brouillon : il n\'est visible que par son auteur et l\'administrateur.',
     'fiche.dans_corbeille' => 'Ce livre est dans la corbeille depuis le :date.',
-    'fiche.emprunter' => 'Emprunter',
     'fiche.modifier' => 'Modifier',
     'fiche.supprimer' => 'Supprimer',
     'fiche.historique' => 'Historique',
@@ -70,14 +69,14 @@ return [
     'form.section_exemplaires' => 'Exemplaires',
     'form.aide_isbn' => '10 ou 13 chiffres, tirets acceptés (ex. 978-2-07-036822-8).',
     'form.aide_statut' => 'Un brouillon n\'est visible que par vous et l\'administrateur.',
-    'form.aide_empruntes' => ':n exemplaire(s) actuellement emprunté(s) : impossible de descendre en dessous.',
+    'form.aide_empruntes' => ':n exemplaire(s) actuellement emprunté(s) ou mis de côté pour une demande : impossible de descendre en dessous.',
     'form.choisir' => '— Choisir —',
     'form.enregistrer' => 'Enregistrer',
     'form.envoi' => 'Enregistrement…',
     'form.annuler' => 'Annuler',
 
     'erreur.auteur_invalide' => 'L\'auteur choisi doit être un compte auteur ou administrateur.',
-    'erreur.exemplaires_empruntes' => 'Le nombre d\'exemplaires ne peut pas être inférieur aux :n exemplaire(s) actuellement emprunté(s).',
+    'erreur.exemplaires_empruntes' => 'Le nombre d\'exemplaires ne peut pas être inférieur aux :n exemplaire(s) actuellement emprunté(s) ou mis de côté pour une demande.',
 
     'flash.cree' => 'Le livre « :titre » a été créé.',
     'flash.deja_cree' => 'Le livre « :titre » venait déjà d\'être créé : il n\'a pas été ajouté une seconde fois.',
@@ -92,6 +91,6 @@ return [
     'suppression.consequence_corbeille' => 'Il restera dans la corbeille : l\'administrateur pourra le restaurer à l\'identique.',
     'suppression.consequence_historique' => 'Son historique (créations, modifications, emprunts) est conservé.',
     'suppression.confirmer' => 'Oui, supprimer ce livre',
-    'suppression.refus_emprunts' => 'Suppression impossible : :n exemplaire(s) sont encore empruntés. Attendez leur retour.',
+    'suppression.refus_emprunts' => 'Suppression impossible : :n exemplaire(s) sont encore empruntés ou mis de côté pour une demande. Attendez leur retour ou l\'annulation de la demande.',
     'suppression.retour' => 'Retour à la fiche',
 ];

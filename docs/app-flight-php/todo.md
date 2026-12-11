@@ -81,6 +81,10 @@ on ne touche qu'à **ses** fichiers ([contrats.md §3](contrats.md#3-qui-possèd
 | P-03 | Changement d'e-mail | P-02, A-04 | 2,2 h (1,5–4) | moyen | 9 | 🟦 | | lien à la nouvelle adresse, info à l'ancienne ; adresse inchangée avant le clic |
 | P-04 | Paramètres : langue, éléments par page, notifications | P-01 | 3,2 h (2–5) | moyen | 9 | 🟦 | | en base, effet immédiat (catalogue, Mes emprunts, langue) |
 | R-01 | Notifications in-app (vrai `Notifier`) | P-04, A-04, I-12 | 4,8 h (3–8) | élevé | 10 | 🟦 | | compteur dans le menu, e-mail si activé, rappels J-2 et retards par `php app/cli/rappels.php` (sans doublon) |
+| M-01 | Migrations : `database/migrations/*.sql`, table `migration`, `php database/migrate.php`, pris en compte par `reset.php` et la base créée au premier lancement | — | 1,5 h | moyen | — | 🟦 | | une migration n'est appliquée qu'une fois, chacune dans sa transaction |
+| J-01 | Journal : connexions échouées / bloquées, filtre par date sur `/admin/journal`, actions des demandes | M-01 | 1,5 h | moyen | 3 · 10 | 🟦 | | jamais le mot de passe ni l'e-mail tapé s'il ne correspond à aucun compte |
+| CMD-01 | Demandes d'emprunt (panier) : sélection, envoi, préparation, remise (un emprunt par livre), annulation ; fiche-bordereau avec historique des statuts ; listes lecteur et admin (filtres, tri, pagination) | M-01, E-03 | 6 h | élevé | 4 · 5 · 6 | 🟦 | | limite portée à 5 livres engagés ; exemplaires mis de côté dès l'envoi |
+| UI-03 | Design des pages de demandes (sélection, fiche, listes) et du filtre par date du journal | CMD-01 | — | — | — | 🟨 | | agent design |
 
 ### File Tahina — Catalogue & pilotage
 
@@ -118,9 +122,9 @@ Chaque vérification devient disponible **dès que les tâches du besoin sont �
 | V-01a | Audit des routes de la file Tahina | Ayman | file Tahina terminée | 3,2 h (2–5) | ✅ | | 07/12 ; script + parcours de tous les liens : aucune 404 ; FIX-02 |
 | V-01t | Audit des routes de la file Ayman | Tahina | file Ayman terminée | 3,2 h (2–5) | ✅ | | 07/12 ; script conforme sur toutes les routes |
 | V-02 | Test avec 100 000 livres | Tahina | L-02, D-01, T-02 | 2,4 h (1,5–5) | ✅ | | 07/12 ; tout < 0,4 s (catalogue 0,06 s, page 2 500 0,39 s, recherche 0,2 s, tableau de bord 0,05 s) ; aucun index à ajouter |
-| UI-02 | Design : passe finale sur toutes les pages | Claude | les deux files terminées | — | ⬜ | | |
+| UI-02 | Design : passe finale sur toutes les pages | Claude | les deux files terminées | — | 🟦 | | |
 | V-03 | Test accessibilité & responsive | Tahina | UI-02 | 2,0 h (1–3) | ✅ | | 07/12 ; Playwright 320 / 375 / 1280 px, clair / sombre, axe-core : 0 violation WCAG AA ; FIX-06, FIX-07 |
-| V-05 | README d'installation + comptes de test | Ayman | file Ayman terminée | 1,1 h (0,5–2) | ⬜ | | |
+| V-05 | README d'installation + comptes de test | Ayman | file Ayman terminée | 1,1 h (0,5–2) | 🟦 | | fait par Tahina (ad62d11) |
 | V-06 | Répétition de la démo | Les deux | tout le reste | 2,0 h (1–3) | ⬜ | | |
 
 ### Corrections

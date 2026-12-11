@@ -2,15 +2,13 @@
 
 // Loan texts — Ayman
 return [
-    'succes' => 'You borrowed “:titre”. Please return it by :date.',
-    'deja' => 'You have already borrowed this book: it is listed in “My loans”.',
     'notif_auteur' => 'Your book “:titre” has just been borrowed.',
 
     'mes.titre' => 'My loans',
     'mes.en_cours' => 'Current',
     'mes.historique' => 'History',
     'mes.aucun_en_cours' => 'You have no current loans.',
-    'mes.aucun_en_cours_aide' => 'Browse the catalogue to borrow a book (up to 3 at a time, for 14 days).',
+    'mes.aucun_en_cours_aide' => 'Add books to your selection from the catalogue, then send your request (up to 5 books at a time, for 14 days).',
     'mes.aucun_historique' => 'No returned loans yet.',
     'mes.voir_catalogue' => 'Browse the catalogue',
     'mes.retard_aide' => 'Please return it to the library as soon as possible.',

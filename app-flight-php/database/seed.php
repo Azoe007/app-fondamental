@@ -5,7 +5,7 @@ declare(strict_types=1);
 /*
  * Données de test (I-03).
  *
- *   php database/seed.php                    → 6 comptes, 8 catégories, 50 livres, emprunts (dont 2 en retard)
+ *   php database/seed.php                    → 6 comptes, 8 catégories, 50 livres, emprunts (dont 2 en retard), 4 demandes
  *   php database/seed.php --livres=100000    → idem, complété jusqu'à 100 000 livres (test de volume)
  *
  * La base doit être vide : pour repartir de zéro, utiliser php database/reset.php.
@@ -31,6 +31,11 @@ foreach (array_slice($argv, 1) as $argument) {
 }
 
 $db = base_ouvrir();
+
+if ($db->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'demande'")->fetchColumn() === false) {
+    fwrite(STDERR, "Migrations manquantes : lancez php database/migrate.php (ou php database/reset.php pour repartir de zéro).\n");
+    exit(1);
+}
 
 if ((int) $db->query('SELECT COUNT(*) FROM utilisateur')->fetchColumn() > 0) {
     fwrite(STDERR, "La base contient déjà des données. Pour repartir de zéro : php database/reset.php\n");
@@ -231,6 +236,70 @@ try {
         $nbEnCours += 2;
     }
 
+    // --- Demandes d'emprunt (panier) : une par statut, pour la démonstration ----------------
+    // Livres pas encore empruntés en cours (on ne dépasse jamais nb_exemplaires)
+    $libres = array_values(array_slice($idsEmpruntables, count($livresEnCours)));
+    $insertDemande = $db->prepare(
+        'INSERT INTO demande (utilisateur_id, statut, envoyee_le, cree_le, maj_le) VALUES (:u, :statut, :envoi, :cree, :maj)'
+    );
+    $insertLigne = $db->prepare(
+        'INSERT INTO demande_ligne (demande_id, livre_id, emprunt_id, ajoute_le) VALUES (:d, :l, :e, :ajout)'
+    );
+    $insertEtape = $db->prepare(
+        'INSERT INTO demande_historique (demande_id, ancien_statut, nouveau_statut, utilisateur_id, motif, cree_le)
+         VALUES (:d, :de, :vers, :u, :motif, :quand)'
+    );
+    $actions = ['envoyee' => 'envoyer', 'prete' => 'preparer', 'retiree' => 'remettre', 'annulee' => 'annuler'];
+    /**
+     * @param array $etapes [[statut, il y a N secondes, par (id), motif], …] dans l'ordre ; la première est 'envoyee'
+     * @param array $livres [[livre_id, emprunt_id|null], …]
+     */
+    $demander = function (int $lecteur, array $livres, array $etapes) use ($insertDemande, $insertLigne, $insertEtape, $insertJournal, $actions, $maintenant, $db): void {
+        $envoi = $maintenant - $etapes[0][1];
+        $derniere = end($etapes);
+        $insertDemande->execute([
+            'u' => $lecteur, 'statut' => $derniere[0], 'envoi' => base_date($envoi),
+            'cree' => base_date($envoi - 3600), 'maj' => base_date($maintenant - $derniere[1]),
+        ]);
+        $idDemande = (int) $db->lastInsertId();
+        foreach ($livres as [$livre, $emprunt]) {
+            $insertLigne->execute(['d' => $idDemande, 'l' => $livre, 'e' => $emprunt, 'ajout' => base_date($envoi - 1800)]);
+        }
+        $insertEtape->execute(['d' => $idDemande, 'de' => null, 'vers' => 'panier', 'u' => $lecteur, 'motif' => null, 'quand' => base_date($envoi - 3600)]);
+        $ancien = 'panier';
+        foreach ($etapes as [$statut, $ilYa, $par, $motif]) {
+            $insertEtape->execute(['d' => $idDemande, 'de' => $ancien, 'vers' => $statut, 'u' => $par, 'motif' => $motif, 'quand' => base_date($maintenant - $ilYa)]);
+            $insertJournal->execute([
+                'utilisateur' => $par, 'action' => $actions[$statut], 'entite' => 'demande', 'entite_id' => $idDemande,
+                'details' => json_encode(['de' => $ancien, 'vers' => $statut] + ($statut === 'envoyee' ? ['livres' => count($livres)] : [])),
+                'cree' => base_date($maintenant - $ilYa),
+            ]);
+            $ancien = $statut;
+        }
+    };
+    [$lecteur1, $lecteur2] = $lecteursVerifies;
+    $empruntRecent = $db->query(
+        'SELECT id FROM emprunt WHERE livre_id = ' . (int) $livresEnCours[3] . ' AND utilisateur_id = ' . (int) $lecteur2 . ' AND rendu_le IS NULL'
+    )->fetchColumn();
+
+    // Retirée il y a 3 jours : c'est l'emprunt « dans les temps » de lecteur2
+    $demander($lecteur2, [[$livresEnCours[3], (int) $empruntRecent]], [
+        ['envoyee', 4 * JOUR, $lecteur2, null], ['prete', 3 * JOUR + 6 * 3600, $idAdmin, null], ['retiree', 3 * JOUR, $idAdmin, null],
+    ]);
+    // Annulée par la bibliothèque, avec un motif
+    $demander($lecteur1, [[$libres[3], null]], [
+        ['envoyee', 10 * JOUR, $lecteur1, null], ['annulee', 9 * JOUR, $idAdmin, 'Exemplaire en réparation, refaites une demande la semaine prochaine.'],
+    ]);
+    // Prête : les livres attendent lecteur2 à l'accueil
+    $demander($lecteur2, [[$libres[2], null]], [
+        ['envoyee', 2 * JOUR, $lecteur2, null], ['prete', JOUR, $idAdmin, null],
+    ]);
+    // Envoyée hier par lecteur1 : à préparer (2 livres mis de côté)
+    $demander($lecteur1, [[$libres[0], null], [$libres[1], null]], [
+        ['envoyee', JOUR - 2 * 3600, $lecteur1, null],
+    ]);
+    $nbDemandes = 4;
+
     $db->commit();
 } catch (Throwable $e) {
     $db->rollBack();
@@ -251,6 +320,7 @@ Seed terminé en {$duree} s.
   Livres     : $nbLivres (dont $nbBrouillons brouillons, $nbSupprimes dans la corbeille)
   Catégories : 8
   Emprunts   : $nbRendus rendus, $nbEnCours en cours dont $nbRetards en retard
+  Demandes   : $nbDemandes (une envoyée, une prête, une retirée, une annulée)
 
 Comptes de test (mot de passe : Biblio123!) :
   admin@biblio.test       admin    (id 1 = dev_user du bouchon Auth)

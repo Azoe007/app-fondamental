@@ -2,15 +2,13 @@
 
 // Textes des emprunts — Ayman
 return [
-    'succes' => 'Vous avez emprunté « :titre ». À rendre au plus tard le :date.',
-    'deja' => 'Vous avez déjà emprunté ce livre : il figure dans « Mes emprunts ».',
     'notif_auteur' => 'Votre livre « :titre » vient d\'être emprunté.',
 
     'mes.titre' => 'Mes emprunts',
     'mes.en_cours' => 'En cours',
     'mes.historique' => 'Historique',
     'mes.aucun_en_cours' => 'Vous n\'avez aucun emprunt en cours.',
-    'mes.aucun_en_cours_aide' => 'Parcourez le catalogue pour emprunter un livre (3 à la fois au maximum, pour 14 jours).',
+    'mes.aucun_en_cours_aide' => 'Ajoutez des livres à votre sélection depuis le catalogue, puis envoyez votre demande (5 livres à la fois au maximum, pour 14 jours).',
     'mes.aucun_historique' => 'Aucun emprunt rendu pour le moment.',
     'mes.voir_catalogue' => 'Voir le catalogue',
     'mes.retard_aide' => 'Rapportez-le dès que possible à la bibliothèque.',

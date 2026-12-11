@@ -31,8 +31,8 @@ class LivreModel
         'ajout' => 'l.cree_le',
     ];
 
-    /** Exemplaires empruntés et pas encore rendus (utilise l'index idx_emprunt_livre_rendu). */
-    private const SQL_EN_COURS = '(SELECT COUNT(*) FROM emprunt e WHERE e.livre_id = l.id AND e.rendu_le IS NULL)';
+    /** Exemplaires pas sur l'étagère : emprunts non rendus + mis de côté pour une demande envoyée ou prête. */
+    private const SQL_INDISPONIBLES = '(' . DemandeModel::SQL_INDISPONIBLES . ')';
 
     public function __construct(private PDO $db)
     {
@@ -88,7 +88,7 @@ class LivreModel
         }
 
         if (!empty($filtres['dispo'])) {
-            $where[] = 'l.nb_exemplaires > ' . self::SQL_EN_COURS;
+            $where[] = 'l.nb_exemplaires > ' . self::SQL_INDISPONIBLES;
         }
 
         return [implode(' AND ', $where), $params];
@@ -127,7 +127,7 @@ class LivreModel
             "SELECT l.id, l.titre, l.isbn, l.annee, l.nb_exemplaires, l.statut, l.auteur_id, l.categorie_id,
                     c.nom AS categorie,
                     u.prenom || ' ' || u.nom AS auteur_nom,
-                    l.nb_exemplaires - " . self::SQL_EN_COURS . " AS disponibles
+                    l.nb_exemplaires - " . self::SQL_INDISPONIBLES . " AS disponibles
              FROM livre l
              JOIN categorie c ON c.id = l.categorie_id
              JOIN utilisateur u ON u.id = l.auteur_id
@@ -154,8 +154,8 @@ class LivreModel
         $requete = $this->db->prepare(
             "SELECT l.*, c.nom AS categorie,
                     u.prenom || ' ' || u.nom AS auteur_nom,
-                    " . self::SQL_EN_COURS . " AS en_cours,
-                    l.nb_exemplaires - " . self::SQL_EN_COURS . " AS disponibles
+                    " . self::SQL_INDISPONIBLES . " AS en_cours,
+                    l.nb_exemplaires - " . self::SQL_INDISPONIBLES . " AS disponibles
              FROM livre l
              JOIN categorie c ON c.id = l.categorie_id
              JOIN utilisateur u ON u.id = l.auteur_id
@@ -284,6 +284,21 @@ class LivreModel
         return $requete->fetchAll();
     }
 
+    /**
+     * Demandes envoyées, prêtes, retirées ou annulées qui contiennent ce livre : comme l'historique d'emprunts,
+     * elles interdisent la suppression définitive (on garde la fiche de chaque demande complète).
+     */
+    public function nombreDemandes(int $id): int
+    {
+        $requete = $this->db->prepare(
+            "SELECT COUNT(*) FROM demande_ligne dl JOIN demande d ON d.id = dl.demande_id
+             WHERE dl.livre_id = :id AND d.statut != 'panier'"
+        );
+        $requete->execute(['id' => $id]);
+
+        return (int) $requete->fetchColumn();
+    }
+
     /** Nombre total d'emprunts (rendus ou non) d'un livre : un historique interdit la suppression définitive. */
     public function nombreEmprunts(int $id): int
     {
@@ -299,6 +314,11 @@ class LivreModel
      */
     public function supprimerDefinitivement(int $id): void
     {
+        // Le livre peut encore traîner dans des paniers (sélections non envoyées) : on l'en retire
+        $this->db->prepare(
+            "DELETE FROM demande_ligne WHERE livre_id = :id
+               AND demande_id IN (SELECT id FROM demande WHERE statut = 'panier')"
+        )->execute(['id' => $id]);
         $requete = $this->db->prepare('DELETE FROM livre WHERE id = :id AND supprime_le IS NOT NULL');
         $requete->execute(['id' => $id]);
     }
