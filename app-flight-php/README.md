@@ -125,3 +125,18 @@ Mettre `'mode' => 'prod'` pour une démonstration : les erreurs affichent alors 
 | Erreur à l'envoi d'un e-mail | `config.php` trop ancien : recopier les sections `mail`, `url` et `langue` depuis `config_sample.php` |
 | « Impossible de supprimer data.sqlite » | arrêter le serveur PHP, puis relancer `php database/reset.php` |
 | Graphiques absents sur le tableau de bord | JavaScript désactivé ou `public/assets/js/vendor/chart.umd.min.js` manquant : le tableau de données s'affiche à la place |
+| `no such table: demande` ou `preference_utilisateur` | base créée avant les migrations : `php database/migrate.php` (garde les données) |
+
+## 10. Fonctions non terminées et limites connues
+
+| Point | État | Commentaire |
+|---|---|---|
+| Répétition complète de la démonstration | à faire | parcours testés un par un, pas encore joués d'un bout à l'autre à deux |
+| Test par une personne extérieure | à faire | prévu sur le parcours « emprunter des livres » |
+| Maquettes de l'interface | à faire | la charte et les composants sont décrits dans `docs/app-flight-php/design.md`, captures d'écran hors dépôt |
+| `schema.sql` / `seed.sql` | adapté | le schéma est `database/init.sql` + `database/migrations/*.sql`, les données sont générées par `database/seed.php` |
+| Retrait partiel d'une demande | non prévu | une demande est remise en entier ; un livre absent se traite en annulant puis en refaisant une demande |
+| Rappels d'emprunt | manuel | `php app/cli/rappels.php` doit être lancé chaque jour (pas de tâche planifiée installée) |
+| Perte de connexion | partiel | détection hors ligne, envoi bloqué, saisie gardée et bouton « Réessayer » ; pas de mode hors ligne complet (les pages ne s'ouvrent pas sans réseau) |
+| Corbeille | volontaire | jamais vidée automatiquement : la suppression définitive reste une décision de l'admin, journalisée |
+| Envoi d'e-mails | dépend de la configuration | par défaut écrits dans `app/log/mails/` ; vrai envoi seulement avec un compte SMTP dans `config.php` |
