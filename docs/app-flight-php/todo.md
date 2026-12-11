@@ -85,6 +85,8 @@ on ne touche qu'à **ses** fichiers ([contrats.md §3](contrats.md#3-qui-possèd
 | J-01 | Journal : connexions échouées / bloquées, filtre par date sur `/admin/journal`, actions des demandes | M-01 | 1,5 h | moyen | 3 · 10 | 🟦 | | jamais le mot de passe ni l'e-mail tapé s'il ne correspond à aucun compte |
 | CMD-01 | Demandes d'emprunt (panier) : sélection, envoi, préparation, remise (un emprunt par livre), annulation ; fiche-bordereau avec historique des statuts ; listes lecteur et admin (filtres, tri, pagination) | M-01, E-03 | 6 h | élevé | 4 · 5 · 6 | 🟦 | | limite portée à 5 livres engagés ; exemplaires mis de côté dès l'envoi |
 | UI-03 | Design des pages de demandes (sélection, fiche, listes) et du filtre par date du journal | CMD-01 | — | — | — | 🟨 | | agent design |
+| FIX-09 | Demandes : boutons dans la liste admin, compteur du menu, chiffre du tableau de bord | CMD-01 | — | — | — | 🟦 | | l'admin ne savait pas où aller pour valider |
+| FIX-10 | Heure de Madagascar à l'affichage ; files de travail en onglets (Nouvelles, À préparer, Au comptoir, Terminées) ; demandes « nouvelles » non consultées mises en avant (migration 003) ; noms d'états et de boutons du point de vue de chacun ; onglets sur les emprunts | FIX-09 | — | — | — | 🟦 | | retour d'Ayman en test |
 
 ### File Tahina — Catalogue & pilotage
 

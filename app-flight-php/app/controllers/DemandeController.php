@@ -25,8 +25,6 @@ use Throwable;
 class DemandeController
 {
     private const PAR_PAGE_ADMIN = 20;
-    /** Statuts proposés dans les filtres (le panier reste privé, jamais listé). */
-    private const STATUTS_LISTES = ['envoyee', 'prete', 'retiree', 'annulee'];
 
     private DemandeModel $demandes;
     private LivreModel $livres;
@@ -51,12 +49,10 @@ class DemandeController
             + (new DemandeModel($db))->compterLivres($utilisateurId, [...DemandeModel::STATUTS_RESERVANT, 'panier']);
     }
 
-    /** Demandes à traiter par la bibliothèque : envoyées (à préparer) + prêtes (à remettre). Compteur du menu admin. */
+    /** Demandes à traiter par la bibliothèque : nouvelles, à préparer et au comptoir. Compteur du menu admin. */
     public static function nbATraiter(): int
     {
-        $demandes = new DemandeModel(\Flight::db());
-
-        return $demandes->compter(['statut' => 'envoyee']) + $demandes->compter(['statut' => 'prete']);
+        return (new DemandeModel(\Flight::db()))->compter(['file' => 'a_traiter']);
     }
 
         /** Nombre de livres dans la sélection du lecteur connecté (compteur du menu). */
@@ -194,30 +190,38 @@ class DemandeController
         ], $titre, [$titre => null]);
     }
 
-    // GET /admin/demandes?statut=&q=&du=&au=&tri=&ordre=&page=
+    // GET /admin/demandes?file=&q=&du=&au=&tri=&ordre=&page= : les files de travail de la bibliothèque
     public function listeAdmin(): void
     {
         $query = $this->app->request()->query;
+        $file = in_array($query->file, DemandeModel::FILES, true) ? $query->file : 'a_traiter';
         $filtres = [
-            'statut' => in_array($query->statut, self::STATUTS_LISTES, true) ? $query->statut : null,
+            'file' => $file,
             'q' => mb_substr(trim((string) $query->q), 0, 100),
             'du' => self::date($query->du),
             'au' => self::date($query->au),
         ];
-        $tri = array_key_exists((string) $query->tri, DemandeModel::TRIS) ? (string) $query->tri : 'envoi';
-        // Les demandes à préparer : la plus ancienne d'abord (premier arrivé, premier servi)
-        $ordre = in_array($query->ordre, ['asc', 'desc'], true) ? $query->ordre : ($filtres['statut'] === 'envoyee' ? 'asc' : 'desc');
+        // Files à traiter : le plus urgent puis le plus ancien d'abord ; listes terminées : le plus récent d'abord
+        $aTraiter = in_array($file, ['a_traiter', 'nouvelles', 'a_preparer', 'comptoir'], true);
+        $tri = array_key_exists((string) $query->tri, DemandeModel::TRIS) ? (string) $query->tri : ($aTraiter ? 'priorite' : 'maj');
+        $ordre = in_array($query->ordre, ['asc', 'desc'], true) ? $query->ordre : ($aTraiter ? 'asc' : 'desc');
         $filtresModele = array_filter($filtres, fn ($v) => $v !== null && $v !== '');
 
-        $paginator = Paginator::depuisRequete($this->demandes->compter($filtresModele), self::PAR_PAGE_ADMIN);
+        // Nombre par onglet (mêmes filtres de recherche), pour voir d'un coup d'œil ce qui attend
+        $compteurs = [];
+        foreach (DemandeModel::FILES as $onglet) {
+            $compteurs[$onglet] = $this->demandes->compter(['file' => $onglet] + array_diff_key($filtresModele, ['file' => 1]));
+        }
+
+        $paginator = Paginator::depuisRequete($compteurs[$file], self::PAR_PAGE_ADMIN);
         $titre = t('demandes.admin.titre');
         render_page('demandes/admin_liste', [
             'demandes' => $this->demandes->filtrer($filtresModele, $paginator, $tri, $ordre),
             'paginator' => $paginator,
             'filtres' => $filtres,
+            'compteurs' => $compteurs,
             'tri' => $tri,
             'ordre' => $ordre,
-            'statuts' => self::STATUTS_LISTES,
         ], $titre, [$titre => null]);
     }
 
@@ -228,6 +232,11 @@ class DemandeController
         // Inconnue, panier, ou demande d'un autre lecteur : 404 sans dire qu'elle existe
         if ($demande === null || $demande['statut'] === 'panier' || !Policy::peutVoirDemande($demande)) {
             abort(404);
+        }
+
+        if (Auth::est('admin') && $demande['vue_le'] === null) {
+            $this->demandes->marquerVue((int) $demande['id']);
+            $demande['vue_le'] = gmdate('Y-m-d H:i:s');
         }
 
         $titre = t('demandes.fiche.titre', ['n' => (int) $demande['id']]);
@@ -257,6 +266,7 @@ class DemandeController
             $this->refusStatut($demande);
             return;
         }
+        $this->demandes->marquerVue((int) $demande['id']);
         if ($this->demandes->changerStatut((int) $demande['id'], $demande['statut'], 'prete', Auth::id())) {
             Journal::log('preparer', 'demande', (int) $demande['id'], ['de' => $demande['statut'], 'vers' => 'prete']);
             Notifier::envoyer((int) $demande['utilisateur_id'], t('demandes.notif.prete', ['n' => (int) $demande['id']]), '/demandes/' . (int) $demande['id']);

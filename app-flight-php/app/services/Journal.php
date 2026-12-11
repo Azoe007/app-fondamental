@@ -141,11 +141,11 @@ class Journal
         // Période : dates stockées en UTC « AAAA-MM-JJ HH:MM:SS », journée entière incluse
         if (($filtres['du'] ?? null) !== null) {
             $conditions[] = 'j.cree_le >= :du';
-            $parametres['du'] = $filtres['du'] . ' 00:00:00';
+            $parametres['du'] = borne_jour_utc($filtres['du']);
         }
         if (($filtres['au'] ?? null) !== null) {
             $conditions[] = 'j.cree_le <= :au';
-            $parametres['au'] = $filtres['au'] . ' 23:59:59';
+            $parametres['au'] = borne_jour_utc($filtres['au'], true);
         }
 
         return [$conditions === [] ? '' : 'WHERE ' . implode(' AND ', $conditions), $parametres];

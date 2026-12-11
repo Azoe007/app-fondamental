@@ -19,7 +19,7 @@ $messages = ['envoyee' => 'attente', 'prete' => 'prete', 'retiree' => 'retiree',
 <article class="bordereau" aria-labelledby="titre-bordereau">
     <header class="bordereau-entete">
         <p class="bordereau-type" id="titre-bordereau"><?= e(t('demandes.fiche.bordereau')) ?> · <?= e(t('demandes.numero', ['n' => $id])) ?></p>
-        <?php Flight::render('demandes/_badge', ['statut' => $demande['statut']]); ?>
+        <?php Flight::render('demandes/_badge', ['demande' => $demande, 'vue' => $estLeLecteur ? 'lecteur' : 'admin']); ?>
     </header>
 
     <?php if (isset($messages[$demande['statut']])): ?>
@@ -94,7 +94,7 @@ $messages = ['envoyee' => 'attente', 'prete' => 'prete', 'retiree' => 'retiree',
                 } ?>
                 <li class="suivi-etape suivi-<?= e($etape['nouveau_statut']) ?>">
                     <time datetime="<?= e(str_replace(' ', 'T', $etape['cree_le']) . 'Z') ?>"><?= e(date_courte($etape['cree_le'], true)) ?></time>
-                    <span class="suivi-statut"><?= e(t('demandes.statut.' . $etape['nouveau_statut'])) ?></span>
+                    <span class="suivi-statut"><?= e(t('demandes.historique_' . ($estLeLecteur ? 'lecteur' : 'admin') . '.' . $etape['nouveau_statut'])) ?></span>
                     <?php if ($etape['utilisateur'] !== null): ?>
                         <span class="aide"><?= e(t('demandes.fiche.par', ['nom' => $etape['utilisateur']])) ?></span>
                     <?php endif; ?>

@@ -14,7 +14,8 @@
 use app\services\Stats;
 
 $cles = [
-    ['valeur' => $chiffres['demandes_a_preparer'], 'libelle' => t('dashboard.admin.demandes_a_preparer'), 'url' => '/admin/demandes?statut=envoyee'],
+    ['valeur' => $chiffres['demandes_nouvelles'], 'libelle' => t('dashboard.admin.demandes_nouvelles'), 'url' => '/admin/demandes?file=nouvelles'],
+    ['valeur' => $chiffres['demandes_comptoir'], 'libelle' => t('dashboard.admin.demandes_comptoir'), 'url' => '/admin/demandes?file=comptoir'],
     ['valeur' => $chiffres['en_cours'], 'libelle' => t('dashboard.admin.en_cours'), 'url' => '/admin/emprunts?statut=en_cours'],
     ['valeur' => $chiffres['en_retard'], 'libelle' => t('dashboard.admin.en_retard'), 'url' => '/admin/emprunts?statut=en_retard'],
     ['valeur' => $chiffres['disponibles'], 'libelle' => t('dashboard.admin.disponibles'), 'url' => '/livres?statut=publie&dispo=1'],

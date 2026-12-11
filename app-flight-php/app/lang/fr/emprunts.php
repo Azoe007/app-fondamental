@@ -32,7 +32,12 @@ return [
     'admin.vide' => 'Aucun emprunt ne correspond à ces critères.',
     'admin.demandes_a_traiter' => ':n demande(s) d\'emprunt attendent d\'être préparées ou remises. Les emprunts n\'apparaissent ici qu\'une fois les livres remis.',
     'admin.voir_demandes' => 'Voir les demandes',
-    'admin.marquer_rendu' => 'Marquer comme rendu',
+    'admin.onglets' => 'Emprunts par état',
+    'onglet.en_cours' => 'Pas encore rendus',
+    'onglet.en_retard' => 'En retard',
+    'onglet.rendu' => 'Rendus',
+    'onglet.tous' => 'Tous',
+    'admin.marquer_rendu' => 'Livre rendu',
     'admin.rendu' => 'Retour enregistré : « :titre » (:nom).',
     'admin.deja_rendu' => 'Cet emprunt était déjà marqué comme rendu.',
 ];

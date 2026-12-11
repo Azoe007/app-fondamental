@@ -27,13 +27,13 @@
             </thead>
             <tbody>
                 <?php foreach ($demandes as $demande): ?>
-                    <tr>
+                    <tr<?= $demande['statut'] === 'prete' ? ' class="demande-a-retirer"' : '' ?>>
                         <td data-label="<?= e(t('demandes.col.numero')) ?>">
                             <a href="/demandes/<?= (int) $demande['id'] ?>"><?= e(t('demandes.numero', ['n' => (int) $demande['id']])) ?></a>
                         </td>
                         <td data-label="<?= e(t('demandes.col.envoyee_le')) ?>"><?= e(date_courte($demande['envoyee_le'], true)) ?></td>
                         <td data-label="<?= e(t('demandes.col.livres')) ?>"><?= (int) $demande['nb_livres'] ?></td>
-                        <td data-label="<?= e(t('demandes.col.statut')) ?>"><?php Flight::render('demandes/_badge', ['statut' => $demande['statut']]); ?></td>
+                        <td data-label="<?= e(t('demandes.col.statut')) ?>"><?php Flight::render('demandes/_badge', ['demande' => $demande, 'vue' => 'lecteur']); ?></td>
                         <td data-label="<?= e(t('demandes.col.maj')) ?>"><?= e(date_courte($demande['maj_le'], true)) ?></td>
                     </tr>
                 <?php endforeach; ?>

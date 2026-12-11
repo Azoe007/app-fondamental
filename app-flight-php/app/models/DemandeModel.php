@@ -221,7 +221,27 @@ class DemandeModel
         return true;
     }
 
-    /** Relie une ligne à l'emprunt créé au moment du retrait. */
+    /** L'admin ouvre (ou fait avancer) la demande pour la première fois : elle n'est plus « nouvelle ». */
+    public function marquerVue(int $id): void
+    {
+        $this->db->prepare('UPDATE demande SET vue_le = :m WHERE id = :id AND vue_le IS NULL')
+            ->execute(['m' => self::maintenant(), 'id' => $id]);
+    }
+
+    /**
+     * Statut tel qu'on le montre : la bibliothèque distingue une demande envoyée « nouvelle » (pas encore vue)
+     * d'une demande « à préparer » ; le lecteur voit le statut de son point de vue (clés demandes.statut_lecteur.*).
+     */
+    public static function etatAdmin(array $demande): string
+    {
+        return match ($demande['statut']) {
+            'envoyee' => $demande['vue_le'] === null ? 'nouvelle' : 'a_preparer',
+            'prete' => 'comptoir',
+            default => $demande['statut'],
+        };
+    }
+
+        /** Relie une ligne à l'emprunt créé au moment du retrait. */
     public function lierEmprunt(int $ligneId, int $empruntId): void
     {
         $this->db->prepare('UPDATE demande_ligne SET emprunt_id = :e WHERE id = :id')
@@ -232,8 +252,19 @@ class DemandeModel
     // Listes (mes demandes, toutes les demandes pour la bibliothèque)
     // ---------------------------------------------------------------------------
 
+    /**
+     * Files de travail de la bibliothèque (onglets de /admin/demandes) :
+     *   nouvelles  : envoyées et pas encore ouvertes par l'admin
+     *   a_preparer : envoyées, déjà vues, livres pas encore posés au comptoir
+     *   comptoir   : livres posés au comptoir, à remettre au lecteur quand il passe
+     *   a_traiter  : les trois ci-dessus ; terminees : retirées ou annulées ; toutes
+     */
+    public const FILES = ['a_traiter', 'nouvelles', 'a_preparer', 'comptoir', 'terminees', 'toutes'];
+
     /** Tris proposés dans la liste admin (colonne SQL fixe : jamais la valeur de l'URL). */
     public const TRIS = [
+        // Le plus urgent d'abord : nouvelles, puis à préparer, puis au comptoir
+        'priorite' => "CASE WHEN d.statut = 'envoyee' AND d.vue_le IS NULL THEN 0 WHEN d.statut = 'envoyee' THEN 1 WHEN d.statut = 'prete' THEN 2 ELSE 3 END",
         'envoi' => 'd.envoyee_le',
         'maj' => 'd.maj_le',
         'lecteur' => 'u.nom',
@@ -258,7 +289,7 @@ class DemandeModel
         $colonne = self::TRIS[$tri] ?? self::TRIS['envoi'];
         $sens = $ordre === 'asc' ? 'ASC' : 'DESC';
         $requete = $this->db->prepare(
-            "SELECT d.id, d.utilisateur_id, d.statut, d.envoyee_le, d.maj_le,
+            "SELECT d.id, d.utilisateur_id, d.statut, d.envoyee_le, d.maj_le, d.vue_le,
                     u.prenom || ' ' || u.nom AS lecteur,
                     (SELECT COUNT(*) FROM demande_ligne dl WHERE dl.demande_id = d.id) AS nb_livres
              FROM demande d
@@ -290,6 +321,16 @@ class DemandeModel
             $conditions[] = 'd.statut = :statut';
             $parametres['statut'] = $filtres['statut'];
         }
+        if (isset($filtres['file'])) {
+            $conditions[] = match ($filtres['file']) {
+                'nouvelles' => "d.statut = 'envoyee' AND d.vue_le IS NULL",
+                'a_preparer' => "d.statut = 'envoyee' AND d.vue_le IS NOT NULL",
+                'comptoir' => "d.statut = 'prete'",
+                'a_traiter' => "d.statut IN ('envoyee', 'prete')",
+                'terminees' => "d.statut IN ('retiree', 'annulee')",
+                default => '1 = 1',
+            };
+        }
         if (($filtres['q'] ?? '') !== '') {
             $q = ltrim($filtres['q'], '#');
             if (ctype_digit($q)) {
@@ -302,11 +343,11 @@ class DemandeModel
         }
         if (!empty($filtres['du'])) {
             $conditions[] = 'd.envoyee_le >= :du';
-            $parametres['du'] = $filtres['du'] . ' 00:00:00';
+            $parametres['du'] = borne_jour_utc($filtres['du']);
         }
         if (!empty($filtres['au'])) {
             $conditions[] = 'd.envoyee_le <= :au';
-            $parametres['au'] = $filtres['au'] . ' 23:59:59';
+            $parametres['au'] = borne_jour_utc($filtres['au'], true);
         }
 
         return [implode(' AND ', $conditions), $parametres];

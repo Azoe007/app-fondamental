@@ -5,10 +5,12 @@
  * @var array                   $emprunts
  * @var \app\services\Paginator $paginator
  * @var array                   $filtres     ['statut' => ?string, 'q' => string]
+ * @var string                  $onglet      en_cours | en_retard | rendu | tous
+ * @var array<string,int>       $compteurs   nombre d'emprunts par onglet
  * @var string                  $urlCourante liste avec ses filtres (pour revenir au même endroit après un retour)
  */
 
-$filtreActif = $filtres['statut'] !== null || $filtres['q'] !== '';
+$filtreActif = $filtres['q'] !== '';
 $badges = ['en_cours' => 'badge-neutre', 'en_retard' => 'badge-retard', 'rendu' => 'badge-succes'];
 ?>
 <?php $aTraiter = \app\controllers\DemandeController::nbATraiter(); ?>
@@ -16,24 +18,25 @@ $badges = ['en_cours' => 'badge-neutre', 'en_retard' => 'badge-retard', 'rendu' 
     <p class="alerte alerte-info"><?= e(t('emprunts.admin.demandes_a_traiter', ['n' => $aTraiter])) ?>
         <a href="/admin/demandes"><?= e(t('emprunts.admin.voir_demandes')) ?></a></p>
 <?php endif; ?>
+<nav class="onglets" aria-label="<?= e(t('emprunts.admin.onglets')) ?>">
+    <?php foreach (['en_cours', 'en_retard', 'rendu', 'tous'] as $cle): ?>
+        <a class="onglet onglet-<?= $cle ?>" href="<?= e(url_avec(['statut' => $cle, 'page' => null])) ?>"<?= $onglet === $cle ? ' aria-current="page"' : '' ?>>
+            <?= e(t('emprunts.onglet.' . $cle)) ?>
+            <span class="onglet-compteur<?= $cle === 'en_retard' && $compteurs[$cle] > 0 ? ' onglet-compteur-alerte' : '' ?>"><?= (int) $compteurs[$cle] ?></span>
+        </a>
+    <?php endforeach; ?>
+</nav>
+
 <form method="get" action="/admin/emprunts" class="filtres" role="search">
+    <input type="hidden" name="statut" value="<?= e($onglet) ?>">
     <div class="champ">
         <label for="q"><?= e(t('emprunts.admin.filtre_q')) ?></label>
         <input type="search" id="q" name="q" value="<?= e($filtres['q']) ?>" maxlength="100">
     </div>
-    <div class="champ">
-        <label for="statut"><?= e(t('emprunts.admin.filtre_statut')) ?></label>
-        <select id="statut" name="statut">
-            <option value=""><?= e(t('emprunts.admin.tous')) ?></option>
-            <?php foreach (['en_cours', 'en_retard', 'rendu'] as $statut): ?>
-                <option value="<?= $statut ?>"<?= $filtres['statut'] === $statut ? ' selected' : '' ?>><?= e(t('emprunts.statut.' . $statut)) ?></option>
-            <?php endforeach; ?>
-        </select>
-    </div>
     <div class="actions">
         <button type="submit" class="bouton"><?= e(t('livres.filtre.rechercher')) ?></button>
         <?php if ($filtreActif): ?>
-            <a href="/admin/emprunts" class="bouton bouton-secondaire"><?= e(t('livres.filtre.reinitialiser')) ?></a>
+            <a href="<?= e('/admin/emprunts?statut=' . $onglet) ?>" class="bouton bouton-secondaire"><?= e(t('livres.filtre.reinitialiser')) ?></a>
         <?php endif; ?>
     </div>
 </form>
@@ -41,7 +44,7 @@ $badges = ['en_cours' => 'badge-neutre', 'en_retard' => 'badge-retard', 'rendu' 
 <?php if ($emprunts === []): ?>
     <?php Flight::render('partials/etat_vide', [
         'titre' => t('emprunts.admin.vide'),
-        'action' => $filtreActif ? ['libelle' => t('livres.filtre.reinitialiser'), 'url' => '/admin/emprunts'] : null,
+        'action' => $filtreActif ? ['libelle' => t('livres.filtre.reinitialiser'), 'url' => '/admin/emprunts?statut=' . $onglet] : null,
     ]); ?>
 <?php else: ?>
     <div class="tableau-conteneur">

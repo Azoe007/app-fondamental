@@ -37,12 +37,12 @@ class EmpruntModel {
 
         if (!empty($filtres['du'])) {
             $conditions[] = 'e.emprunte_le >= :du';
-            $parametres['du'] = $filtres['du'] . ' 00:00:00';
+            $parametres['du'] = borne_jour_utc($filtres['du']);
         }
         
         if (!empty($filtres['au'])) {
             $conditions[] = 'e.emprunte_le <= :au';
-            $parametres['au'] = $filtres['au'] . ' 23:59:59';
+            $parametres['au'] = borne_jour_utc($filtres['au'], true);
         }
 
         if (!empty($filtres['q'])) {

@@ -71,7 +71,7 @@ class Stats
     /**
      * Les 3 chiffres du tableau de bord admin, chacun avec les filtres de la liste où il mène.
      *
-     * @return array{en_cours: int, en_retard: int, disponibles: int, demandes_a_preparer: int, calcule_le: string}
+     * @return array{en_cours: int, en_retard: int, disponibles: int, demandes_nouvelles: int, demandes_comptoir: int, calcule_le: string}
      */
     public function chiffresCles(): array
     {
@@ -79,8 +79,9 @@ class Stats
             'en_cours' => $this->emprunts->compter(['statut' => 'en_cours']),
             'en_retard' => $this->emprunts->compter(['statut' => 'en_retard']),
             'disponibles' => $this->livres->compter(self::filtresLivresDisponibles()),
-            // Même fonction que la liste /admin/demandes?statut=envoyee : le chiffre et la liste sont toujours égaux
-            'demandes_a_preparer' => (new \app\models\DemandeModel($this->db))->compter(['statut' => 'envoyee']),
+            // Mêmes fonctions que les onglets de /admin/demandes : le chiffre et la liste sont toujours égaux
+            'demandes_nouvelles' => (new \app\models\DemandeModel($this->db))->compter(['file' => 'nouvelles']),
+            'demandes_comptoir' => (new \app\models\DemandeModel($this->db))->compter(['file' => 'comptoir']),
             'calcule_le' => gmdate('Y-m-d H:i:s'),
         ];
     }
@@ -193,8 +194,8 @@ class Stats
              ORDER BY total DESC, c.nom
              LIMIT :nombre'
         );
-        $requete->bindValue('du', $du . ' 00:00:00');
-        $requete->bindValue('au', $au . ' 23:59:59');
+        $requete->bindValue('du', borne_jour_utc($du));
+        $requete->bindValue('au', borne_jour_utc($au, true));
         $requete->bindValue('nombre', $nombre, PDO::PARAM_INT);
         $requete->execute();
 

@@ -21,8 +21,8 @@ class EmpruntController
     public const DUREE_JOURS = 14;
     /** Emprunts par page dans la liste admin. */
     private const PAR_PAGE_ADMIN = 20;
-    /** Statuts acceptés dans l'URL de la liste admin. */
-    private const STATUTS = ['en_cours', 'en_retard', 'rendu'];
+    /** Onglets de la liste admin : pas encore rendus (par défaut), en retard, rendus, tous. */
+    private const ONGLETS = ['en_cours', 'en_retard', 'rendu', 'tous'];
 
     private EmpruntModel $emprunts;
 
@@ -57,18 +57,28 @@ class EmpruntController
     public function listeAdmin(): void
     {
         $query = $this->app->request()->query;
+        $onglet = in_array($query->statut, self::ONGLETS, true) ? $query->statut : 'en_cours';
         $filtres = [
-            'statut' => in_array($query->statut, self::STATUTS, true) ? $query->statut : null,
+            'statut' => $onglet === 'tous' ? null : $onglet,
             'q' => mb_substr(trim((string) $query->q), 0, 100),
         ];
         $filtresModele = array_filter($filtres, fn ($v) => $v !== null && $v !== '');
 
-        $paginator = Paginator::depuisRequete($this->emprunts->compter($filtresModele), self::PAR_PAGE_ADMIN);
+        // Nombre par onglet (avec la même recherche) : on voit d'un coup d'œil combien sont en retard
+        $recherche = array_diff_key($filtresModele, ['statut' => 1]);
+        $compteurs = [];
+        foreach (self::ONGLETS as $cle) {
+            $compteurs[$cle] = $this->emprunts->compter($recherche + ($cle === 'tous' ? [] : ['statut' => $cle]));
+        }
+
+        $paginator = Paginator::depuisRequete($compteurs[$onglet], self::PAR_PAGE_ADMIN);
         $titre = t('emprunts.admin.titre');
         render_page('emprunts/admin_liste', [
             'emprunts' => $this->emprunts->filtrer($filtresModele, $paginator),
             'paginator' => $paginator,
             'filtres' => $filtres,
+            'onglet' => $onglet,
+            'compteurs' => $compteurs,
             'urlCourante' => url_avec([]),
         ], $titre, [$titre => null]);
     }

@@ -110,6 +110,18 @@ function url_avec(array $changements, ?string $chemin = null): string
 /**
  * Date de la base (« AAAA-MM-JJ HH:MM:SS », UTC) au format court de la langue : 07/12/2026 ou 2026-12-07.
  */
+/**
+ * Borne d'un filtre par jour (« AAAA-MM-JJ », jour de Madagascar) convertie en date de la base (UTC).
+ * Ex. le 11/12 à Madagascar commence le 10/12 à 21:00 UTC : sans ça, les actions faites entre 0 h et 3 h
+ * seraient rangées dans la mauvaise journée.
+ */
+function borne_jour_utc(string $jour, bool $fin = false): string
+{
+    $local = new DateTimeImmutable($jour . ($fin ? ' 23:59:59' : ' 00:00:00'));
+
+    return $local->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
+}
+
 function date_courte(?string $date, bool $avecHeure = false): string
 {
     if ($date === null || $date === '') {
