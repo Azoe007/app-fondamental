@@ -11,6 +11,11 @@
 $filtreActif = $filtres['statut'] !== null || $filtres['q'] !== '';
 $badges = ['en_cours' => 'badge-neutre', 'en_retard' => 'badge-retard', 'rendu' => 'badge-succes'];
 ?>
+<?php $aTraiter = \app\controllers\DemandeController::nbATraiter(); ?>
+<?php if ($aTraiter > 0): ?>
+    <p class="alerte alerte-info"><?= e(t('emprunts.admin.demandes_a_traiter', ['n' => $aTraiter])) ?>
+        <a href="/admin/demandes"><?= e(t('emprunts.admin.voir_demandes')) ?></a></p>
+<?php endif; ?>
 <form method="get" action="/admin/emprunts" class="filtres" role="search">
     <div class="champ">
         <label for="q"><?= e(t('emprunts.admin.filtre_q')) ?></label>

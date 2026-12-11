@@ -24,7 +24,8 @@ return [
     ['libelle' => 'commun.menu.nouveau_livre',   'url' => '/livres/nouveau',    'roles' => ['auteur', 'admin'],  'zone' => 'principal'],
 
     ['libelle' => 'commun.menu.categories',      'url' => '/admin/categories',   'roles' => ['admin'], 'zone' => 'admin'],
-    ['libelle' => 'commun.menu.demandes',        'url' => '/admin/demandes',     'roles' => ['admin'], 'zone' => 'admin'],
+    ['libelle' => 'commun.menu.demandes',        'url' => '/admin/demandes',     'roles' => ['admin'], 'zone' => 'admin',
+        'compteur' => [\app\controllers\DemandeController::class, 'nbATraiter']],
     ['libelle' => 'commun.menu.emprunts',        'url' => '/admin/emprunts',     'roles' => ['admin'], 'zone' => 'admin'],
     ['libelle' => 'commun.menu.utilisateurs',    'url' => '/admin/utilisateurs', 'roles' => ['admin'], 'zone' => 'admin'],
     ['libelle' => 'commun.menu.corbeille',       'url' => '/admin/corbeille',    'roles' => ['admin'], 'zone' => 'admin'],

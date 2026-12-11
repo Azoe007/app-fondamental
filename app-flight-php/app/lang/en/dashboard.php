@@ -13,6 +13,7 @@ return [
     'admin.en_retard' => 'Overdue loans',
     'admin.disponibles' => 'Available books',
     'admin.alerte_retards' => ':n loan(s) overdue by more than :jours days',
+    'admin.demandes_a_preparer' => 'Requests to prepare',
     'admin.voir_retards' => 'See all overdue loans',
     'admin.alerte_stock' => ':n book(s) with no copy available (all borrowed or set aside)',
     'admin.exemplaires' => ':n copy(ies) in total',

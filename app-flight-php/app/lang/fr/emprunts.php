@@ -30,6 +30,8 @@ return [
     'admin.filtre_statut' => 'État',
     'admin.tous' => 'Tous',
     'admin.vide' => 'Aucun emprunt ne correspond à ces critères.',
+    'admin.demandes_a_traiter' => ':n demande(s) d\'emprunt attendent d\'être préparées ou remises. Les emprunts n\'apparaissent ici qu\'une fois les livres remis.',
+    'admin.voir_demandes' => 'Voir les demandes',
     'admin.marquer_rendu' => 'Marquer comme rendu',
     'admin.rendu' => 'Retour enregistré : « :titre » (:nom).',
     'admin.deja_rendu' => 'Cet emprunt était déjà marqué comme rendu.',

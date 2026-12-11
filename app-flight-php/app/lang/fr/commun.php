@@ -28,6 +28,7 @@ return [
     'menu.panier_compteur' => 'livre(s) dans la sélection',
     'menu.mes_demandes' => 'Mes demandes',
     'menu.demandes' => 'Demandes d\'emprunt',
+    'menu.demandes_compteur' => 'demande(s) à traiter',
     'menu.notifications_compteur' => 'non lues',
     'menu.profil' => 'Profil',
     'menu.parametres' => 'Paramètres',

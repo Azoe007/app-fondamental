@@ -13,6 +13,7 @@ return [
     'admin.en_retard' => 'Emprunts en retard',
     'admin.disponibles' => 'Livres disponibles',
     'admin.alerte_retards' => ':n emprunt(s) en retard de plus de :jours jours',
+    'admin.demandes_a_preparer' => 'Demandes à préparer',
     'admin.voir_retards' => 'Voir tous les emprunts en retard',
     'admin.alerte_stock' => ':n livre(s) sans aucun exemplaire disponible (tous empruntés ou mis de côté)',
     'admin.exemplaires' => ':n exemplaire(s) au total',

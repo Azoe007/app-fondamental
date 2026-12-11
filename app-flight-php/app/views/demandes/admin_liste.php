@@ -69,6 +69,7 @@ $entete = function (string $cle, string $libelle) use ($tri, $ordre): string {
                     <?= $entete('livres', t('demandes.col.livres')) ?>
                     <th scope="col"><?= e(t('demandes.col.statut')) ?></th>
                     <?= $entete('maj', t('demandes.col.maj')) ?>
+                    <th scope="col"><?= e(t('demandes.col.action')) ?></th>
                 </tr>
             </thead>
             <tbody>
@@ -84,6 +85,18 @@ $entete = function (string $cle, string $libelle) use ($tri, $ordre): string {
                         <td data-label="<?= e(t('demandes.col.livres')) ?>"><?= (int) $demande['nb_livres'] ?></td>
                         <td data-label="<?= e(t('demandes.col.statut')) ?>"><?php Flight::render('demandes/_badge', ['statut' => $demande['statut']]); ?></td>
                         <td data-label="<?= e(t('demandes.col.maj')) ?>"><?= e(date_courte($demande['maj_le'], true)) ?></td>
+                        <td data-label="<?= e(t('demandes.col.action')) ?>">
+                            <?php $action = ['envoyee' => 'preparer', 'prete' => 'remettre'][$demande['statut']] ?? null; ?>
+                            <?php if ($action !== null): ?>
+                                <form method="post" action="/admin/demandes/<?= (int) $demande['id'] ?>/<?= $action ?>" class="form-anti-double">
+                                    <?= csrf_field() ?>
+                                    <input type="hidden" name="retour" value="<?= e(url_avec([])) ?>">
+                                    <button type="submit" class="bouton bouton-secondaire"><?= e(t('demandes.action.court_' . $action)) ?></button>
+                                </form>
+                            <?php else: ?>
+                                <a href="/demandes/<?= (int) $demande['id'] ?>"><?= e(t('demandes.voir')) ?></a>
+                            <?php endif; ?>
+                        </td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>

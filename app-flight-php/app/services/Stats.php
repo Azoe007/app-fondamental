@@ -71,7 +71,7 @@ class Stats
     /**
      * Les 3 chiffres du tableau de bord admin, chacun avec les filtres de la liste où il mène.
      *
-     * @return array{en_cours: int, en_retard: int, disponibles: int, calcule_le: string}
+     * @return array{en_cours: int, en_retard: int, disponibles: int, demandes_a_preparer: int, calcule_le: string}
      */
     public function chiffresCles(): array
     {
@@ -79,6 +79,8 @@ class Stats
             'en_cours' => $this->emprunts->compter(['statut' => 'en_cours']),
             'en_retard' => $this->emprunts->compter(['statut' => 'en_retard']),
             'disponibles' => $this->livres->compter(self::filtresLivresDisponibles()),
+            // Même fonction que la liste /admin/demandes?statut=envoyee : le chiffre et la liste sont toujours égaux
+            'demandes_a_preparer' => (new \app\models\DemandeModel($this->db))->compter(['statut' => 'envoyee']),
             'calcule_le' => gmdate('Y-m-d H:i:s'),
         ];
     }

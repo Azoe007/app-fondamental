@@ -30,6 +30,8 @@ return [
     'admin.filtre_statut' => 'Status',
     'admin.tous' => 'All',
     'admin.vide' => 'No loan matches these criteria.',
+    'admin.demandes_a_traiter' => ':n loan request(s) are waiting to be prepared or handed over. Loans only appear here once the books are handed over.',
+    'admin.voir_demandes' => 'View requests',
     'admin.marquer_rendu' => 'Mark as returned',
     'admin.rendu' => 'Return recorded: “:titre” (:nom).',
     'admin.deja_rendu' => 'This loan was already marked as returned.',

@@ -88,6 +88,8 @@ return [
     'fiche.pas_emprunte' => 'Pas encore remis',
     'fiche.voir_emprunts' => 'Voir mes emprunts',
 
+    'action.court_preparer' => 'Préparer',
+    'action.court_remettre' => 'Remettre',
     'action.preparer' => 'Livres prêts à l\'accueil',
     'action.remettre' => 'Remettre les livres au lecteur',
     'action.annuler' => 'Annuler la demande',

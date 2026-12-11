@@ -51,7 +51,15 @@ class DemandeController
             + (new DemandeModel($db))->compterLivres($utilisateurId, [...DemandeModel::STATUTS_RESERVANT, 'panier']);
     }
 
-    /** Nombre de livres dans la sélection du lecteur connecté (compteur du menu). */
+    /** Demandes à traiter par la bibliothèque : envoyées (à préparer) + prêtes (à remettre). Compteur du menu admin. */
+    public static function nbATraiter(): int
+    {
+        $demandes = new DemandeModel(\Flight::db());
+
+        return $demandes->compter(['statut' => 'envoyee']) + $demandes->compter(['statut' => 'prete']);
+    }
+
+        /** Nombre de livres dans la sélection du lecteur connecté (compteur du menu). */
     public static function nbDansPanier(): int
     {
         $id = Auth::id();
@@ -256,7 +264,7 @@ class DemandeController
         } else {
             Flash::info(t('demandes.deja_change'));
         }
-        $this->app->redirect('/demandes/' . (int) $demande['id']);
+        $this->app->redirect($this->retour($demande));
     }
 
     // POST /admin/demandes/@id/remettre : les livres sont remis au lecteur → un emprunt par livre
@@ -304,7 +312,7 @@ class DemandeController
             }
         }
         Flash::succes(t('demandes.retiree_ok', ['n' => (int) $demande['id'], 'date' => date_courte($retourPrevu)]));
-        $this->app->redirect('/demandes/' . (int) $demande['id']);
+        $this->app->redirect($this->retour($demande));
     }
 
     // POST /demandes/@id/annuler : le lecteur (la sienne) ou l'admin ; motif facultatif
@@ -367,7 +375,21 @@ class DemandeController
         $this->app->redirect('/demandes/' . (int) $demande['id']);
     }
 
-    /** Date AAAA-MM-JJ valide, sinon null. */
+    /**
+     * Après une action lancée depuis la liste admin (champ caché « retour ») : on revient à la liste avec ses filtres.
+     * Seulement vers /admin/demandes (jamais une adresse externe) ; sinon, la fiche de la demande.
+     */
+    private function retour(array $demande): string
+    {
+        $retour = (string) ($this->app->request()->data->retour ?? '');
+        if ($retour === '/admin/demandes' || str_starts_with($retour, '/admin/demandes?')) {
+            return $retour;
+        }
+
+        return '/demandes/' . (int) $demande['id'];
+    }
+
+        /** Date AAAA-MM-JJ valide, sinon null. */
     private static function date(mixed $valeur): ?string
     {
         $date = is_string($valeur) ? \DateTimeImmutable::createFromFormat('!Y-m-d', $valeur) : false;

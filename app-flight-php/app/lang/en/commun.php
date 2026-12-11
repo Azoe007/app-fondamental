@@ -28,6 +28,7 @@ return [
     'menu.panier_compteur' => 'book(s) in the selection',
     'menu.mes_demandes' => 'My requests',
     'menu.demandes' => 'Loan requests',
+    'menu.demandes_compteur' => 'request(s) to handle',
     'menu.notifications_compteur' => 'unread',
     'menu.profil' => 'Profile',
     'menu.parametres' => 'Settings',

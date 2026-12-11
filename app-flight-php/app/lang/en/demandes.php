@@ -85,6 +85,8 @@ return [
     'fiche.pas_emprunte' => 'Not handed over yet',
     'fiche.voir_emprunts' => 'View my loans',
 
+    'action.court_preparer' => 'Prepare',
+    'action.court_remettre' => 'Hand over',
     'action.preparer' => 'Books ready at the desk',
     'action.remettre' => 'Hand the books to the reader',
     'action.annuler' => 'Cancel the request',
