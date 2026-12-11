@@ -47,6 +47,7 @@
         <?php Flight::render('partials/fil_ariane', ['filAriane' => $filAriane]); ?>
         <?php Flight::render('partials/bandeau_verification'); ?>
         <?php Flight::render('partials/flash'); ?>
+        <?php Flight::render('partials/hors_ligne'); ?>
 
         <h1><?= e($titre) ?></h1>
 
