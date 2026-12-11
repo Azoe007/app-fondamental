@@ -3,3 +3,6 @@
 
 # Fiches de suivi d'avancement (rendues à part)
 /docs/avancement/
+
+# Tests de bout en bout Playwright (locaux, non versionnés)
+/tests-e2e/
