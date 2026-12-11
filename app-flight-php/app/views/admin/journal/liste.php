@@ -48,7 +48,9 @@ $texteDetails = function (array $details): string {
         $morceaux[] = t('admin.journal.ip', ['ip' => $details['ip']]);
     }
     if (isset($details['de'], $details['vers']) && is_string($details['de']) && is_string($details['vers'])) {
-        $morceaux[] = t('demandes.statut.' . $details['de']) . ' → ' . t('demandes.statut.' . $details['vers']);
+        // Mêmes noms que les onglets de la bibliothèque (À préparer, Au comptoir…)
+        $nomAdmin = fn (string $statut) => t('demandes.statut_admin.' . (['envoyee' => 'a_preparer', 'prete' => 'comptoir'][$statut] ?? $statut));
+        $morceaux[] = $nomAdmin($details['de']) . ' → ' . $nomAdmin($details['vers']);
     }
     if (!empty($details['livres']) && is_int($details['livres'])) {
         $morceaux[] = t('admin.journal.nb_livres', ['n' => $details['livres']]);

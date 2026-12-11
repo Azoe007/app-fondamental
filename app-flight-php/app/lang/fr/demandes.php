@@ -11,6 +11,7 @@ return [
     'statut.annulee' => 'Annulée',
 
     // États tels que chacun les voit
+    'statut_admin.panier' => 'Sélection',
     'statut_admin.nouvelle' => 'Nouvelle',
     'statut_admin.a_preparer' => 'À préparer',
     'statut_admin.comptoir' => 'Au comptoir',
@@ -52,10 +53,10 @@ return [
 
     // Sélection
     'panier.titre' => 'Ma sélection',
-    'panier.intro' => 'Réunissez ici les livres que vous voulez emprunter, puis envoyez votre demande. La bibliothèque met les livres de côté et vous prévient quand ils vous attendent à l\'accueil. Le prêt de :jours jours commence le jour où vous les retirez.',
+    'panier.intro' => 'Réunissez ici les livres que vous voulez emprunter, puis envoyez votre demande. La bibliothèque met les livres de côté et vous prévient quand ils vous attendent au comptoir. Le prêt de :jours jours commence le jour où vous les retirez.',
     'panier.etape1' => 'Sélectionnez',
     'panier.etape2' => 'Envoyez la demande',
-    'panier.etape3' => 'Retirez à l\'accueil',
+    'panier.etape3' => 'Retirez au comptoir',
     'panier.compteur' => ':engages livre(s) sur :max : :en_cours emprunt(s) en cours, :reserves mis de côté, :selection dans la sélection.',
     'panier.ajouter' => 'Ajouter à ma sélection',
     'panier.ajoute' => '« :titre » a été ajouté à votre sélection.',
@@ -72,8 +73,13 @@ return [
     'panier.indisponible' => 'Plus d\'exemplaire disponible',
     'panier.non_verifie' => 'Vérifiez votre adresse e-mail pour pouvoir envoyer une demande.',
     'panier.refus' => 'Demande non envoyée : :details Retirez ces livres ou réessayez plus tard.',
-    'envoyee_ok' => 'Demande n° :n envoyée. Vous serez prévenu dès que les livres seront prêts à l\'accueil.',
+    'envoyee_ok' => 'Demande n° :n envoyée. Vous serez prévenu dès que les livres seront au comptoir.',
 
+    'refus.connexion' => 'Connectez-vous pour emprunter un livre.',
+    'refus.email_non_verifie' => 'Vérifiez votre adresse e-mail pour pouvoir emprunter.',
+    'refus.non_empruntable' => 'Ce livre ne peut pas être emprunté.',
+    'refus.plus_disponible' => 'Plus aucun exemplaire disponible pour le moment.',
+    'refus.plus_au_catalogue' => 'Ce livre n\'est plus au catalogue.',
     'refus.introuvable' => 'ce livre n\'existe plus.',
     'refus.deja_emprunte' => 'Vous avez déjà ce livre en cours d\'emprunt.',
     'refus.deja_demande' => 'Ce livre est déjà dans une de vos demandes en cours.',

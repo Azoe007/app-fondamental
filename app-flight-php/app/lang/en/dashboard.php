@@ -9,7 +9,7 @@ return [
     'retour_prevu' => 'due on :date',
 
     'admin.chiffres' => 'Key figures',
-    'admin.en_cours' => 'Current loans',
+    'admin.en_cours' => 'Loans not returned yet',
     'admin.en_retard' => 'Overdue loans',
     'admin.disponibles' => 'Available books',
     'admin.alerte_retards' => ':n loan(s) overdue by more than :jours days',

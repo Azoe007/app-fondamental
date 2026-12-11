@@ -145,7 +145,13 @@ $actif = (int) $utilisateur['actif'] === 1;
                 <?php foreach ($historique as $ligne): ?>
                     <li>
                         <time datetime="<?= e(str_replace(' ', 'T', $ligne['cree_le']) . 'Z') ?>"><?= e(date_courte($ligne['cree_le'], true)) ?></time>
-                        — <?= e(t('admin.action.' . $ligne['action'], [
+                        <?php
+                        // Libellé propre à la fiche (avec détails) s'il existe, sinon celui du journal : jamais de clé brute
+                        $cleAction = in_array($ligne['action'], ['changer_role', 'desactiver', 'reactiver'], true)
+                            ? 'admin.action.' . $ligne['action']
+                            : 'admin.journal.action.' . $ligne['action'];
+                        ?>
+                        — <?= e(t($cleAction, [
                             'avant' => isset($ligne['details']['avant']) ? t('commun.role.' . $ligne['details']['avant']) : '',
                             'apres' => isset($ligne['details']['apres']) ? t('commun.role.' . $ligne['details']['apres']) : '',
                         ])) ?>

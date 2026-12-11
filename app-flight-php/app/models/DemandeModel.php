@@ -103,13 +103,16 @@ class DemandeModel
     /**
      * Nombre de livres de ce lecteur dans des demandes aux statuts donnés
      * (ex. ['panier'] pour le compteur du menu, STATUTS_RESERVANT pour la limite d'emprunts).
+     * Un livre mis à la corbeille entre-temps ne compte plus.
      */
     public function compterLivres(int $utilisateurId, array $statuts): int
     {
         $marques = implode(', ', array_fill(0, count($statuts), '?'));
         $requete = $this->db->prepare(
-            "SELECT COUNT(*) FROM demande_ligne dl JOIN demande d ON d.id = dl.demande_id
-             WHERE d.utilisateur_id = ? AND d.statut IN ($marques)"
+            "SELECT COUNT(*) FROM demande_ligne dl
+             JOIN demande d ON d.id = dl.demande_id
+             JOIN livre l ON l.id = dl.livre_id
+             WHERE d.utilisateur_id = ? AND d.statut IN ($marques) AND l.supprime_le IS NULL"
         );
         $requete->execute([$utilisateurId, ...$statuts]);
 

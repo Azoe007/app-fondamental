@@ -11,7 +11,8 @@
 
 use app\controllers\EmpruntController;
 
-$engages = $enCours + $reserves + count($lignes);
+$selection = count(array_filter($lignes, fn (array $l) => $l['livre_supprime_le'] === null));
+$engages = $enCours + $reserves + $selection;
 ?>
 <p class="chapeau"><?= e(t('demandes.panier.intro', ['jours' => EmpruntController::DUREE_JOURS])) ?></p>
 
@@ -22,7 +23,7 @@ $engages = $enCours + $reserves + count($lignes);
 </ol>
 
 <p class="aide compteur-engages"><?= e(t('demandes.panier.compteur', [
-    'engages' => $engages, 'max' => $max, 'en_cours' => $enCours, 'reserves' => $reserves, 'selection' => count($lignes),
+    'engages' => $engages, 'max' => $max, 'en_cours' => $enCours, 'reserves' => $reserves, 'selection' => $selection,
 ])) ?></p>
 
 <?php if ($lignes === []): ?>
@@ -46,16 +47,25 @@ $engages = $enCours + $reserves + count($lignes);
             </thead>
             <tbody>
                 <?php foreach ($lignes as $ligne): ?>
-                    <?php $disponible = (int) $ligne['disponibles'] > 0 && $ligne['livre_statut'] === 'publie' && $ligne['livre_supprime_le'] === null; ?>
+                    <?php
+                    $auCatalogue = $ligne['livre_statut'] === 'publie' && $ligne['livre_supprime_le'] === null;
+                    $disponible = $auCatalogue && (int) $ligne['disponibles'] > 0;
+                    ?>
                     <tr>
                         <td data-label="<?= e(t('demandes.col.livre')) ?>">
-                            <a href="/livres/<?= (int) $ligne['livre_id'] ?>" class="titre-livre"><?= e($ligne['titre']) ?></a>
+                            <?php if ($auCatalogue): ?>
+                                <a href="/livres/<?= (int) $ligne['livre_id'] ?>" class="titre-livre"><?= e($ligne['titre']) ?></a>
+                            <?php else: ?>
+                                <span class="titre-livre"><?= e($ligne['titre']) ?></span>
+                            <?php endif; ?>
                         </td>
                         <td data-label="<?= e(t('demandes.col.auteur')) ?>"><?= e($ligne['auteur_nom']) ?></td>
                         <td data-label="<?= e(t('demandes.col.categorie')) ?>"><?= e($ligne['categorie']) ?></td>
                         <td data-label="<?= e(t('demandes.col.disponibilite')) ?>">
                             <?php if ($disponible): ?>
                                 <span class="badge badge-succes"><?= e(t('livres.dispo.oui', ['n' => $ligne['disponibles'], 'total' => $ligne['nb_exemplaires']])) ?></span>
+                            <?php elseif (!$auCatalogue): ?>
+                                <span class="badge badge-brouillon"><?= e(t('demandes.refus.plus_au_catalogue')) ?></span>
                             <?php else: ?>
                                 <span class="badge badge-attention"><?= e(t('demandes.panier.indisponible')) ?></span>
                             <?php endif; ?>

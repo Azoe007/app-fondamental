@@ -10,6 +10,7 @@ return [
     'statut.retiree' => 'Picked up',
     'statut.annulee' => 'Cancelled',
 
+    'statut_admin.panier' => 'Selection',
     'statut_admin.nouvelle' => 'New',
     'statut_admin.a_preparer' => 'To prepare',
     'statut_admin.comptoir' => 'At the desk',
@@ -71,6 +72,11 @@ return [
     'panier.refus' => 'Request not sent: :details Remove these books or try again later.',
     'envoyee_ok' => 'Request no. :n sent. You will be notified as soon as the books are ready at the desk.',
 
+    'refus.connexion' => 'Sign in to borrow a book.',
+    'refus.email_non_verifie' => 'Verify your email address to be able to borrow.',
+    'refus.non_empruntable' => 'This book cannot be borrowed.',
+    'refus.plus_disponible' => 'No copy available at the moment.',
+    'refus.plus_au_catalogue' => 'This book is no longer in the catalogue.',
     'refus.introuvable' => 'this book no longer exists.',
     'refus.deja_emprunte' => 'You are already borrowing this book.',
     'refus.deja_demande' => 'This book is already in one of your open requests.',
