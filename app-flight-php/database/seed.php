@@ -32,7 +32,7 @@ foreach (array_slice($argv, 1) as $argument) {
 
 $db = base_ouvrir();
 
-if ($db->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'demande'")->fetchColumn() === false) {
+if ($db->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'preference_utilisateur'")->fetchColumn() === false) {
     fwrite(STDERR, "Migrations manquantes : lancez php database/migrate.php (ou php database/reset.php pour repartir de zéro).\n");
     exit(1);
 }
@@ -76,6 +76,7 @@ try {
             'cree' => $cree,
         ]);
         $id = (int) $db->lastInsertId();
+        $db->prepare('INSERT INTO preference_utilisateur (utilisateur_id) VALUES (:id)')->execute(['id' => $id]);
         $ids[$role][] = $id;
         if ($role === 'lecteur' && $verifie) {
             $lecteursVerifies[] = $id;

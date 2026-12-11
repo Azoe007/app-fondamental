@@ -16,7 +16,7 @@ class UtilisateurAdminModel
 {
     public const ROLES = ['lecteur', 'auteur', 'admin'];
 
-    private const COLONNES = 'u.id, u.nom, u.prenom, u.email, u.role, u.actif, u.email_verifie_le, u.langue, u.cree_le, u.maj_le';
+    private const COLONNES = 'u.id, u.nom, u.prenom, u.email, u.role, u.actif, u.email_verifie_le, COALESCE(p.langue, \'fr\') AS langue, u.cree_le, u.maj_le';
 
     public function __construct(private PDO $db)
     {
@@ -63,6 +63,7 @@ class UtilisateurAdminModel
             'SELECT ' . self::COLONNES . ",
                     (SELECT COUNT(*) FROM livre l WHERE l.auteur_id = u.id AND l.supprime_le IS NULL) AS nb_livres
              FROM utilisateur u
+             LEFT JOIN preference_utilisateur p ON p.utilisateur_id = u.id
              WHERE $where
              ORDER BY u.nom COLLATE NOCASE, u.prenom COLLATE NOCASE, u.id
              LIMIT :limite OFFSET :offset"
@@ -80,7 +81,7 @@ class UtilisateurAdminModel
     public function trouver(int $id): ?array
     {
         $requete = $this->db->prepare(
-            'SELECT ' . self::COLONNES . ' FROM utilisateur u WHERE u.id = :id AND u.supprime_le IS NULL'
+            'SELECT ' . self::COLONNES . ' FROM utilisateur u LEFT JOIN preference_utilisateur p ON p.utilisateur_id = u.id WHERE u.id = :id AND u.supprime_le IS NULL'
         );
         $requete->execute(['id' => $id]);
         $utilisateur = $requete->fetch();

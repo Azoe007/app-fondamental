@@ -11,6 +11,17 @@ use PDO;
  */
 class UtilisateurModel
 {
+    /**
+     * Le compte avec ses préférences (table preference_utilisateur, migration 002).
+     * Les clés langue, par_page et notif_email restent les mêmes qu'avant pour tout le reste du code ;
+     * un compte sans ligne de préférences reçoit les valeurs par défaut.
+     */
+    public const SELECT_AVEC_PREFERENCES =
+        "SELECT u.*, COALESCE(p.langue, 'fr') AS langue, COALESCE(p.par_page, 20) AS par_page,
+                COALESCE(p.notif_email, 1) AS notif_email
+         FROM utilisateur u
+         LEFT JOIN preference_utilisateur p ON p.utilisateur_id = u.id";
+
     public function __construct(private PDO $db)
     {
     }
@@ -32,7 +43,11 @@ class UtilisateurModel
             'role' => 'lecteur', // le rôle ne vient JAMAIS du formulaire
         ]);
 
-        return (int) $this->db->lastInsertId();
+        $id = (int) $this->db->lastInsertId();
+        // Préférences par défaut (langue, éléments par page, notifications)
+        $this->db->prepare('INSERT INTO preference_utilisateur (utilisateur_id) VALUES (:id)')->execute(['id' => $id]);
+
+        return $id;
     }
 
     /**
@@ -40,7 +55,7 @@ class UtilisateurModel
      */
     public function trouverParEmail(string $email): ?array
     {
-        $requete = $this->db->prepare('SELECT * FROM utilisateur WHERE email = :email AND supprime_le IS NULL');
+        $requete = $this->db->prepare(self::SELECT_AVEC_PREFERENCES . ' WHERE u.email = :email AND u.supprime_le IS NULL');
         $requete->execute(['email' => $email]);
 
         return $requete->fetch() ?: null;
@@ -51,7 +66,7 @@ class UtilisateurModel
      */
     public function trouverParEmailMemeSupprime(string $email): ?array
     {
-        $requete = $this->db->prepare('SELECT * FROM utilisateur WHERE email = :email');
+        $requete = $this->db->prepare(self::SELECT_AVEC_PREFERENCES . ' WHERE u.email = :email');
         $requete->execute(['email' => $email]);
 
         return $requete->fetch() ?: null;
@@ -62,7 +77,7 @@ class UtilisateurModel
      */
     public function trouverParId(int $id): ?array
     {
-        $requete = $this->db->prepare('SELECT * FROM utilisateur WHERE id = :id AND supprime_le IS NULL');
+        $requete = $this->db->prepare(self::SELECT_AVEC_PREFERENCES . ' WHERE u.id = :id AND u.supprime_le IS NULL');
         $requete->execute(['id' => $id]);
 
         return $requete->fetch() ?: null;
@@ -116,11 +131,18 @@ class UtilisateurModel
         $requete->execute(['email' => $email, 'maintenant' => $maintenant, 'id' => $id]);
     }
 
-    /** Préférences (P-04), stockées en base : conservées à la déconnexion et sur tous les appareils. */
+    /**
+     * Préférences (P-04), stockées en base dans preference_utilisateur : conservées à la déconnexion
+     * et retrouvées sur tous les navigateurs. Crée la ligne si le compte n'en a pas encore (« upsert »).
+     */
     public function modifierParametres(int $id, string $langue, int $parPage, bool $notifEmail): void
     {
         $requete = $this->db->prepare(
-            'UPDATE utilisateur SET langue = :langue, par_page = :par_page, notif_email = :notif, maj_le = :maj WHERE id = :id'
+            'INSERT INTO preference_utilisateur (utilisateur_id, langue, par_page, notif_email, maj_le)
+             VALUES (:id, :langue, :par_page, :notif, :maj)
+             ON CONFLICT (utilisateur_id) DO UPDATE SET
+                langue = excluded.langue, par_page = excluded.par_page,
+                notif_email = excluded.notif_email, maj_le = excluded.maj_le'
         );
         $requete->execute([
             'langue' => $langue,
