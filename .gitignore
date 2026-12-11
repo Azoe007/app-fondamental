@@ -6,3 +6,6 @@
 
 # Tests de bout en bout Playwright (locaux, non versionnés)
 /tests-e2e/
+
+# Notes de reprise locales
+/docs/context/reprise-session.md
