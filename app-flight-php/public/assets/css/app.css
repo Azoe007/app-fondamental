@@ -254,6 +254,11 @@
     box-sizing: border-box;
 }
 
+/* Un élément caché (attribut hidden) le reste, même si une classe lui donne un display (.bouton, .hors-ligne…) */
+[hidden] {
+    display: none !important;
+}
+
 html {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
@@ -1084,11 +1089,6 @@ fieldset.champ > legend {
     margin: 0;
 }
 
-.filtres .champ-case {
-    flex: 0 0 auto;
-    min-height: var(--cible);
-}
-
 /* Barre avec une période (du / au : journal, demandes) : des champs un peu plus étroits pour que
    les deux dates restent sur la même rangée dès 1280 px (le bouton passe dessous si besoin) */
 .filtres:has(input[type='date']) {
@@ -1346,6 +1346,27 @@ fieldset.champ > legend {
 
 .bandeau-verification .bouton {
     min-height: 36px;
+}
+
+/* Perte de connexion (partials/hors_ligne.php) : le texte, et « Réessayer » à droite quand le réseau revient ;
+   le bouton passe dessous quand la place manque (petit écran). Le bouton déborde un peu dans la marge
+   intérieure pour que la ligne garde la hauteur d'une alerte et reste alignée sur l'icône. */
+.hors-ligne {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--esp-3) var(--esp-5);
+}
+
+.hors-ligne-texte {
+    flex: 1 1 20rem;
+    margin: 0;
+}
+
+.hors-ligne .bouton {
+    min-height: 36px;
+    margin-block: calc(-1 * var(--esp-1));
 }
 
 /* État vide : un panneau calme, une icône de livre ouvert, le message et l'action */
@@ -2424,6 +2445,11 @@ fieldset.champ > legend {
         flex: 1 1 100%;
     }
 
+    /* « Réessayer » sous le texte : plus besoin de déborder dans la marge intérieure */
+    .hors-ligne .bouton {
+        margin-block: 0;
+    }
+
     .fiche-infos {
         grid-template-columns: 7.5rem 1fr;
         padding: var(--esp-1) var(--esp-4);
@@ -2657,6 +2683,8 @@ fieldset.champ > legend {
     .flash-fermer,
     .lien-evitement,
     .bandeau-verification,
+    .hors-ligne,
+    .saisie-recuperee,
     .annulation-demande,
     [id^='tracy-'] {
         display: none !important;

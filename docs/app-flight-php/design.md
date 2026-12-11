@@ -232,6 +232,7 @@ La logique PHP n'a pas changé : mêmes données, mêmes conditions de rôle, m�
 | `.flash` + `.flash-succes` / `-erreur` / `-info` | panneau blanc : icône d'état, libellé coloré, texte, fermer (le glyphe de la vue est remplacé par l'icône) |
 | `.alerte` + `.alerte-info` / `-attention` / `-erreur` / `-succes` | fond teinté + icône d'état à gauche (un `<span aria-hidden>` ⚠ en tête est masqué) ; `-succes` : « Paramètres enregistrés » |
 | `.bandeau-verification` | « Confirmez votre adresse e-mail » : texte et bouton sur une ligne |
+| `.alerte.hors-ligne` (+ `.hors-ligne-texte`), `.alerte.saisie-recuperee` | perte de connexion (`partials/hors_ligne.php`, UI-04) : l'alerte « attention » habituelle, texte à gauche et « Réessayer l'envoi » (bouton secondaire) à droite, dessous sous 640 px ; « saisie récupérée » = une simple `.alerte-succes`. Cachés par `hidden` tant que `formulaire.js` ne les montre pas ; masqués à l'impression |
 | `.etat-vide` (+ `-titre`, `-texte`) | panneau avec l'icône de livre ouvert, message, action ; titre seul (texte vide, pas d'action) : panneau plus bas, sur une ligne |
 | `.annulation` | bandeau couleur de la colonne « Livre mis à la corbeille — Annuler » |
 | `.consequences` | conséquences listées avant une confirmation |
@@ -308,6 +309,17 @@ Pages : `/panier` (Ma sélection), `/mes-demandes`, `/admin/demandes`, `/demande
 **Impression** (`@media print`, bouton « Imprimer le bordereau » → `impression.js`). Toutes les pages : colonne, pied, fil d'Ariane, filtres, actions, pagination, messages flash, bandeau de vérification et barre Tracy (`[id^='tracy-']`) masqués ; jetons forcés en noir sur blanc quel que soit le thème. Page d'une demande : seuls le `h1` et l'`article.bordereau` s'impriment (alerte d'état et formulaire d'annulation masqués) ; pas de boîtes, des filets noirs au-dessus et au-dessous de la notice et du tableau (un registre), badges en contour noir, pastilles du suivi imprimées (`print-color-adjust: exact`), lignes non coupées entre deux pages ; marges `@page` 16 × 14 mm.
 
 Captures : `../app-fondamental-captures-design/ui03-*` (1 920 et 375 px, clair / sombre ; 1 280 px pour le journal et une demande ; `ui03-demande-3-impression.pdf` et `ui03-demande-4-impression-admin.pdf` ; `ui03-avant-*` = état avant UI-03).
+
+## 13 ter. Hors ligne, alertes du tableau de bord, filtre « Disponibilité » (UI-04)
+
+CSS seul, aucun balisage modifié.
+
+- **`[hidden]` gagne toujours** (règle de base `display: none !important`) : sans elle, une classe qui donne un `display` (`.bouton` en `inline-flex`, `.hors-ligne` en `flex`) faisait réapparaître un élément caché, par exemple le bouton « Réessayer » avant le retour du réseau.
+- **Bandeau hors ligne** : voir § 8. Le bouton (36 px) déborde de 4 px dans la marge intérieure pour que l'alerte garde sa hauteur d'une ligne et reste alignée sur l'icône.
+- **Deux alertes de suite** (retards puis stock bas, tableau de bord admin) : rien à ajouter, la marge basse de `.alerte` (24 px) les sépare ; chacune garde son fond teinté et son filet, pas de barre sur le bord.
+- **Filtre « Disponibilité »** du catalogue : c'est désormais un `select` dans un `.champ` ordinaire ; la règle `.filtres .champ-case` (case « Disponibles uniquement ») est retirée, `.champ-case` ne sert plus que dans les formulaires (statut d'un livre, paramètres). Vérifié à 1 920 px (tout sur une rangée), 1 280 px (4 champs alignés, « Rechercher » sur la rangée suivante, comme avant) et 375 px (empilé).
+
+Captures : `../app-fondamental-captures-design/ui04-*` (tableau de bord admin, catalogue, bandeau hors ligne sur « Ajouter un livre » ; 1 920 et 375 px, clair / sombre).
 
  (WCAG 2.1 — AA : 4,5:1 texte, 3:1 éléments graphiques)
 
