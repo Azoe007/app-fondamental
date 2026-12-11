@@ -24,7 +24,7 @@ $messages = ['envoyee' => 'attente', 'prete' => 'prete', 'retiree' => 'retiree',
 
     <?php if (isset($messages[$demande['statut']])): ?>
         <p class="alerte alerte-info bordereau-message">
-            <?= e(t('demandes.fiche.' . $messages[$demande['statut']])) ?>
+            <?= e(t('demandes.fiche.' . ($estLeLecteur ? '' : 'admin_') . $messages[$demande['statut']])) ?>
             <?php if ($demande['statut'] === 'retiree' && $estLeLecteur): ?>
                 <a href="/mes-emprunts"><?= e(t('demandes.fiche.voir_emprunts')) ?></a>
             <?php endif; ?>

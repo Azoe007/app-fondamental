@@ -78,6 +78,10 @@ return [
     'fiche.prete' => 'Your books are waiting for you at the front desk.',
     'fiche.retiree' => 'Books handed over: they are now in your loans.',
     'fiche.annulee' => 'This request was cancelled: the books are available again.',
+    'fiche.admin_attente' => 'To prepare: set the books aside, then mark them as ready at the desk.',
+    'fiche.admin_prete' => 'Books are at the desk: hand them over when the reader comes in.',
+    'fiche.admin_retiree' => 'Books handed over: a loan was created for each book.',
+    'fiche.admin_annulee' => 'Request cancelled: the copies are available again.',
     'fiche.pas_emprunte' => 'Not handed over yet',
     'fiche.voir_emprunts' => 'View my loans',
 

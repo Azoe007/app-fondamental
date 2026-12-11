@@ -77,7 +77,7 @@ Valeurs claires dans `:root` ; valeurs sombres écrites deux fois (mêmes valeur
 | Laiton (logo, page courante) | `--c-laiton` | `#CFA75A` | `#D9B46E` |
 | États | `--c-succes-*`, `--c-attention-*`, `--c-danger-*`, `--c-info-*`, `--c-neutre-*` | voir `app.css` | voir `app.css` |
 | Graphiques | `--c-graphique` (= `-1`, bronze/laiton), `-2`, `-3`, `--c-graphique-grille`, `--c-graphique-texte` | | |
-| Icônes | `--icone-accueil`, `--icone-livres`, … `--icone-attention`, `--icone-vide` | | |
+| Icônes | `--icone-accueil`, `--icone-livres`, … `--icone-attention`, `--icone-vide` ; UI-03 : `--icone-selection` (panier à anses), `--icone-demandes` (porte-bloc), `--icone-courrier` (bac de courrier) | | |
 
 | Typo | Variable | Valeur |
 |---|---|---|
@@ -245,6 +245,7 @@ La logique PHP n'a pas changé : mêmes données, mêmes conditions de rôle, m�
 | `.badge-danger` | erreur, retard grave | le texte |
 | `.badge-brouillon` | brouillon | texte + **contour en tirets** |
 | `.badge-neutre` / `.badge-role` | rendu, terminé, rôle | le texte |
+| `.badge-demande-<statut>` (UI-03) | statut d'une demande, posé par `demandes/_badge.php` : envoyée = neutre, prête à retirer = attention, retirée = succès, annulée = **contour plein** sans fond, texte atténué | le texte (+ contour pour annulée ; le tiret reste réservé au brouillon) |
 
 ## 10. Tableaux
 
@@ -279,7 +280,36 @@ Le tableau vit dans son panneau (`.tableau-conteneur`, ou le tableau lui-même s
 
 **Graphiques (Chart.js).** Le CSS ne peut pas colorer un `<canvas>`. Les couleurs sont dans `--c-graphique` (barres : bronze en clair, laiton en sombre ; `-1` à `-3` pour plusieurs séries), `--c-graphique-grille`, `--c-graphique-texte` ; le script doit les relire au chargement **et à chaque changement de thème** (`data-theme` sur `<html>` ou réglage du système).
 
-## 14. Contrastes calculés (WCAG 2.1 — AA : 4,5:1 texte, 3:1 éléments graphiques)
+## 13 bis. Demandes d'emprunt (UI-03)
+
+Pages : `/panier` (Ma sélection), `/mes-demandes`, `/admin/demandes`, `/demandes/@id` (bordereau). Aucun balisage modifié : tout passe par les classes déjà écrites dans les vues.
+
+**Colonne.** `/panier` → `--icone-selection`, `/mes-demandes` → `--icone-demandes`, `/admin/demandes` → `--icone-courrier`. Le lien « Ma sélection » porte `.cloche` : son compteur `.cloche-compteur` (livres dans la sélection) se range au bord droit comme celui des notifications.
+
+| Classe | Rôle |
+|---|---|
+| `.chapeau` | chapeau d'une page qui explique un parcours : Newsreader 19 px atténué, 66 ch (plus petit que `.introduction`, le texte est long) |
+| `ol.etapes-demande`, `.etape-active` | les 3 étapes : numéro dans un cercle (compteur CSS), filet fin jusqu'à l'étape suivante, sur une ligne (48 rem max) ; empilées sous 640 px. L'étape en cours : numéro **plein** (couleur du bouton principal) + libellé en gras — repérable sans la couleur |
+| `.compteur-engages` | aide en chiffres tabulaires (« 5 livre(s) sur 5 : … ») |
+| `.envoi-demande` | bouton « Envoyer la demande » et, à côté, son aide ; l'alerte « vérifiez votre e-mail » prend toute la ligne ; bouton pleine largeur sous 640 px |
+| `article.bordereau` | la fiche d'une demande. ≥ 1 400 px : grille notice (38 rem) à gauche / suivi à droite, livres dessous (comme `.fiche` d'un livre) ; en dessous, tout s'empile dans l'ordre du HTML |
+| `.bordereau-entete`, `.bordereau-type` | « Bordereau de demande d'emprunt · n° 3 » en petit texte atténué + badge de statut, sur une ligne sous le titre |
+| `.bordereau-message` | l'alerte d'état, 38 rem max (alignée sur la notice) |
+| `.bordereau .fiche-infos` | libellés sur 11 rem (8,5 rem sous 640 px) : « Dernière mise à jour » ne touche plus la valeur ; une `.aide` dans un `dd` (e-mail du lecteur) passe sous la valeur |
+| `ol.suivi-demande`, `li.suivi-etape.suivi-<statut>` | ligne de temps verticale : pastille de 11 px sur un filet vertical, date (13 px, atténuée) au-dessus, statut en gras + « par … » ; la **dernière** étape (état actuel) a sa pastille pleine, les précédentes sont évidées. Couleur de pastille : envoyée = neutre, prête = attention, retirée = succès, annulée = danger (le texte dit toujours le statut) |
+| `.suivi-motif` | motif d'annulation, en Newsreader italique, sous l'étape |
+| `.actions-demande` | rangée de boutons (préparer / remettre / imprimer), 32 px sous le bordereau |
+| `form.annulation-demande` | zone à part, sous un filet ; le bouton danger reste **en contour** (on est dans une fiche, § 6), même s'il envoie le formulaire |
+
+**Tableaux.** Un en-tête triable écrit comme simple lien (`th[aria-sort] > a`, flèche ▲▼ dans le texte, liste admin) prend la voix de `.tri` : couleur de l'en-tête, pas de soulignement (sauf au survol), colonne triée à l'encre. Sous 640 px, une `.aide` seule dans une cellule (« Pas encore remis ») reste à côté du libellé au lieu de passer à la ligne.
+
+**Filtres avec une période** (`.filtres` qui contient un `input[type=date]` : journal, demandes) : champs de 9 rem de base pour que « du » et « au » restent sur la même rangée dès 1 280 px (le bouton passe dessous si la place manque) ; sous 640 px, les autres champs prennent toute la largeur et les deux dates se partagent une rangée. Le champ date est calé à 44 px (Chromium l'agrandissait de 2 px, les libellés n'étaient plus alignés).
+
+**Impression** (`@media print`, bouton « Imprimer le bordereau » → `impression.js`). Toutes les pages : colonne, pied, fil d'Ariane, filtres, actions, pagination, messages flash, bandeau de vérification et barre Tracy (`[id^='tracy-']`) masqués ; jetons forcés en noir sur blanc quel que soit le thème. Page d'une demande : seuls le `h1` et l'`article.bordereau` s'impriment (alerte d'état et formulaire d'annulation masqués) ; pas de boîtes, des filets noirs au-dessus et au-dessous de la notice et du tableau (un registre), badges en contour noir, pastilles du suivi imprimées (`print-color-adjust: exact`), lignes non coupées entre deux pages ; marges `@page` 16 × 14 mm.
+
+Captures : `../app-fondamental-captures-design/ui03-*` (1 920 et 375 px, clair / sombre ; 1 280 px pour le journal et une demande ; `ui03-demande-3-impression.pdf` et `ui03-demande-4-impression-admin.pdf` ; `ui03-avant-*` = état avant UI-03).
+
+ (WCAG 2.1 — AA : 4,5:1 texte, 3:1 éléments graphiques)
 
 | Paire | Clair | Sombre |
 |---|---|---|
@@ -293,6 +323,8 @@ Le tableau vit dans son panneau (`.tableau-conteneur`, ou le tableau lui-même s
 | Erreur / fond erreur · / panneau | 6,46 · 7,37 | 7,93 · 8,14 |
 | Succès · attention · info · neutre (texte / fond) | 5,94 · 6,04 · 7,29 · 8,05 | 8,55 · 9,02 · 8,75 · 9,12 |
 | Bordure des champs / panneau (3:1) | 3,65 | 3,55 |
+| Badge « Annulée » (atténué / fond) | 5,96 | 6,91 |
+| Numéro d'étape actif (bouton principal) · inactif (atténué / panneau) | 17,18 · 6,61 | 9,22 · 6,35 |
 
 ## 15. Suggestions pour les vues (à faire par le propriétaire du fichier)
 

@@ -16,7 +16,7 @@ $engages = $enCours + $reserves + count($lignes);
 <p class="chapeau"><?= e(t('demandes.panier.intro', ['jours' => EmpruntController::DUREE_JOURS])) ?></p>
 
 <ol class="etapes-demande">
-    <li class="etape-active"><?= e(t('demandes.panier.etape1')) ?></li>
+    <li class="etape-active" aria-current="step"><?= e(t('demandes.panier.etape1')) ?></li>
     <li><?= e(t('demandes.panier.etape2')) ?></li>
     <li><?= e(t('demandes.panier.etape3')) ?></li>
 </ol>

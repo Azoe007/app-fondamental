@@ -81,6 +81,10 @@ return [
     'fiche.prete' => 'Vos livres vous attendent à l\'accueil.',
     'fiche.retiree' => 'Livres remis : ils figurent maintenant dans vos emprunts.',
     'fiche.annulee' => 'Cette demande a été annulée : les livres sont de nouveau disponibles.',
+    'fiche.admin_attente' => 'À préparer : mettez les livres de côté, puis indiquez qu\'ils sont prêts à l\'accueil.',
+    'fiche.admin_prete' => 'Livres posés à l\'accueil : à remettre au lecteur quand il passe.',
+    'fiche.admin_retiree' => 'Livres remis : un emprunt a été créé pour chaque livre.',
+    'fiche.admin_annulee' => 'Demande annulée : les exemplaires sont de nouveau disponibles.',
     'fiche.pas_emprunte' => 'Pas encore remis',
     'fiche.voir_emprunts' => 'Voir mes emprunts',
 
