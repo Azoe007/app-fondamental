@@ -163,7 +163,11 @@ if (PHP_SAPI !== 'cli') {
 }
 
 // Tout formulaire POST doit renvoyer le jeton CSRF de la session, sinon 403
+// Sauf l'API (/api/...) : pas de formulaire ni de session, elle est appelée par curl ou un autre programme
 $app->before('start', function () use ($app) {
+	if (\app\api\Reponse::estApi()) {
+		return;
+	}
 	if ($app->request()->method === 'POST' && !Csrf::verifier($app->request()->data->_csrf)) {
 		abort(403);
 	}

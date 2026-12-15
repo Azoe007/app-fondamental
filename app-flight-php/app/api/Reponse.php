@@ -21,7 +21,13 @@ class Reponse
         Flight::json(['erreur' => $message], $code);
     }
 
-    /** L'adresse demandée est-elle sous /api ? (pour répondre en JSON au lieu des pages HTML) */
+    /** Succès sans corps (204), par exemple après une suppression. */
+    public static function vide(): void
+    {
+        Flight::halt(204, '');
+    }
+
+        /** L'adresse demandée est-elle sous /api ? (pour répondre en JSON au lieu des pages HTML) */
     public static function estApi(): bool
     {
         $chemin = parse_url(Flight::request()->url, PHP_URL_PATH) ?? '';
