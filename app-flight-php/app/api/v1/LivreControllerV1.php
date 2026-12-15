@@ -33,19 +33,16 @@ class LivreControllerV1
         Reponse::ok($livre);
     }
 
-    /** Champs obligatoires pour créer ou remplacer un livre (vérification complète : partie 5). */
-    private const OBLIGATOIRES = ['titre', 'nb_exemplaires', 'categorie_id', 'auteur_id', 'statut'];
-
     // POST /api/v1/livres : 201 + Location, 400 si le corps est invalide
     public static function creer(): void
     {
-        $data = self::corpsJson();
-        if ($data === null) {
+        $saisie = self::saisieValide(null);
+        if ($saisie === null) {
             return;
         }
 
-        $id = self::modele()->creer(self::donnees($data));
-        Journal::log('creer', 'livre', $id, ['titre' => $data['titre'], 'source' => 'api']);
+        $id = self::modele()->creer(LivreModel::preparer($saisie));
+        Journal::log('creer', 'livre', $id, ['titre' => $saisie['titre'], 'source' => 'api']);
 
         Flight::response()->header('Location', "/api/v1/livres/$id");
         Reponse::ok(self::modele()->trouver($id), 201);
@@ -58,12 +55,12 @@ class LivreControllerV1
         if ($livre === null) {
             return;
         }
-        $data = self::corpsJson();
-        if ($data === null) {
+        $saisie = self::saisieValide($livre);
+        if ($saisie === null) {
             return;
         }
 
-        self::modele()->modifier((int) $livre['id'], self::donnees($data));
+        self::modele()->modifier((int) $livre['id'], LivreModel::preparer($saisie));
         Journal::log('modifier', 'livre', (int) $livre['id'], ['source' => 'api']);
         Reponse::ok(self::modele()->trouver((int) $livre['id']));
     }
@@ -99,39 +96,28 @@ class LivreControllerV1
     }
 
     /**
-     * Corps JSON de la requête, avec les champs obligatoires présents ; sinon répond 400 et renvoie null.
+     * Corps JSON lu, normalisé et validé avec les MÊMES règles que le formulaire du site (LivreModel::valider).
+     * Sinon répond 400 au format v1 { "erreur": "champ : message ; …" } et renvoie null.
      * On lit le corps brut (getBody) : $_POST est vide quand on envoie du JSON.
      */
-    private static function corpsJson(): ?array
+    private static function saisieValide(?array $livre): ?array
     {
         $data = json_decode(Flight::request()->getBody(), true);
         if (!is_array($data)) {
             Reponse::erreur('Corps JSON invalide', 400);
             return null;
         }
-        $manquants = array_values(array_filter(self::OBLIGATOIRES, fn ($champ) => !isset($data[$champ]) || $data[$champ] === ''));
-        if ($manquants !== []) {
-            Reponse::erreur('Champs obligatoires manquants : ' . implode(', ', $manquants), 400);
+        $saisie = LivreModel::normaliser($data);
+        $erreurs = self::modele()->valider($saisie, $livre);
+        if ($erreurs !== []) {
+            $morceaux = [];
+            foreach ($erreurs as $champ => $message) {
+                $morceaux[] = "$champ : $message";
+            }
+            Reponse::erreur(implode(' ; ', $morceaux), 400);
             return null;
         }
 
-        return $data;
-    }
-
-    /** Données du corps JSON ramenées aux colonnes du livre (les champs inconnus sont ignorés). */
-    private static function donnees(array $data): array
-    {
-        $vide = fn ($v) => $v === null || $v === '';
-
-        return [
-            'titre' => trim((string) $data['titre']),
-            'isbn' => $vide($data['isbn'] ?? null) ? null : strtoupper(str_replace(['-', ' '], '', (string) $data['isbn'])),
-            'resume' => $vide($data['resume'] ?? null) ? null : (string) $data['resume'],
-            'annee' => $vide($data['annee'] ?? null) ? null : (int) $data['annee'],
-            'nb_exemplaires' => (int) $data['nb_exemplaires'],
-            'categorie_id' => (int) $data['categorie_id'],
-            'auteur_id' => (int) $data['auteur_id'],
-            'statut' => (string) $data['statut'],
-        ];
+        return $saisie;
     }
 }

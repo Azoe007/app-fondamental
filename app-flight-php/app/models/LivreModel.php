@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace app\models;
 
+use app\services\Validator;
 use PDO;
 
 /**
@@ -217,6 +218,97 @@ class LivreModel
 
     /** Champs modifiables d'un livre (le reste est géré par le code). */
     public const CHAMPS = ['titre', 'isbn', 'resume', 'annee', 'nb_exemplaires', 'categorie_id', 'auteur_id', 'statut'];
+
+    // -------------------------------------------------------------------------
+    // Validation partagée : le formulaire du site ET l'API appellent ces méthodes.
+    // Une règle modifiée ici s'applique partout.
+    // -------------------------------------------------------------------------
+
+    /**
+     * Garde seulement les champs autorisés et les met au même format, d'où qu'ils viennent
+     * (formulaire : textes ; JSON : nombres possibles) : textes sans espaces autour, ISBN sans tirets.
+     *
+     * @param string[] $champs champs acceptés (un auteur ne peut pas choisir auteur_id sur le site)
+     */
+    public static function normaliser(array $brut, array $champs = self::CHAMPS): array
+    {
+        $saisie = [];
+        foreach ($champs as $champ) {
+            if (!array_key_exists($champ, $brut)) {
+                continue;
+            }
+            $valeur = $brut[$champ];
+            $saisie[$champ] = is_scalar($valeur) && !is_bool($valeur) ? trim((string) $valeur) : '';
+        }
+        // ISBN stocké sans tirets ni espaces (voir init.sql)
+        if (isset($saisie['isbn'])) {
+            $saisie['isbn'] = strtoupper(str_replace(['-', ' '], '', $saisie['isbn']));
+        }
+
+        return $saisie;
+    }
+
+    /**
+     * Règles d'un livre. Renvoie [champ => message] ; tableau vide = valide.
+     *
+     * @param ?array $livre        le livre modifié (null pour une création) : ISBN unique hors lui-même,
+     *                             et pas moins d'exemplaires que ceux empruntés ou réservés
+     * @param bool   $avecAuteur   l'auteur est-il choisi dans la saisie (admin sur le site, toujours dans l'API)
+     */
+    public function valider(array $saisie, ?array $livre = null, bool $avecAuteur = true): array
+    {
+        $unique = 'unique:livre,isbn' . ($livre === null ? '' : ',' . $livre['id']);
+        $regles = [
+            'titre' => 'requis|max:200',
+            'isbn' => 'isbn|' . $unique,
+            'resume' => 'max:5000',
+            'annee' => 'entier|entre:0,' . (int) gmdate('Y'),
+            'nb_exemplaires' => 'requis|entier|entre:1,999',
+            'categorie_id' => 'requis|entier|existe:categorie,id',
+            'statut' => 'requis|in:brouillon,publie',
+        ];
+        if ($avecAuteur) {
+            $regles['auteur_id'] = 'requis|entier';
+        }
+        $erreurs = Validator::valider($saisie, $regles, [
+            'titre' => t('livres.champ.titre'),
+            'isbn' => t('livres.champ.isbn'),
+            'resume' => t('livres.champ.resume'),
+            'annee' => t('livres.champ.annee'),
+            'nb_exemplaires' => t('livres.champ.nb_exemplaires'),
+            'categorie_id' => t('livres.champ.categorie'),
+            'statut' => t('livres.champ.statut'),
+            'auteur_id' => t('livres.champ.auteur'),
+        ]);
+
+        if ($avecAuteur && !isset($erreurs['auteur_id']) && !$this->estAuteurPossible((int) $saisie['auteur_id'])) {
+            $erreurs['auteur_id'] = t('livres.erreur.auteur_invalide');
+        }
+        // On ne peut pas descendre sous le nombre d'exemplaires actuellement empruntés ou réservés
+        if ($livre !== null && !isset($erreurs['nb_exemplaires']) && (int) $saisie['nb_exemplaires'] < (int) $livre['en_cours']) {
+            $erreurs['nb_exemplaires'] = t('livres.erreur.exemplaires_empruntes', ['n' => $livre['en_cours']]);
+        }
+
+        return $erreurs;
+    }
+
+    /**
+     * Saisie validée → valeurs des colonnes (types de la base, champs vides → NULL).
+     * auteur_id doit être présent dans $saisie (choisi, ou imposé par l'appelant).
+     */
+    public static function preparer(array $saisie): array
+    {
+        return [
+            'titre' => $saisie['titre'],
+            'isbn' => ($saisie['isbn'] ?? '') === '' ? null : $saisie['isbn'],
+            'resume' => ($saisie['resume'] ?? '') === '' ? null : $saisie['resume'],
+            'annee' => ($saisie['annee'] ?? '') === '' ? null : (int) $saisie['annee'],
+            'nb_exemplaires' => (int) $saisie['nb_exemplaires'],
+            'categorie_id' => (int) $saisie['categorie_id'],
+            'auteur_id' => (int) $saisie['auteur_id'],
+            'statut' => $saisie['statut'],
+        ];
+    }
 
     /**
      * @param array $donnees valeurs de self::CHAMPS, déjà validées

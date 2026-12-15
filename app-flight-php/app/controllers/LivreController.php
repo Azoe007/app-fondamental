@@ -11,7 +11,6 @@ use app\services\Flash;
 use app\services\Journal;
 use app\services\Paginator;
 use app\services\Policy;
-use app\services\Validator;
 use flight\Engine;
 
 /**
@@ -296,71 +295,24 @@ class LivreController
         if (!Auth::est('admin')) {
             $champs = array_diff($champs, ['auteur_id']);
         }
-        $saisie = Validator::filtrer($this->app->request()->data->getData(), $champs);
-        foreach ($saisie as $champ => $valeur) {
-            $saisie[$champ] = is_string($valeur) ? trim($valeur) : '';
-        }
-        // ISBN stocké sans tirets ni espaces (voir init.sql)
-        if (isset($saisie['isbn'])) {
-            $saisie['isbn'] = strtoupper(str_replace(['-', ' '], '', $saisie['isbn']));
-        }
 
-        return $saisie;
+        return LivreModel::normaliser($this->app->request()->data->getData(), $champs);
     }
 
+    /** Mêmes règles que l'API : elles sont dans LivreModel::valider (l'admin choisit l'auteur). */
     private function valider(array $saisie, ?array $livre): array
     {
-        $anneeCourante = (int) gmdate('Y');
-        $unique = 'unique:livre,isbn' . ($livre === null ? '' : ',' . $livre['id']);
-        $regles = [
-            'titre' => 'requis|max:200',
-            'isbn' => 'isbn|' . $unique,
-            'resume' => 'max:5000',
-            'annee' => 'entier|entre:0,' . $anneeCourante,
-            'nb_exemplaires' => 'requis|entier|entre:1,999',
-            'categorie_id' => 'requis|entier|existe:categorie,id',
-            'statut' => 'requis|in:brouillon,publie',
-        ];
-        if (Auth::est('admin')) {
-            $regles['auteur_id'] = 'requis|entier';
-        }
-        $erreurs = Validator::valider($saisie, $regles, [
-            'titre' => t('livres.champ.titre'),
-            'isbn' => t('livres.champ.isbn'),
-            'resume' => t('livres.champ.resume'),
-            'annee' => t('livres.champ.annee'),
-            'nb_exemplaires' => t('livres.champ.nb_exemplaires'),
-            'categorie_id' => t('livres.champ.categorie'),
-            'statut' => t('livres.champ.statut'),
-            'auteur_id' => t('livres.champ.auteur'),
-        ]);
-
-        if (!isset($erreurs['auteur_id']) && Auth::est('admin') && !$this->livres->estAuteurPossible((int) $saisie['auteur_id'])) {
-            $erreurs['auteur_id'] = t('livres.erreur.auteur_invalide');
-        }
-        // On ne peut pas descendre sous le nombre d'exemplaires actuellement empruntés
-        if ($livre !== null && !isset($erreurs['nb_exemplaires']) && (int) $saisie['nb_exemplaires'] < (int) $livre['en_cours']) {
-            $erreurs['nb_exemplaires'] = t('livres.erreur.exemplaires_empruntes', ['n' => $livre['en_cours']]);
-        }
-
-        return $erreurs;
+        return $this->livres->valider($saisie, $livre, Auth::est('admin'));
     }
 
     private function donneesAEnregistrer(array $saisie, ?array $livre = null): array
     {
-        return [
-            'titre' => $saisie['titre'],
-            'isbn' => ($saisie['isbn'] ?? '') === '' ? null : $saisie['isbn'],
-            'resume' => ($saisie['resume'] ?? '') === '' ? null : $saisie['resume'],
-            'annee' => ($saisie['annee'] ?? '') === '' ? null : (int) $saisie['annee'],
-            'nb_exemplaires' => (int) $saisie['nb_exemplaires'],
-            'categorie_id' => (int) $saisie['categorie_id'],
-            // Auteur : forcé à soi pour un auteur ; choisi par l'admin
-            'auteur_id' => Auth::est('admin')
-                ? (int) $saisie['auteur_id']
-                : (int) ($livre['auteur_id'] ?? Auth::id()),
-            'statut' => $saisie['statut'],
-        ];
+        // Auteur : forcé à soi pour un auteur (ou gardé en modification) ; choisi par l'admin
+        if (!Auth::est('admin')) {
+            $saisie['auteur_id'] = (string) ($livre['auteur_id'] ?? Auth::id());
+        }
+
+        return LivreModel::preparer($saisie);
     }
 
     // =========================================================================
