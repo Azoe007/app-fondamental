@@ -9,7 +9,7 @@ return [
     'retour_prevu' => 'retour prévu le :date',
 
     'admin.chiffres' => 'Chiffres clés',
-    'admin.en_cours' => 'Emprunts en cours',
+    'admin.en_cours' => 'Emprunts pas encore rendus',
     'admin.en_retard' => 'Emprunts en retard',
     'admin.disponibles' => 'Livres disponibles',
     'admin.alerte_retards' => ':n emprunt(s) en retard de plus de :jours jours',

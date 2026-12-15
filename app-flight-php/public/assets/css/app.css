@@ -82,7 +82,7 @@
     --texte-md: 1rem;       /* 16 px */
     --texte-lg: 1.25rem;    /* 20 px */
     --texte-xl: 1.625rem;   /* 26 px */
-    --texte-2xl: 2.5rem;    /* 40 px */
+    --texte-2xl: 2.25rem;   /* 36 px (UI-05 : 40 px avant, en-tête de page plus compact) */
 
     /* Espacement : échelle de 8 px */
     --esp-1: 4px;
@@ -294,13 +294,13 @@ h3 {
 }
 
 h1 {
-    margin: 0 0 var(--esp-6);
+    margin: 0 0 var(--esp-5);
     font-size: var(--texte-2xl);
     letter-spacing: -0.015em;
 }
 
 h2 {
-    margin: var(--esp-7) 0 var(--esp-4);
+    margin: 40px 0 var(--esp-4);
     font-size: var(--texte-xl);
     letter-spacing: -0.01em;
 }
@@ -635,9 +635,10 @@ a:hover {
    ======================================================================== */
 
 .principal {
+    position: relative; /* repère du lien « Retour » posé à droite du fil d'Ariane (UI-05) */
     width: 100%;
     max-width: calc(var(--largeur-contenu) + 2 * var(--marge-page));
-    padding: var(--esp-6) var(--marge-page) var(--esp-8);
+    padding: var(--esp-5) var(--marge-page) var(--esp-8);
 }
 
 .principal:focus {
@@ -647,7 +648,7 @@ a:hover {
 .fil-ariane ol {
     display: flex;
     flex-wrap: wrap;
-    margin: 0 0 var(--esp-3);
+    margin: 0 0 var(--esp-2);
     padding: 0;
     list-style: none;
     color: var(--c-attenue);
@@ -698,8 +699,8 @@ body:not(:has(> .entete)) > .principal {
 }
 
 .introduction {
-    margin-top: calc(-1 * var(--esp-4));
-    margin-bottom: var(--esp-6);
+    margin-top: calc(-1 * var(--esp-3));
+    margin-bottom: var(--esp-5);
     color: var(--c-attenue);
     font-family: var(--police-titre);
     font-size: 1.375rem;
@@ -1078,9 +1079,9 @@ fieldset.champ > legend {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
-    gap: var(--esp-4) var(--esp-5);
-    margin-bottom: var(--esp-5);
-    padding: var(--esp-5);
+    gap: var(--esp-3) var(--esp-4);
+    margin-bottom: var(--esp-4);
+    padding: var(--esp-4) var(--esp-5);
 }
 
 .filtres .champ {
@@ -1532,7 +1533,7 @@ fieldset.champ > legend {
 
 .tableau th,
 .tableau td {
-    padding: var(--esp-3) var(--esp-4);
+    padding: 10px var(--esp-4);
     border-bottom: 1px solid var(--c-filet);
     text-align: left;
     vertical-align: middle;
@@ -1752,26 +1753,12 @@ fieldset.champ > legend {
    11. Livres : fiche, liste, historique
    ======================================================================== */
 
-/* Fiche : la notice dans un panneau à gauche, le résumé à lire à droite */
-.fiche {
-    display: grid;
-    grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
-    gap: var(--esp-5) var(--esp-7);
-    align-items: start;
-    margin-bottom: var(--esp-5);
-}
-
 .fiche-infos {
     display: grid;
     grid-template-columns: 8.5rem 1fr;
     max-width: 38rem; /* même mesure que les formulaires (profil, fiche utilisateur) */
     margin: 0 0 var(--esp-6); /* seule (profil, fiche utilisateur) : de l'air avant le formulaire qui suit */
     padding: var(--esp-2) var(--esp-5);
-}
-
-/* Dans la fiche d'un livre, c'est la grille qui espace */
-.fiche > .fiche-infos {
-    margin: 0;
 }
 
 .fiche-infos dt,
@@ -1964,9 +1951,10 @@ fieldset.champ > legend {
     font-size: var(--texte-lg);
 }
 
+/* La taille du canvas est laissée à Chart.js (responsive, rapport 2:1) : forcer la largeur et une hauteur
+   maximale écrasait le dessin (UI-05). */
 .graphique canvas {
-    width: 100% !important;
-    max-height: 18rem;
+    max-width: 100%;
 }
 
 .graphique .source {
@@ -2191,17 +2179,24 @@ fieldset.champ > legend {
     margin-top: var(--esp-6);
 }
 
-@media (min-width: 1400px) {
+/* ≥ 1200 px (UI-05) : la notice en colonne à gauche (comme les autres fiches), l'état et le suivi à droite ;
+   la rangée 1fr absorbe la hauteur de la notice (pas de trou entre l'alerte et le suivi) */
+@media (min-width: 1200px) {
     .bordereau {
         display: grid;
-        grid-template-columns: minmax(0, 38rem) minmax(0, 1fr);
+        grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
         grid-template-areas:
             'entete  entete'
-            'message message'
+            'infos   message'
             'infos   suivi'
             'livres  livres';
+        grid-template-rows: auto auto 1fr auto;
         column-gap: var(--esp-7);
         align-items: start;
+    }
+
+    .bordereau-message {
+        max-width: none;
     }
 
     .bordereau-entete { grid-area: entete; }
@@ -2319,6 +2314,567 @@ fieldset.champ > legend {
 }
 
 /* ========================================================================
+   12 ter. Disposition des écrans (UI-05)
+   Un en-tête de page compact, puis une disposition par type d'écran :
+   fiche = colonne de notice + contenu ; formulaire = panneau(x) ; tableau de bord = grille ;
+   liste = barre d'outils + tableau dense ; connexion = colonne centrée. Voir design.md § 16.
+   ======================================================================== */
+
+/* --- En-tête : « ‹ Retour à la liste » sur la ligne du fil d'Ariane, à droite (une ligne de gagnée) --- */
+@media (min-width: 1024px) {
+    .principal > p:has(> .lien-retour:only-child) {
+        position: absolute;
+        top: var(--esp-5);
+        right: var(--marge-page);
+        max-width: none;
+        margin: 0;
+        line-height: 1.6;
+    }
+
+    .principal:has(> p > .lien-retour:only-child) .fil-ariane {
+        padding-right: 16rem;
+    }
+}
+
+/* --- Fiches (livre, utilisateur) : la notice et ses actions dans une colonne, le contenu à côté.
+       Sous 1200 px, tout s'empile dans l'ordre du HTML : notice, actions, puis le reste. --- */
+.disposition-detail {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--esp-6) var(--esp-7);
+    align-items: start;
+    margin-bottom: var(--esp-5);
+}
+
+.detail-cote {
+    max-width: 38rem;
+}
+
+.detail-cote > .fiche-infos {
+    max-width: none;
+    margin: 0;
+}
+
+/* Les actions juste sous la notice : l'action principale sur toute la largeur de la colonne */
+.detail-cote > .actions {
+    margin: var(--esp-4) 0 0;
+}
+
+.detail-cote > .actions > form,
+.detail-cote > .actions > form .bouton {
+    flex: 1 1 100%;
+    width: 100%;
+}
+
+.detail-cote > .actions > a.bouton {
+    flex: 1 1 auto;
+}
+
+/* Sections de la colonne (gestion d'un compte) : titres de rang 3 visuellement */
+.detail-cote > section > h2 {
+    margin: var(--esp-6) 0 var(--esp-3);
+    font-size: var(--texte-lg);
+}
+
+.detail-cote .formulaire-ligne select {
+    flex: 1 1 8rem;
+    min-width: 0;
+}
+
+.detail-cote .formulaire-ligne + form {
+    margin-top: var(--esp-4);
+}
+
+.detail-principal > section > h2 {
+    margin-top: var(--esp-6);
+    font-size: var(--texte-lg);
+}
+
+.detail-principal > :first-child,
+.detail-principal > section:first-child > h2:first-child {
+    margin-top: 0;
+}
+
+.detail-principal .fiche-resume p {
+    margin-bottom: 0;
+}
+
+@media (min-width: 1200px) {
+    .disposition-detail {
+        grid-template-columns: 22rem minmax(0, 1fr);
+    }
+
+    .detail-cote {
+        max-width: none;
+    }
+}
+
+/* --- Formulaires --- */
+
+/* Un formulaire seul sur la page (paramètres, connexion, renommer…) : un panneau à sa mesure */
+.principal > .formulaire:not(.formulaire-ligne, .annulation-demande):not(:has(> fieldset)) {
+    max-width: 40rem;
+    padding: var(--esp-5) var(--esp-6);
+    background: var(--c-surface);
+    border: 1px solid var(--c-filet);
+    border-radius: var(--rayon-panneau);
+    box-shadow: var(--ombre-panneau);
+}
+
+.principal > .formulaire:not(.formulaire-ligne, .annulation-demande):not(:has(> fieldset)) > :last-child {
+    margin-bottom: 0;
+}
+
+/* Formulaire en sections (livre) : chaque fieldset est un panneau. La légende flotte pour devenir un
+   enfant ordinaire : elle reste dans le panneau au lieu de couper sa bordure. */
+.formulaire > fieldset:not(.champ) {
+    margin: 0 0 var(--esp-5);
+    padding: var(--esp-5) var(--esp-5) 0;
+    background: var(--c-surface);
+    border: 1px solid var(--c-filet);
+    border-radius: var(--rayon-panneau);
+    box-shadow: var(--ombre-panneau);
+}
+
+.formulaire > fieldset:not(.champ) > legend {
+    float: left;
+    width: 100%;
+}
+
+.formulaire > fieldset:not(.champ) > legend + * {
+    clear: both;
+}
+
+/* ≥ 1200 px : Informations à gauche ; Classement, Exemplaires et les boutons dans une colonne à droite
+   (la rangée 1fr absorbe la hauteur de la grande section : pas de trou entre les panneaux de droite) */
+@media (min-width: 1200px) {
+    .formulaire:has(> fieldset:not(.champ) ~ fieldset:not(.champ)) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(18rem, 24rem);
+        grid-template-rows: auto auto auto 1fr;
+        column-gap: var(--esp-5);
+        align-items: start;
+        max-width: 76rem;
+    }
+
+    .formulaire:has(> fieldset:not(.champ) ~ fieldset:not(.champ)) > fieldset:first-of-type {
+        grid-column: 1;
+        grid-row: 1 / span 4;
+    }
+
+    .formulaire:has(> fieldset:not(.champ) ~ fieldset:not(.champ)) > fieldset:not(:first-of-type),
+    .formulaire:has(> fieldset:not(.champ) ~ fieldset:not(.champ)) > .actions {
+        grid-column: 2;
+    }
+
+    .formulaire:has(> fieldset:not(.champ) ~ fieldset:not(.champ)) > .actions {
+        margin-top: 0;
+    }
+
+    .formulaire:has(> fieldset:not(.champ) ~ fieldset:not(.champ)) > .actions > .bouton {
+        flex: 1 1 auto;
+    }
+}
+
+/* Plusieurs formulaires indépendants (profil) : des panneaux côte à côte, boutons alignés en bas */
+.grille-sections {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: var(--esp-5);
+    margin: var(--esp-5) 0;
+}
+
+.grille-sections > section {
+    display: flex;
+    flex-direction: column;
+    padding: var(--esp-5);
+    background: var(--c-surface);
+    border: 1px solid var(--c-filet);
+    border-radius: var(--rayon-panneau);
+    box-shadow: var(--ombre-panneau);
+}
+
+.grille-sections > section > h2 {
+    margin: 0 0 var(--esp-4);
+    font-size: var(--texte-lg);
+}
+
+.grille-sections .formulaire {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    max-width: none;
+}
+
+.grille-sections .formulaire > .actions {
+    margin: auto 0 0;
+    padding-top: var(--esp-2);
+}
+
+/* La notice du compte, déjà dans un panneau : plus de boîte autour */
+.grille-sections .fiche-infos {
+    max-width: none;
+    margin: 0 0 var(--esp-4);
+    padding: 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+}
+
+/* --- Connexion, inscription, mot de passe oublié, réinitialisation, pages d'erreur :
+       une colonne étroite centrée, le formulaire dans son panneau --- */
+.principal:has(> form:is([action='/connexion'], [action='/inscription'], [action='/mot-de-passe-oublie'], [action^='/reinitialiser/'])),
+body:not(:has(> .entete)) > .principal {
+    max-width: calc(30rem + 2 * var(--marge-page));
+    margin-inline: auto;
+}
+
+.principal:has(> form:is([action='/connexion'], [action='/inscription'], [action='/mot-de-passe-oublie'], [action^='/reinitialiser/'])) > .formulaire {
+    max-width: none;
+}
+
+.principal:has(> form:is([action='/connexion'], [action='/inscription'], [action='/mot-de-passe-oublie'], [action^='/reinitialiser/'])) .actions .bouton {
+    flex: 1 1 auto;
+}
+
+@media (min-width: 1024px) {
+    .principal:has(> form:is([action='/connexion'], [action='/inscription'], [action='/mot-de-passe-oublie'], [action^='/reinitialiser/'])) {
+        padding-top: var(--esp-8);
+    }
+}
+
+/* --- Tableaux de bord --- */
+
+/* Section avec des chiffres et une liste (lecteur, auteur) ≥ 1200 px : les chiffres en colonne à gauche,
+   le contenu de la section à droite, au lieu de deux cases de 800 px étirées sur toute la largeur */
+@media (min-width: 1200px) {
+    /* Grille : les chiffres occupent la colonne 1 sur toutes les rangées de la section (rangées vides = 0 px),
+       le reste s'empile dans la colonne 2. (Un flottant ne marche pas : tableaux et grilles l'évitent.) */
+    .principal > section:has(> .chiffres-cles):has(> :is(.cartes, .etat-vide, .tableau, h3)) {
+        display: grid;
+        grid-template-columns: 17rem minmax(0, 1fr);
+        column-gap: var(--esp-6);
+        align-items: start;
+    }
+
+    .principal > section:has(> .chiffres-cles):has(> :is(.cartes, .etat-vide, .tableau, h3)) > * {
+        grid-column: 2;
+    }
+
+    .principal > section:has(> .chiffres-cles):has(> :is(.cartes, .etat-vide, .tableau, h3)) > h2 {
+        grid-column: 1 / -1;
+    }
+
+    .principal > section:has(> .chiffres-cles):has(> :is(.cartes, .etat-vide, .tableau, h3)) > .chiffres-cles {
+        grid-column: 1;
+        grid-row: 2 / span 30;
+        grid-template-columns: 1fr;
+        margin: 0;
+    }
+
+    .principal > section:has(> .chiffres-cles):has(> :is(.cartes, .etat-vide, .tableau, h3)) > .chiffres-cles + * {
+        margin-top: 0;
+    }
+
+    /* Dans la grille, les marges ne fusionnent plus : le bouton suit le tableau à 16 px */
+    .principal > section:has(> .chiffres-cles):has(> :is(.cartes, .etat-vide, .tableau, h3)) > .actions {
+        margin-top: 0;
+    }
+
+    .principal > section:has(> .chiffres-cles):has(> :is(.cartes, .etat-vide, .tableau, h3)) .chiffre-cle {
+        padding: var(--esp-3) var(--esp-5);
+    }
+
+    .principal > section:has(> .chiffres-cles):has(> :is(.cartes, .etat-vide, .tableau, h3)) .chiffre-cle + .chiffre-cle {
+        border-left: 0;
+        border-top: 1px solid var(--c-filet);
+    }
+
+    .principal > section:has(> .chiffres-cles):has(> :is(.cartes, .etat-vide, .tableau, h3)) :is(.chiffre-cle > a, .chiffre-cle:not(:has(> a))) {
+        flex-direction: row;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: var(--esp-3);
+    }
+
+    .principal > section:has(> .chiffres-cles):has(> :is(.cartes, .etat-vide, .tableau, h3)) .chiffre-cle-valeur {
+        font-size: 1.75rem;
+    }
+}
+
+/* Première section juste sous le titre de la page : pas un second grand blanc */
+.principal > h1 + section > h2:first-child {
+    margin-top: var(--esp-2);
+}
+
+/* Une section faite d'un titre et d'une seule rangée (Période, Raccourcis) : une barre d'une ligne */
+.principal > section:has(> h2 + .formulaire-ligne:last-child),
+.principal > section:has(> h2 + .actions:last-child) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--esp-3) var(--esp-5);
+    margin-top: var(--esp-6);
+}
+
+.principal > section:has(> h2 + .formulaire-ligne:last-child) > h2,
+.principal > section:has(> h2 + .actions:last-child) > h2 {
+    margin: 0;
+    font-size: var(--texte-lg);
+}
+
+.principal > section:has(> h2 + .formulaire-ligne:last-child) > .formulaire-ligne,
+.principal > section:has(> h2 + .actions:last-child) > .actions {
+    margin: 0;
+}
+
+.principal > section:has(> h2 + .formulaire-ligne:last-child) + .graphiques {
+    margin-top: var(--esp-4);
+}
+
+/* --- Listes --- */
+
+/* Catégories ≥ 1200 px : le formulaire d'ajout en colonne à gauche, le tableau à côté */
+@media (min-width: 1200px) {
+    .principal:has(> form[action='/admin/categories']) {
+        display: grid;
+        grid-template-columns: 20rem minmax(0, 1fr);
+        grid-auto-flow: row dense;
+        align-content: start;
+        align-items: start;
+        column-gap: var(--esp-6);
+    }
+
+    .principal:has(> form[action='/admin/categories']) > * {
+        grid-column: 1 / -1;
+    }
+
+    .principal > form[action='/admin/categories'] {
+        grid-column: 1;
+        display: block;
+        margin: 0;
+        padding: var(--esp-5);
+        background: var(--c-surface);
+        border: 1px solid var(--c-filet);
+        border-radius: var(--rayon-panneau);
+        box-shadow: var(--ombre-panneau);
+    }
+
+    .principal > form[action='/admin/categories'] .champ {
+        margin-bottom: var(--esp-4);
+    }
+
+    .principal > form[action='/admin/categories'] input {
+        width: 100%;
+    }
+
+    .principal > form[action='/admin/categories'] .bouton {
+        width: 100%;
+    }
+
+    .principal > form[action='/admin/categories'] ~ :is(.tableau-conteneur, .etat-vide) {
+        grid-column: 2;
+        margin-top: 0;
+    }
+}
+
+/* Notifications : le résumé à gauche, « Tout marquer comme lu » à droite, au-dessus de la liste */
+.principal > form[action='/notifications/tout-lu'] {
+    justify-content: space-between;
+    margin: 0 0 var(--esp-4);
+}
+
+/* Accueil ≥ 1200 px : la recherche et les boutons sur la même rangée */
+@media (min-width: 1200px) {
+    .recherche-rapide:has(+ .actions) {
+        display: inline-flex;
+        width: 40rem;
+        margin-right: var(--esp-5);
+        vertical-align: bottom;
+    }
+
+    .recherche-rapide + .actions {
+        display: inline-flex;
+        margin: 0 0 var(--esp-5);
+        vertical-align: bottom;
+    }
+}
+
+/* Fiche d'une demande ≥ 1200 px : la zone d'annulation sur une rangée (motif | bouton), l'aide dessous */
+@media (min-width: 1200px) {
+    .annulation-demande:has(> .champ) {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: var(--esp-2) var(--esp-4);
+        max-width: 52rem;
+    }
+
+    .annulation-demande:has(> .champ) > .champ {
+        flex: 1 1 24rem;
+        margin: 0;
+    }
+
+    .annulation-demande:has(> .champ) > p.aide {
+        order: 1;
+        flex-basis: 100%;
+        margin: 0;
+    }
+}
+
+/* Fiche utilisateur : la liste de ses livres en colonnes plutôt qu'une longue liste étroite */
+.detail-principal section > ul:not([class]) {
+    columns: 18rem;
+    column-gap: var(--esp-6);
+}
+
+.detail-principal section > ul:not([class]) > li {
+    break-inside: avoid;
+}
+
+/* Accueil : sur la rangée recherche + boutons, une seule action pleine (Rechercher) */
+@media (min-width: 1200px) {
+    .recherche-rapide + .actions .bouton:not(.bouton-secondaire) {
+        background: var(--c-surface);
+        border-color: var(--c-filet-fort);
+        color: var(--c-encre);
+    }
+
+    .recherche-rapide + .actions .bouton:not(.bouton-secondaire):hover {
+        background: var(--c-survol);
+        border-color: var(--c-bordure-champ);
+    }
+}
+
+/* Petits écrans : panneaux de formulaire moins rembourrés (les champs gardent leur largeur) */
+@media (max-width: 640px) {
+    .formulaire > fieldset:not(.champ),
+    .grille-sections > section {
+        padding: var(--esp-4) var(--esp-4) 0;
+    }
+
+    .grille-sections > section {
+        padding-bottom: var(--esp-4);
+    }
+
+    .principal > .formulaire:not(.formulaire-ligne, .annulation-demande):not(:has(> fieldset)) {
+        padding: var(--esp-4);
+    }
+}
+
+/* --- Onglets d'une file de travail (demandes, emprunts) : des onglets de registre.
+       L'onglet courant est une fiche blanche posée sur le filet ; sur petit écran, la bande défile
+       à l'intérieur d'elle-même (jamais la page). --- */
+.onglets {
+    display: flex;
+    gap: var(--esp-1);
+    margin: 0 0 var(--esp-4);
+    overflow-x: auto;
+    box-shadow: inset 0 -1px 0 var(--c-filet-fort);
+    scrollbar-width: thin;
+}
+
+.onglet {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--esp-2);
+    min-height: var(--cible);
+    padding: 0 var(--esp-4);
+    border: 1px solid transparent;
+    border-bottom: 0;
+    border-radius: var(--rayon) var(--rayon) 0 0;
+    color: var(--c-attenue);
+    font-size: var(--texte-sm);
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.onglet:hover {
+    background: var(--c-survol);
+    color: var(--c-encre);
+    text-decoration: none;
+}
+
+.onglet[aria-current='page'] {
+    background: var(--c-surface);
+    border-color: var(--c-filet-fort);
+    color: var(--c-encre);
+    font-weight: 600;
+}
+
+.onglet:focus-visible {
+    outline-offset: -2px;
+}
+
+.onglet-compteur {
+    min-width: 1.5rem;
+    padding: 0 6px;
+    border-radius: 4px;
+    background: var(--c-neutre-fond);
+    color: var(--c-neutre-texte);
+    font-size: var(--texte-xs);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.5rem;
+    text-align: center;
+}
+
+/* Nouvelles demandes : plaque de laiton (comme les compteurs de la colonne) */
+.onglet-compteur-nouveau {
+    background: var(--c-laiton);
+    color: #1A1815;
+}
+
+/* Emprunts en retard */
+.onglet-compteur-alerte {
+    background: var(--c-danger-fond);
+    color: var(--c-danger-texte);
+}
+
+.aide-onglet {
+    margin: calc(-1 * var(--esp-1)) 0 var(--esp-4);
+}
+
+/* Demande jamais ouverte par la bibliothèque : repérable au premier coup d'œil (fond à peine laiton,
+   texte en gras, badge « Nouvelle » en laiton plein) — pas de barre colorée sur le bord */
+.badge-nouvelle {
+    background: var(--c-laiton);
+    color: #1A1815;
+}
+
+.tableau tbody tr.demande-nouvelle {
+    background: color-mix(in srgb, var(--c-laiton) 10%, var(--c-surface));
+}
+
+.tableau tbody tr.demande-nouvelle:hover {
+    background: color-mix(in srgb, var(--c-laiton) 15%, var(--c-surface));
+}
+
+.tableau tbody tr.demande-nouvelle td {
+    font-weight: 600;
+}
+
+.tableau-cartes tr.demande-nouvelle td::before,
+.tableau-cartes tr.demande-a-retirer td::before {
+    font-weight: 400;
+}
+
+/* Côté lecteur : demande à retirer au comptoir */
+.tableau tbody tr.demande-a-retirer {
+    background: color-mix(in srgb, var(--c-attention-fond) 70%, var(--c-surface));
+}
+
+.tableau tbody tr.demande-a-retirer:hover {
+    background: var(--c-attention-fond);
+}
+
+.tableau tbody tr.demande-a-retirer td {
+    font-weight: 600;
+}
+
+/* ========================================================================
    13. Écrans moyens et petits
    ======================================================================== */
 
@@ -2332,6 +2888,7 @@ fieldset.champ > legend {
 @media (max-width: 1280px) {
     :root {
         --marge-page: 40px;
+        --largeur-colonne: 15rem; /* UI-05 : la colonne rend 24 px au contenu sur les écrans moyens */
     }
 }
 
@@ -2399,10 +2956,6 @@ fieldset.champ > legend {
     .entete ~ .pied {
         grid-column: 1;
     }
-
-    .fiche {
-        grid-template-columns: 1fr;
-    }
 }
 
 @media (max-width: 640px) {
@@ -2411,8 +2964,8 @@ fieldset.champ > legend {
     }
 
     h1 {
-        font-size: 2rem;
-        margin-bottom: var(--esp-5);
+        font-size: 1.875rem;
+        margin-bottom: var(--esp-4);
     }
 
     h2 {

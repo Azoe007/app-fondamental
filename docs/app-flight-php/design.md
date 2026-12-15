@@ -27,7 +27,7 @@ Captures de référence (clair / sombre, 1280 / 375 px) : `../app-fondamental-ca
 
 1. **Toute la navigation dans une colonne latérale sombre** (la « reliure »), avec une icône par destination, groupée en *navigation*, *Administration* et *Mon compte* (en bas). C'est le schéma des applications de gestion soignées (Linear, Arc, Readwise Reader) : on sait toujours où l'on est, et l'en-tête n'est plus jamais surchargé. Sur petit écran, la colonne devient une barre en haut avec un bouton « Menu ».
 2. **Le laiton comme seule touche de couleur de l'appli** : la plaque du logo, l'icône de la page courante, les liens et le bouton principal en sombre. En clair, le bouton principal est à l'encre pleine, les liens en bronze. Les couleurs vives sont réservées aux états (disponible, retard, erreur).
-3. **Le contenu rangé dans des panneaux nets** sur un papier pierre : tableau, filtres, chiffres clés, graphiques et notice d'un livre ont chacun leur panneau (fond blanc, filet fin, rayon de 10 px). Ailleurs, pas de boîte : titres, texte, formulaires restent sur le papier.
+3. **Le contenu rangé dans des panneaux nets** sur un papier pierre : tableau, filtres, chiffres clés, graphiques et notice d'un livre ont chacun leur panneau (fond blanc, filet fin, rayon de 10 px). Ailleurs, pas de boîte : titres et texte restent sur le papier. UI-05 : les formulaires ont rejoint les panneaux (un formulaire seul, chaque section d'un long formulaire, chaque formulaire du profil), pour qu'ils ne flottent plus seuls sur une page large.
 
 **Typographie.** [Newsreader](https://productiontype.com/family/newsreader) (Production Type, commandée par Google pour la lecture longue à l'écran, avec tailles optiques) pour les titres, les titres de livres et le résumé ; [Hanken Grotesk](https://fonts.google.com/specimen/Hanken+Grotesk) pour l'interface. Newsreader évite les serifs devenus des clichés (Playfair, Cormorant, Fraunces, Instrument Serif) ; Hanken Grotesk est nette et un peu chaleureuse, distincte d'Inter.
 
@@ -83,12 +83,12 @@ Valeurs claires dans `:root` ; valeurs sombres écrites deux fois (mêmes valeur
 |---|---|---|
 | Titres, titres de livres, résumé | `--police-titre` | Newsreader (500), repli Iowan / Georgia |
 | Interface | `--police-texte` | Hanken Grotesk, repli système |
-| Tailles | `--texte-xs` … `--texte-2xl` | 13 · 15 · 16 · 20 · 26 · 40 px |
+| Tailles | `--texte-xs` … `--texte-2xl` | 13 · 15 · 16 · 20 · 26 · 36 px (h1 : 40 px avant UI-05 ; 30 px sous 640 px) |
 
 | Autres | Variable | Valeur |
 |---|---|---|
 | Espacements | `--esp-1` … `--esp-8` | 4 · 8 · 12 · 16 · 24 · 32 · 48 · 64 px |
-| Grille | `--largeur-colonne`, `--largeur-contenu`, `--marge-page` | 16,5 rem · 110 rem · 56 px (40 / 24 / 16 selon l'écran) |
+| Grille | `--largeur-colonne`, `--largeur-contenu`, `--marge-page` | 16,5 rem (15 rem sous 1 280 px, UI-05) · 110 rem · 56 px (40 / 24 / 16 selon l'écran) |
 | Rayons | `--rayon`, `--rayon-panneau` | 6 px (contrôles) · 10 px (panneaux) |
 | Cible tactile | `--cible` | 44 px |
 
@@ -260,7 +260,7 @@ Le tableau vit dans son panneau (`.tableau-conteneur`, ou le tableau lui-même s
 
 | Classe | Rôle |
 |---|---|
-| `.fiche` | notice à gauche, résumé à droite (une colonne sous 1024 px) |
+| `.fiche` (+ `.disposition-detail`, UI-05) | notice et actions en colonne à gauche, résumé et historique à droite (≥ 1 200 px ; empilés dessous) — voir § 16 |
 | `.fiche-infos` (`<dl>`) | panneau : libellé atténué → valeur, filets fins |
 | `.fiche-resume` | résumé en Newsreader 19 px |
 | `.historique-liste` | historique (dates atténuées, filets) |
@@ -293,7 +293,7 @@ Pages : `/panier` (Ma sélection), `/mes-demandes`, `/admin/demandes`, `/demande
 | `ol.etapes-demande`, `.etape-active` | les 3 étapes : numéro dans un cercle (compteur CSS), filet fin jusqu'à l'étape suivante, sur une ligne (48 rem max) ; empilées sous 640 px. L'étape en cours : numéro **plein** (couleur du bouton principal) + libellé en gras — repérable sans la couleur |
 | `.compteur-engages` | aide en chiffres tabulaires (« 5 livre(s) sur 5 : … ») |
 | `.envoi-demande` | bouton « Envoyer la demande » et, à côté, son aide ; l'alerte « vérifiez votre e-mail » prend toute la ligne ; bouton pleine largeur sous 640 px |
-| `article.bordereau` | la fiche d'une demande. ≥ 1 400 px : grille notice (38 rem) à gauche / suivi à droite, livres dessous (comme `.fiche` d'un livre) ; en dessous, tout s'empile dans l'ordre du HTML |
+| `article.bordereau` | la fiche d'une demande. ≥ 1 200 px (UI-05, 1 400 avant) : notice (26 rem) à gauche, alerte d'état puis suivi à droite, livres dessous ; en dessous, tout s'empile dans l'ordre du HTML |
 | `.bordereau-entete`, `.bordereau-type` | « Bordereau de demande d'emprunt · n° 3 » en petit texte atténué + badge de statut, sur une ligne sous le titre |
 | `.bordereau-message` | l'alerte d'état, 38 rem max (alignée sur la notice) |
 | `.bordereau .fiche-infos` | libellés sur 11 rem (8,5 rem sous 640 px) : « Dernière mise à jour » ne touche plus la valeur ; une `.aide` dans un `dd` (e-mail du lecteur) passe sous la valeur |
@@ -348,3 +348,59 @@ Captures : `../app-fondamental-captures-design/ui04-*` (tableau de bord admin, c
 | `app/views/dashboard/admin.php`, `utilisateur.php` | Tahina | les `<span aria-hidden="true">⚠</span>` des alertes peuvent être retirés (l'icône est dessinée par le CSS). |
 | `app/views/admin/utilisateurs/liste.php`, `fiche.php` | Tahina | afficher le rôle dans `<span class="badge badge-role">`. |
 | `app/views/dashboard/admin.php` (période) | Tahina | envelopper chaque paire libellé + champ dans un `<span>` pour que « Du » / « Au » ne se séparent pas de leur champ sur mobile. |
+
+---
+
+## 16. Disposition des écrans (UI-05)
+
+**Pourquoi.** Retour d'Ayman : il n'aimait pas « la disposition des écrans » ni « l'espace ». Diagnostic sur les captures `layout-avant-*` (31 écrans, 1 920 / 1 366 / 375 px, clair / sombre) :
+
+| Type d'écran | Problème constaté |
+|---|---|
+| tous | en-tête de page (fil d'Ariane + h1 40 px + marges) ≈ 150 px avant le contenu ; « ‹ Retour à la liste » ajoutait une ligne entière sous le titre |
+| fiche (livre, utilisateur, demande) | notice à gauche, résumé flottant, **boutons sous la grille**, historique encore dessous : infos et actions éloignées ; fiche utilisateur entièrement empilée sur 38 rem |
+| formulaire | une colonne de 38 rem seule sur le papier (livre : 1 500 px de haut ; profil : 3 formulaires empilés sur 1 800 px), grand vide à côté |
+| connexion, inscription | formulaire collé en haut à gauche, rien n'ancre la page |
+| tableau de bord | 2 ou 3 chiffres étirés sur 1 600 px (cases de 800 px) ; « Période » et « Raccourcis » = un grand titre pour une seule rangée ; graphiques écrasés (le CSS forçait la largeur et une hauteur maximale sur le canvas de Chart.js) |
+| liste | barre de filtres et lignes un peu trop aérées (≈ 52 px) ; catégories : 3 colonnes étirées sur toute la largeur |
+| mobile | correct (tableaux en notices) : conservé |
+
+**Le système.** Même identité (couleurs, polices, colonne latérale) ; seules la disposition et l'espace changent. Tout est dans la section « 12 ter » de `app.css`, avec les jetons d'espacement existants. Trois paliers : < 640 px (téléphone), 1 024 px (la colonne latérale apparaît), **1 200 px** (les dispositions à deux colonnes s'ouvrent).
+
+| Type | Règle |
+|---|---|
+| **En-tête de page** | h1 36 px, marge 24 ; `.principal` commence à 24 px ; fil d'Ariane à 8 px du titre. ≥ 1 024 px, le paragraphe qui ne contient que `.lien-retour` passe **en haut à droite, sur la ligne du fil d'Ariane** (le fil réserve 16 rem à droite). Une section placée juste sous le h1 n'ajoute pas un second blanc. Sections : h2 à 40 px (48 avant). |
+| **Fiche** — `.disposition-detail` > `.detail-cote` + `.detail-principal` | ≥ 1 200 px : colonne de 22 rem à gauche (la notice `.fiche-infos`, puis les actions juste dessous : l'action principale sur toute la largeur), contenu à droite (résumé, historique ; emprunts, livres en colonnes, historique). Titres de section des deux colonnes en 20 px ; le premier élément de chaque colonne est aligné en haut. Dessous : empilé dans l'ordre du HTML (notice, actions, puis le reste), la colonne gardant 38 rem. |
+| **Bordereau** (CSS seul) | ≥ 1 200 px : notice 26 rem à gauche, alerte d'état puis suivi à droite (rangées `auto auto 1fr` : la hauteur de la notice ne crée pas de trou entre l'alerte et le suivi), livres dessous ; la zone d'annulation tient sur une rangée (motif │ bouton, aide dessous). Les boutons restent sous le bordereau (le HTML les place hors de l'`article`). |
+| **Formulaire seul** | enfant direct de `.principal`, sans fieldset : panneau de 40 rem (paramètres, renommer une catégorie…). |
+| **Formulaire en sections** (livre) | chaque `fieldset` est un panneau ; sa légende **flotte** (elle devient un enfant ordinaire, donc reste dans le panneau au lieu de couper la bordure). ≥ 1 200 px : grille *Informations* à gauche │ *Classement*, *Exemplaires* et les boutons dans une colonne de 18–24 rem à droite (rangées `auto auto auto 1fr`), 76 rem max — le schéma « contenu + panneau de publication » des éditeurs. |
+| **Plusieurs formulaires** — `.grille-sections` (profil) | panneaux côte à côte (`auto-fit`, 24 rem min : 3 colonnes à 1 920, 2 à 1 366, 1 sur téléphone), même hauteur, boutons alignés en bas ; la notice du compte perd sa boîte (déjà dans un panneau). |
+| **Connexion, inscription, mot de passe oublié, réinitialisation ; pages d'erreur** | colonne de 30 rem **centrée** dans l'espace de contenu, 64 px sous le haut (≥ 1 024 px), formulaire en panneau, boutons sur toute la largeur. Sélection par `:has(> form[action=…])` : aucune classe dans les vues. |
+| **Tableau de bord** | admin : la bande de chiffres reste pleine largeur. Section qui a des chiffres **et** une liste (lecteur, auteur) ≥ 1 200 px : grille, chiffres en colonne de 17 rem à gauche (libellé à gauche, nombre à droite, comme sur mobile), contenu à droite. Section faite d'un titre et d'une seule rangée (*Période*, *Raccourcis*) : une barre d'une ligne (titre 20 px + champs ou boutons). Graphiques : la taille est laissée à Chart.js (`responsive`, 2:1). |
+| **Liste** | barre de filtres 16 × 24 px, écarts 12 / 16 ; cellules 10 px en hauteur (≈ 46 px par ligne). Catégories ≥ 1 200 px : formulaire d'ajout en panneau de 20 rem à gauche, tableau à droite. Notifications : résumé à gauche, « Tout marquer comme lu » à droite. Accueil ≥ 1 200 px : recherche et boutons sur une rangée (« Parcourir le catalogue » y prend l'aspect secondaire : une seule action pleine par rangée). |
+
+**Files de travail (demandes, emprunts — balisage de FIX-10).**
+
+| Classe | Rôle |
+|---|---|
+| `nav.onglets`, `a.onglet`, `[aria-current="page"]` | bande d'onglets de registre : filet en bas (ombre intérieure, pour que la bande puisse défiler), l'onglet courant est une fiche blanche bordée posée dessus, texte à l'encre en gras ; les autres en texte atténué, fond teinté au survol. Cibles de 44 px. Sur téléphone, la bande défile **à l'intérieur d'elle-même** (`overflow-x: auto`), jamais la page. |
+| `.onglet-compteur` (+ `-nouveau`, `-alerte`) | compteur en plaque neutre ; « Nouvelles » > 0 : plaque de laiton (comme les compteurs de la colonne) ; « En retard » > 0 : rouge pâle |
+| `.aide-onglet` | aide sous la bande, collée à elle |
+| `tr.demande-nouvelle` | demande jamais ouverte : fond laiton à 10 %, texte en gras, badge `.badge-nouvelle` — **pas de barre colorée sur le bord** |
+| `.badge-nouvelle` | laiton plein, texte encre (7,87:1 clair, 9,03:1 sombre) — le seul badge plein de l'appli, donc repérable sans lire |
+| `tr.demande-a-retirer` (Mes demandes) | le lecteur doit passer au comptoir : fond « attention » pâle, texte en gras |
+
+Sur téléphone (`.tableau-cartes`), les libellés des lignes mises en avant restent en graisse normale (seules les valeurs passent en gras).
+
+**Balisage modifié (UI-05, aucune logique, aucun texte).**
+
+| Fichier | Changement |
+|---|---|
+| `app/views/livres/fiche.php` | `div.fiche` → `div.fiche.disposition-detail` > `div.detail-cote` (la `dl.fiche-infos` + le bloc `.actions`, déplacé dedans avec sa condition) + `div.detail-principal` (la section résumé + la section historique, déplacée dedans avec sa condition). Ordre du HTML : notice, actions, résumé, historique. |
+| `app/views/admin/utilisateurs/fiche.php` | ajout de `div.disposition-detail` > `div.detail-cote` (la `dl` + la section « Gestion du compte ») et `div.detail-principal` (emprunts, livres, historique). Rien déplacé. |
+| `app/views/profil/index.php` | les trois sections enveloppées dans `div.grille-sections`. |
+
+Les vues des demandes et des emprunts (`demandes/*`, `emprunts/admin_liste.php`) ne sont pas modifiées : tout passe par leurs classes.
+
+**Vérifié** : aucun défilement horizontal aux 31 écrans × 3 largeurs (script de capture : `scrollWidth − innerWidth`), clair et sombre ; focus, cibles et contrastes inchangés (couleurs existantes ; nouvelles paires : texte encre sur laiton 7,87 (clair) · 9,03 (sombre) ; sur fond laiton 10 %, texte atténué 6,15 · 5,22 et lien 5,49 · 6,96 ; lien sur fond « à retirer » 5,38 · 8,01). Captures : `../app-fondamental-captures-design/layout-avant-*` et `layout-apres-*` (1 920, 1 366, 375 px ; clair, sombre).
+

@@ -11,6 +11,16 @@ use app\services\Validator;
 
 Flight::path(__DIR__ . '/../..'); // pour trouver les classes de app/
 
+// Les messages viennent des fichiers de langue (t()) : langue française, personne de connecté
+Flight::set('config', ['langue' => 'fr']);
+$sessionVide = new class {
+    public function get(string $cle, mixed $defaut = null): mixed
+    {
+        return $defaut;
+    }
+};
+Flight::map('session', fn () => $sessionVide);
+
 // Base temporaire en mémoire pour les règles unique / existe
 Flight::register('db', PDO::class, ['sqlite::memory:'], function (PDO $db) {
     $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);

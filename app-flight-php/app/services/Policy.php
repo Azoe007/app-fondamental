@@ -45,16 +45,16 @@ class Policy
     public static function peutEmprunter(array $livre, int $empruntsEnCours): true|string
     {
         if (!Auth::check()) {
-            return 'Connectez-vous pour emprunter un livre.';
+            return t('demandes.refus.connexion');
         }
         if ((Auth::user()['email_verifie_le'] ?? null) === null) {
-            return 'Vérifiez votre adresse e-mail pour pouvoir emprunter.';
+            return t('demandes.refus.email_non_verifie');
         }
         if ($livre['statut'] !== 'publie' || $livre['supprime_le'] !== null) {
-            return 'Ce livre ne peut pas être emprunté.';
+            return t('demandes.refus.non_empruntable');
         }
         if ((int) $livre['disponibles'] < 1) {
-            return 'Plus aucun exemplaire disponible pour le moment.';
+            return t('demandes.refus.plus_disponible');
         }
         if ($empruntsEnCours >= self::MAX_EMPRUNTS) {
             return t('demandes.limite', ['max' => self::MAX_EMPRUNTS]);

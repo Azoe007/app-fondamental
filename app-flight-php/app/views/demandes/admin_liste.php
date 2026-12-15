@@ -88,7 +88,7 @@ $entete = function (string $cle, string $libelle) use ($tri, $ordre): string {
                     <tr class="demande-<?= e($etat) ?>">
                         <td data-label="<?= e(t('demandes.col.etat')) ?>"><?php Flight::render('demandes/_badge', ['demande' => $demande, 'vue' => 'admin']); ?></td>
                         <td data-label="<?= e(t('demandes.col.numero')) ?>">
-                            <a href="/demandes/<?= (int) $demande['id'] ?>"><?= e(t('demandes.numero', ['n' => (int) $demande['id']])) ?></a>
+                            <a href="/demandes/<?= (int) $demande['id'] ?>?file=<?= e($filtres['file']) ?>"><?= e(t('demandes.numero', ['n' => (int) $demande['id']])) ?></a>
                         </td>
                         <td data-label="<?= e(t('demandes.col.lecteur')) ?>">
                             <a href="/admin/utilisateurs/<?= (int) $demande['utilisateur_id'] ?>"><?= e($demande['lecteur']) ?></a>
@@ -103,7 +103,7 @@ $entete = function (string $cle, string $libelle) use ($tri, $ordre): string {
                                     <button type="submit" class="bouton<?= $action === 'remettre' ? '' : ' bouton-secondaire' ?>"><?= e(t('demandes.action.court_' . $action)) ?></button>
                                 </form>
                             <?php else: ?>
-                                <a href="/demandes/<?= (int) $demande['id'] ?>"><?= e(t('demandes.voir')) ?></a>
+                                <a href="/demandes/<?= (int) $demande['id'] ?>?file=<?= e($filtres['file']) ?>"><?= e(t('demandes.voir')) ?></a>
                             <?php endif; ?>
                         </td>
                     </tr>

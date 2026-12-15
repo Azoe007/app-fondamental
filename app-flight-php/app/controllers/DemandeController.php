@@ -141,7 +141,7 @@ class DemandeController
             }
 
             // Les livres de la sélection comptent déjà dans livresEngages : on les retire pour tester chacun
-            $engages = self::livresEngages($moi) - count($lignes);
+            $engages = self::livresEngages($moi) - count(array_filter($lignes, fn (array $l) => $l['livre_supprime_le'] === null));
             $refus = [];
             foreach ($lignes as $ligne) {
                 $livre = $this->livres->trouver((int) $ligne['livre_id']);
@@ -240,8 +240,10 @@ class DemandeController
         }
 
         $titre = t('demandes.fiche.titre', ['n' => (int) $demande['id']]);
+        // Retour à l'onglet d'où l'admin vient (?file=nouvelles…), sinon « À traiter »
+        $file = in_array($this->app->request()->query->file, DemandeModel::FILES, true) ? $this->app->request()->query->file : null;
         $fil = Auth::est('admin') && (int) $demande['utilisateur_id'] !== Auth::id()
-            ? [t('demandes.admin.titre') => '/admin/demandes', $titre => null]
+            ? [t('demandes.admin.titre') => '/admin/demandes' . ($file === null ? '' : '?file=' . $file), $titre => null]
             : [t('demandes.mes.titre') => '/mes-demandes', $titre => null];
         render_page('demandes/fiche', [
             'demande' => $demande,
@@ -350,9 +352,21 @@ class DemandeController
 
     // =========================================================================
 
+    /**
+     * Pourquoi ce lecteur ne peut pas ajouter ce livre à sa sélection (null = il peut).
+     * Utilisé aussi par la fiche livre : le bouton n'est proposé que si l'ajout sera accepté.
+     */
+    public static function refusPour(array $livre, int $moi): ?string
+    {
+        return (new self(\Flight::app()))->refusPourLivre($livre, $moi, self::livresEngages($moi));
+    }
+
     /** Pourquoi ce lecteur ne peut pas ajouter / demander ce livre (null = il peut). */
     private function refusPourLivre(array $livre, int $moi, int $engages): ?string
     {
+        if ($livre['supprime_le'] !== null) {
+            return t('demandes.refus.plus_au_catalogue');
+        }
         if ($this->emprunts->compter(['utilisateur_id' => $moi, 'livre_id' => (int) $livre['id'], 'statut' => 'en_cours']) > 0) {
             return t('demandes.refus.deja_emprunte');
         }

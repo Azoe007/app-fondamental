@@ -142,10 +142,12 @@ class LivreController
             unset($ligne);
         }
 
-        // Livres déjà engagés par le lecteur (emprunts en cours, demandes, sélection) : même calcul que le panier
-        $engages = Auth::check() ? DemandeController::livresEngages((int) Auth::id()) : 0;
-        $peutEmprunter = Policy::peutEmprunter($livre, $engages);
+        // Mêmes vérifications que l'ajout à la sélection (déjà emprunté, déjà demandé, limite, e-mail…) :
+        // le bouton n'est proposé que si l'ajout sera accepté, sinon on affiche la raison
         $dansPanier = Auth::check() && (new DemandeModel($this->app->db()))->estDansPanier((int) Auth::id(), (int) $livre['id']);
+        $peutEmprunter = Auth::check()
+            ? (DemandeController::refusPour($livre, (int) Auth::id()) ?? true)
+            : Policy::peutEmprunter($livre, 0);
 
         render_page('livres/fiche', [
             'livre' => $livre,
