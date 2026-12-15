@@ -16,7 +16,7 @@ class LivreControllerV1
 
     public static function lister(): void
     {
-        Reponse::ok(self::modele()->lister());
+        Reponse::ok(array_map([LivrePresenterV1::class, 'presenterListe'], self::modele()->lister()));
     }
 
     // Flight transmet l'id de l'URL sous forme de texte
@@ -30,7 +30,7 @@ class LivreControllerV1
             return;
         }
 
-        Reponse::ok($livre);
+        Reponse::ok(LivrePresenterV1::presenter($livre));
     }
 
     // POST /api/v1/livres : 201 + Location, 400 si le corps est invalide
@@ -45,7 +45,7 @@ class LivreControllerV1
         Journal::log('creer', 'livre', $id, ['titre' => $saisie['titre'], 'source' => 'api']);
 
         Flight::response()->header('Location', "/api/v1/livres/$id");
-        Reponse::ok(self::modele()->trouver($id), 201);
+        Reponse::ok(LivrePresenterV1::presenter(self::modele()->trouver($id)), 201);
     }
 
     // PUT /api/v1/livres/@id : remplace le livre ; 200, 400 ou 404
@@ -62,7 +62,7 @@ class LivreControllerV1
 
         self::modele()->modifier((int) $livre['id'], LivreModel::preparer($saisie));
         Journal::log('modifier', 'livre', (int) $livre['id'], ['source' => 'api']);
-        Reponse::ok(self::modele()->trouver((int) $livre['id']));
+        Reponse::ok(LivrePresenterV1::presenter(self::modele()->trouver((int) $livre['id'])));
     }
 
     // DELETE /api/v1/livres/@id : mise à la corbeille, comme sur le site ; 204, 404 ou 409

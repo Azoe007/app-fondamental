@@ -130,7 +130,7 @@ class LivreModel
 
         $requete = $this->db->prepare(
             "SELECT l.id, l.titre, l.isbn, l.annee, l.nb_exemplaires, l.statut, l.auteur_id, l.categorie_id,
-                    c.nom AS categorie,
+                    l.cree_le, c.nom AS categorie,
                     u.prenom || ' ' || u.nom AS auteur_nom,
                     l.nb_exemplaires - " . self::SQL_INDISPONIBLES . " AS disponibles
              FROM livre l
@@ -172,9 +172,17 @@ class LivreModel
         return $livre === false ? null : $livre;
     }
 
-    public function lister(): array
+    /**
+     * Livres publiés par titre, pour l'API. Sans paramètre : tous (comportement de la v1, inchangé).
+     * Le nombre total correspondant s'obtient avec compter(['statut' => $statut]) : même WHERE.
+     *
+     * @param ?string $statut   'publie' / 'brouillon', null = pas de filtre
+     * @param ?int    $limite   nombre de livres, null = tous
+     * @param int     $decalage nombre de livres à sauter (pagination)
+     */
+    public function lister(?string $statut = null, ?int $limite = null, int $decalage = 0): array
     {
-        return $this->filtrer([], 'titre', 'asc', -1, 0);
+        return $this->filtrer(['statut' => $statut], 'titre', 'asc', $limite ?? -1, $decalage);
     }
 
     /**

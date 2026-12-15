@@ -21,6 +21,21 @@ class Reponse
         Flight::json(['erreur' => $message], $code);
     }
 
+    /**
+     * Erreur au format v2 : { "erreur": { "code": "VALIDATION", "message": "...", "champs": {...} } }.
+     * Le code est fixe et lisible par un programme ; le message est pour un humain.
+     *
+     * @param ?array $champs [champ => message], seulement pour les erreurs de validation
+     */
+    public static function erreurV2(string $code, string $message, int $statutHttp, ?array $champs = null): void
+    {
+        $erreur = ['code' => $code, 'message' => $message];
+        if ($champs !== null) {
+            $erreur['champs'] = $champs;
+        }
+        Flight::json(['erreur' => $erreur], $statutHttp);
+    }
+
     /** Succès sans corps (204), par exemple après une suppression. */
     public static function vide(): void
     {
@@ -33,5 +48,13 @@ class Reponse
         $chemin = parse_url(Flight::request()->url, PHP_URL_PATH) ?? '';
 
         return $chemin === '/api' || str_starts_with($chemin, '/api/');
+    }
+
+    /** L'adresse demandée est-elle sous /api/v2 ? (pour choisir le format des erreurs globales 404 / 405) */
+    public static function estV2(): bool
+    {
+        $chemin = parse_url(Flight::request()->url, PHP_URL_PATH) ?? '';
+
+        return $chemin === '/api/v2' || str_starts_with($chemin, '/api/v2/');
     }
 }
