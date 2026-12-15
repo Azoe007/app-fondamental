@@ -171,6 +171,11 @@ class LivreModel
         return $livre === false ? null : $livre;
     }
 
+    public function lister(): array
+    {
+        return $this->filtrer([], 'titre', 'asc', -1, 0);
+    }
+
     /**
      * Derniers livres publiés (accueil).
      */

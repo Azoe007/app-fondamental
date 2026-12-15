@@ -133,3 +133,5 @@ $router->group('/admin', function (Router $router) {
 
     $router->get('/journal', [JournalController::class, 'liste']);
 }, [new ConnecteMiddleware($app), new RoleMiddleware($app, ['admin'])]);
+
+require __DIR__ . '/../api/routes.php';
