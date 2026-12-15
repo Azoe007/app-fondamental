@@ -2,6 +2,8 @@
 
 use app\api\v1\LivreControllerV1;
 use app\api\v2\LivreControllerV2;
+use app\api\DeprecationMiddleware;
+
 
 // API REST — chargée depuis app/config/routes.php
 
@@ -12,7 +14,7 @@ Flight::group('/api/v1', function () {
     Flight::route('POST /livres',            [LivreControllerV1::class, 'creer']);
     Flight::route('PUT /livres/@id:[0-9]+',  [LivreControllerV1::class, 'modifier']);
     Flight::route('DELETE /livres/@id:[0-9]+', [LivreControllerV1::class, 'supprimer']);
-});
+}, [new DeprecationMiddleware()]);
 
 // v2 : enveloppe { data, meta }, pagination, filtre ?statut=, erreurs détaillées
 Flight::group('/api/v2', function () {
