@@ -2,6 +2,7 @@
 
 namespace app\api\v1;
 
+use app\api\Reponse;
 use app\models\LivreModel;
 use Flight;
 
@@ -14,7 +15,7 @@ class LivreControllerV1
 
     public static function lister(): void
     {
-        Flight::json(self::modele()->lister());
+        Reponse::ok(self::modele()->lister());
     }
 
     // Flight transmet l'id de l'URL sous forme de texte
@@ -24,10 +25,10 @@ class LivreControllerV1
 
         // trouver() renvoie aussi les livres à la corbeille et les brouillons : invisibles pour l'API publique
         if ($livre === null || $livre['supprime_le'] !== null || $livre['statut'] !== 'publie') {
-            Flight::json(['erreur' => 'Livre introuvable'], 404);
+            Reponse::erreur('Livre introuvable', 404);
             return;
         }
 
-        Flight::json($livre);
+        Reponse::ok($livre);
     }
 }

@@ -129,8 +129,23 @@ $app->map('json', function ($data, int $code = 200, bool $encode = true, ?string
 		->write($json);
 });
 
+// Adresse inconnue : page 404 HTML pour le site, JSON pour l'API (/api/v1/inconnu, /api/v9/livres…)
 $app->map('notFound', function() {
+	if (\app\api\Reponse::estApi()) {
+		\app\api\Reponse::erreur('Route introuvable', 404);
+		return;
+	}
 	abort(404);
+});
+
+// Bonne adresse mais mauvais verbe (ex. PATCH /api/v1/livres) : 405 + en-tête Allow, en JSON pour l'API
+$app->map('methodNotFound', function (\flight\net\Route $route) use ($app) {
+	$app->response()->setHeader('Allow', implode(', ', $route->methods));
+	if (\app\api\Reponse::estApi()) {
+		\app\api\Reponse::erreur('Verbe non autorisé sur cette route (autorisés : ' . implode(', ', $route->methods) . ')', 405);
+		return;
+	}
+	$app->halt(405, 'Method Not Allowed');
 });
 
 /**********************************************
